@@ -1,0 +1,257 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ArrowRight, Check } from 'lucide-react'
+import { Container, Eyebrow } from '@/components/ui/section'
+import { cn } from '@/lib/utils'
+
+type TabId = 'pyq' | 'important' | 'notes'
+
+const tabs: { id: TabId; label: string; hint: string }[] = [
+  {
+    id: 'pyq',
+    label: 'PYQs',
+    hint: 'Real questions from past RGPV papers, grouped by unit.',
+  },
+  {
+    id: 'important',
+    label: 'Important Qs',
+    hint: 'Topic-tagged repeats — reworded questions still count.',
+  },
+  {
+    id: 'notes',
+    label: 'Notes',
+    hint: 'Short, exam-ready notes for the topics that keep repeating.',
+  },
+]
+
+const content: Record<
+  TabId,
+  { title: string; unit: string; repeat?: string; meta?: string }[]
+> = {
+  pyq: [
+    { title: 'Explain the phases of a compiler with a diagram.', unit: 'Unit 1', repeat: '9/10' },
+    { title: 'Construct an LL(1) parsing table for the given grammar.', unit: 'Unit 3', repeat: '7/10' },
+    { title: 'Differentiate between SLR, LALR and canonical LR parsing.', unit: 'Unit 4', repeat: '6/9' },
+    { title: 'Describe peephole optimisation with an example.', unit: 'Unit 5', repeat: '5/8' },
+  ],
+  important: [
+    { title: 'Left factoring and left recursion removal', unit: 'Unit 2', repeat: '8/10' },
+    { title: 'Three-address code generation', unit: 'Unit 5', repeat: '7/9' },
+    { title: 'Syntax-directed translation schemes', unit: 'Unit 4', repeat: '6/8' },
+    { title: 'Symbol table organisation', unit: 'Unit 3', repeat: '5/9' },
+  ],
+  notes: [
+    { title: 'Compiler phases — one-page summary', unit: 'Unit 1', meta: '6 min read' },
+    { title: 'Top-down vs bottom-up parsing', unit: 'Unit 3', meta: '8 min read' },
+    { title: 'Common errors in LR table construction', unit: 'Unit 4', meta: '5 min read' },
+    { title: 'Code optimisation cheat sheet', unit: 'Unit 5', meta: '7 min read' },
+  ],
+}
+
+export function InteractivePreview() {
+  const [activeTab, setActiveTab] = useState<TabId>('pyq')
+  const reducedMotion = useReducedMotion()
+  const active = tabs.find((tab) => tab.id === activeTab)!
+
+  return (
+    <section id="preview" className="relative w-full scroll-mt-20 overflow-x-clip bg-background py-20 sm:py-24 lg:py-28">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_40%,rgba(255,122,69,0.07),transparent_55%)]"
+      />
+      <Container className="relative">
+        <div className="grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          {/* Copy + tabs */}
+          <div className="min-w-0">
+            <Eyebrow className="mb-3">The product</Eyebrow>
+            <h2 className="text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]">
+              One search. Every repeat question, ranked.
+            </h2>
+            <p className="mt-4 max-w-md text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Type a subject code and get the whole unit-wise picture — what
+              repeats, how often, and what to revise first.
+            </p>
+
+            <div className="mt-8 space-y-2" role="tablist" aria-label="Preview modes">
+              {tabs.map((tab) => {
+                const isActive = tab.id === activeTab
+                return (
+                  <button
+                    key={tab.id}
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`preview-${tab.id}`}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={cn(
+                      'relative w-full rounded-xl border px-4 py-3 text-left transition-colors',
+                      isActive
+                        ? 'border-border bg-surface'
+                        : 'border-transparent hover:border-border/60 hover:bg-surface/50',
+                    )}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="preview-tab-indicator"
+                        className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary"
+                        transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      />
+                    )}
+                    <span
+                      className={cn(
+                        'block text-sm font-semibold',
+                        isActive ? 'text-foreground' : 'text-muted-foreground',
+                      )}
+                    >
+                      {tab.label}
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                      {tab.hint}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <Link
+              href="/rgpv/cse/7/cs-701"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+            >
+              Open CS-701 Compiler Design
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {/* Product mockup */}
+          <div className="relative min-w-0">
+            <div
+              aria-hidden
+              className="absolute -inset-6 -z-10 rounded-[2rem] bg-primary/5 blur-2xl"
+            />
+            <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-soft-lg">
+              {/* Browser chrome */}
+              <div className="flex items-center gap-3 border-b border-border/80 bg-background/40 px-4 py-3">
+                <div className="flex gap-1.5" aria-hidden>
+                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                </div>
+                <div className="mx-auto flex w-full max-w-[18rem] items-center justify-center gap-1.5 rounded-md border border-border/70 bg-background/60 px-2 py-1 font-mono text-[0.6rem] text-muted-foreground">
+                  <span className="h-1.5 w-1.5 rounded-full bg-repeat-400" />
+                  lastoption.in/rgpv/cse/7/cs-701
+                </div>
+                <span className="w-10" aria-hidden />
+              </div>
+
+              <div className="p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold text-primary">
+                        CS-701
+                      </span>
+                      <span className="text-[0.65rem] uppercase tracking-wider text-muted-foreground">
+                        RGPV · CSE
+                      </span>
+                    </div>
+                    <h3 className="mt-1.5 text-lg font-semibold text-foreground">
+                      Compiler Design
+                    </h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Semester 7 · 5 units · 10 papers checked
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-repeat-500/30 bg-repeat-500/10 px-2.5 py-1 font-mono text-[0.65rem] text-repeat-400">
+                    <Check className="h-3 w-3" />
+                    46 questions
+                  </span>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {['All units', 'Unit 1', 'Unit 2', 'Unit 3', 'Unit 4', 'Unit 5'].map(
+                    (unit, index) => (
+                      <span
+                        key={unit}
+                        className={cn(
+                          'shrink-0 rounded-md border px-2 py-1 font-mono text-[0.6rem]',
+                          index === 0
+                            ? 'border-primary/40 bg-primary/10 text-primary'
+                            : 'border-border/70 text-muted-foreground',
+                        )}
+                      >
+                        {unit}
+                      </span>
+                    ),
+                  )}
+                </div>
+
+                <div className="mt-4 space-y-2" id={`preview-${activeTab}`} role="tabpanel">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeTab}
+                      initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-2"
+                    >
+                      {content[activeTab].map((item, index) => (
+                        <div
+                          key={item.title}
+                          className="flex items-center gap-3 rounded-lg border border-border/70 bg-background/50 px-3 py-2.5 transition-colors hover:border-border hover:bg-background"
+                        >
+                          <span className="font-mono text-[0.65rem] text-muted-foreground/70">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-medium text-foreground sm:text-[0.8rem]">
+                              {item.title}
+                            </p>
+                            <p className="mt-0.5 font-mono text-[0.6rem] text-muted-foreground">
+                              {item.unit}
+                            </p>
+                          </div>
+                          {item.repeat ? (
+                            <div className="flex shrink-0 items-center gap-2">
+                              <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-border sm:block">
+                                <div
+                                  className="h-full rounded-full bg-repeat-500"
+                                  style={{
+                                    width: `${
+                                      (Number(item.repeat.split('/')[0]) /
+                                        Number(item.repeat.split('/')[1])) *
+                                      100
+                                    }%`,
+                                  }}
+                                />
+                              </div>
+                              <span className="rounded border border-repeat-500/25 bg-repeat-500/10 px-1.5 py-0.5 font-mono text-[0.6rem] text-repeat-400">
+                                {item.repeat}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="shrink-0 rounded border border-border px-1.5 py-0.5 font-mono text-[0.6rem] text-muted-foreground">
+                              {item.meta}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between text-[0.65rem] text-muted-foreground">
+                  <span>Showing 4 of 46</span>
+                  <span className="font-mono">{active.label}</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </Container>
+    </section>
+  )
+}
