@@ -236,6 +236,30 @@ code, pre, kbd, .font-mono {
 }
 
 /* =========================================
+   Top-Down Horizon Wipe — View Transitions API
+   ========================================= */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Freeze CSS transitions during snapshot capture so colors never muddy mid-wipe */
+html[data-theme-switching="true"] *,
+html[data-theme-switching="true"] *::before,
+html[data-theme-switching="true"] *::after {
+  transition: none !important;
+}
+
+/* =========================================
    Typography Utilities
    Declared in the components layer so Tailwind utilities
    (text-[0.65rem], tracking-[0.2em], …) can still override them.

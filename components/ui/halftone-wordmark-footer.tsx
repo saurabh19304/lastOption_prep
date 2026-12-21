@@ -206,6 +206,8 @@ export default function HalftoneWordmarkFooter({
   }, [])
 
   const baseColors = { ...(PRESETS[preset] || PRESETS.night), ...(palette || {}) }
+  const baseColorsRef = React.useRef(baseColors)
+  baseColorsRef.current = baseColors
   const colors = isLightTheme
     ? { background: "#FAF8F5", ink: "#D6CFC7", warm: "#E84A27" }
     : baseColors
@@ -236,8 +238,8 @@ export default function HalftoneWordmarkFooter({
     let dots = new Float32Array(0)
     let count = 0
     let grainTile: HTMLCanvasElement | null = null
-    const ink = hwfHex(opts.current.colors.ink) || [233, 228, 218]
-    const warm = hwfHex(opts.current.colors.warm) || [233, 118, 43]
+    let ink = hwfHex(opts.current.colors.ink) || [233, 228, 218]
+    let warm = hwfHex(opts.current.colors.warm) || [233, 118, 43]
 
     const layout = () => {
       const o = opts.current
@@ -360,9 +362,9 @@ export default function HalftoneWordmarkFooter({
         ctx.fillStyle =
           k > 0.02
             ? "rgb(" +
-              Math.round(ink[0] + (warm[0] - ink[0]) * k) + "," +
-              Math.round(ink[1] + (warm[1] - ink[1]) * k) + "," +
-              Math.round(ink[2] + (warm[2] - ink[2]) * k) + ")"
+            Math.round(ink[0] + (warm[0] - ink[0]) * k) + "," +
+            Math.round(ink[1] + (warm[1] - ink[1]) * k) + "," +
+            Math.round(ink[2] + (warm[2] - ink[2]) * k) + ")"
             : o.colors.ink
         ctx.beginPath()
         ctx.arc(x, y, dots[j + 6], 0, 6.2832)
@@ -418,10 +420,22 @@ export default function HalftoneWordmarkFooter({
       wake()
     }
 
+    const onThemeSync = () => {
+      const nextLight = document.documentElement.classList.contains("light")
+      const nextColors = nextLight
+        ? { background: "#FAF8F5", ink: "#D6CFC7", warm: "#E84A27" }
+        : baseColorsRef.current
+      opts.current.colors = nextColors
+      ink = hwfHex(nextColors.ink) || [233, 228, 218]
+      warm = hwfHex(nextColors.warm) || [233, 118, 43]
+      draw(performance.now())
+    }
+
     layout()
     draw(performance.now())
     wake()
 
+    window.addEventListener("lastoption-theme-sync", onThemeSync)
     root.addEventListener("pointermove", onMove)
     root.addEventListener("pointerleave", onLeave)
     root.addEventListener("pointerdown", onDown)
@@ -450,6 +464,7 @@ export default function HalftoneWordmarkFooter({
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
+      window.removeEventListener("lastoption-theme-sync", onThemeSync)
       root.removeEventListener("pointermove", onMove)
       root.removeEventListener("pointerleave", onLeave)
       root.removeEventListener("pointerdown", onDown)

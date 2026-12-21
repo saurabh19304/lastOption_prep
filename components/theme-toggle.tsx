@@ -1,29 +1,95 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Moon, Sun } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { cn } from '@/lib/utils'
 
 const STORAGE_KEY = 'lastoption-theme'
+const WIPE_DURATION_MS = 480
+const WIPE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
+
+type ViewTransitionHandle = {
+  ready: Promise<void>
+  finished: Promise<void>
+  skipTransition?: () => void
+}
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (updateCallback: () => void) => ViewTransitionHandle
+}
 
 export function ThemeToggle({ className }: { className?: string }) {
   const [isLight, setIsLight] = useState(false)
   const reducedMotion = useReducedMotion()
+  const activeTransitionRef = useRef<ViewTransitionHandle | null>(null)
 
   useEffect(() => {
     setIsLight(document.documentElement.classList.contains('light'))
   }, [])
 
-  const toggle = () => {
+  const applyThemeChange = () => {
     const nextLight = !document.documentElement.classList.contains('light')
     document.documentElement.classList.toggle('light', nextLight)
-    setIsLight(nextLight)
     try {
       localStorage.setItem(STORAGE_KEY, nextLight ? 'light' : 'dark')
     } catch {
       // Ignore storage errors (private mode / quota).
     }
+    flushSync(() => {
+      setIsLight(nextLight)
+    })
+    window.dispatchEvent(new Event('lastoption-theme-sync'))
+  }
+
+  const toggle = () => {
+    const prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    const doc = document as ViewTransitionDocument
+
+    if (prefersReduced || typeof doc.startViewTransition !== 'function') {
+      applyThemeChange()
+      return
+    }
+
+    activeTransitionRef.current?.skipTransition?.()
+
+    const transition = doc.startViewTransition(() => {
+      document.documentElement.setAttribute('data-theme-switching', 'true')
+      applyThemeChange()
+    })
+
+    activeTransitionRef.current = transition
+
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'],
+          },
+          {
+            duration: WIPE_DURATION_MS,
+            easing: WIPE_EASING,
+            pseudoElement: '::view-transition-new(root)',
+          },
+        )
+      })
+      .catch(() => {
+        // Transition skipped or interrupted — safe no-op.
+      })
+
+    transition.finished
+      .finally(() => {
+        if (activeTransitionRef.current === transition) {
+          activeTransitionRef.current = null
+        }
+        document.documentElement.removeAttribute('data-theme-switching')
+      })
+      .catch(() => {
+        // Safe no-op.
+      })
   }
 
   return (
