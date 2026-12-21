@@ -195,7 +195,20 @@ export default function HalftoneWordmarkFooter({
   height = "560px",
   className = "",
 }: HalftoneWordmarkFooterProps) {
-  const colors = { ...(PRESETS[preset] || PRESETS.night), ...(palette || {}) }
+  const [isLightTheme, setIsLightTheme] = React.useState(false)
+
+  React.useEffect(() => {
+    const sync = () => setIsLightTheme(document.documentElement.classList.contains("light"))
+    sync()
+    const mo = new MutationObserver(sync)
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+    return () => mo.disconnect()
+  }, [])
+
+  const baseColors = { ...(PRESETS[preset] || PRESETS.night), ...(palette || {}) }
+  const colors = isLightTheme
+    ? { background: "#FAF8F5", ink: "#D6CFC7", warm: "#E84A27" }
+    : baseColors
   const rootRef = React.useRef<HTMLElement | null>(null)
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const opts = React.useRef({ colors, dotGap, radius, crop, grain, interactive, fontFamily, fontWeight, wordmark })

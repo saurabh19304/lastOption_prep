@@ -1,0 +1,161 @@
+/* =========================================
+   Light Mode — "7 AM Warm Paper"
+   Strictly additive overrides behind `html.light`.
+   Default dark mode values are completely untouched.
+   ========================================= */
+
+html.light {
+  /* Explicit Light Mode design tokens */
+  --lo-canvas: #FAF8F5;
+  --lo-surface: #F2EDE6;
+  --lo-surface-hover: #EAE3DA;
+  --lo-elevated: #FFFFFF;
+  --lo-border: rgba(24, 22, 21, 0.09);
+  --lo-border-strong: rgba(24, 22, 21, 0.16);
+  --lo-ink: #181615;
+  --lo-body: #57524D;
+  --lo-muted: #6B645D;
+  --lo-coral: #E84A27;
+  --lo-coral-btn: #D13D1C;
+  --lo-coral-code: #B83214;
+  --lo-orange: #EA580C;
+  --lo-lamp-glow: rgba(232, 74, 39, 0.11);
+  --lo-spot-fill: rgba(232, 74, 39, 0.09);
+  --lo-spot-border: rgba(232, 74, 39, 0.38);
+  --lo-shadow-paper: 0 10px 30px -10px rgba(24, 22, 21, 0.10);
+  --lo-halftone-rest: #D6CFC7;
+  --lo-halftone-active: #E84A27;
+
+  /* Tailwind v3 bare-HSL semantic token overrides (only when .light is set) */
+  --background: 36 33% 97%;            /* #FAF8F5 */
+  --surface: 35 29% 93%;               /* #F2EDE6 */
+  --foreground: 20 7% 9%;              /* #181615 */
+  --muted-foreground: 30 6% 32%;       /* #57524D */
+  --border: 30 14% 87%;                /* ~rgba(24,22,21,0.09) on #FAF8F5 */
+  --input: 30 12% 82%;                 /* ~rgba(24,22,21,0.16) on #FAF8F5 */
+  --ring: 11 81% 53%;                  /* #E84A27 */
+
+  --primary: 11 81% 53%;               /* #E84A27 display coral */
+  --primary-foreground: 0 0% 100%;     /* #FFFFFF */
+
+  --card: 0 0% 100%;                   /* #FFFFFF elevated */
+  --card-foreground: 20 7% 9%;         /* #181615 */
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 7% 9%;
+
+  --secondary: 35 29% 93%;             /* #F2EDE6 */
+  --secondary-foreground: 20 7% 9%;
+  --muted: 33 25% 89%;                 /* #EAE3DA */
+
+  --accent: 11 76% 46%;                /* #D13D1C deep accessible coral */
+  --accent-foreground: 0 0% 100%;
+}
+
+/* Crisp warm alabaster body */
+html.light body {
+  background-color: var(--lo-canvas);
+  color: var(--lo-ink);
+}
+
+/* Navbar theme toggle */
+html.light .theme-toggle-btn {
+  background-color: var(--lo-surface);
+  border-color: var(--lo-border);
+  color: var(--lo-body);
+}
+html.light .theme-toggle-btn:hover {
+  background-color: var(--lo-surface-hover);
+  color: var(--lo-ink);
+}
+
+/* Primary coral buttons hit ~4.8:1 contrast with #FFFFFF label */
+html.light a[href='/panic'].bg-primary,
+html.light button[type='submit'].bg-primary,
+html.light a[href='/search'].bg-primary {
+  background-color: var(--lo-coral-btn);
+  color: #FFFFFF;
+}
+html.light a[href='/panic'].bg-primary:hover,
+html.light button[type='submit'].bg-primary:hover,
+html.light a[href='/search'].bg-primary:hover {
+  background-color: #B83214;
+}
+
+/* Search Bar (Border Beam) — crisp white paper sheet + warm shadow */
+html.light form[role='search'] > div {
+  background-color: var(--lo-elevated);
+  border-color: var(--lo-border-strong);
+  box-shadow: var(--lo-shadow-paper);
+}
+html.light form[role='search'] input {
+  color: var(--lo-ink);
+}
+html.light form[role='search'] input::placeholder {
+  color: var(--lo-muted);
+}
+
+/* Soften Border Beam ring & halo on warm paper */
+html.light .border-beam-ring {
+  opacity: 0.9;
+}
+
+/* Subject Spotlight Pills — warm stone surface + vermilion mono code */
+html.light .group\/pill {
+  background-color: var(--lo-surface);
+  border-color: var(--lo-border);
+}
+html.light .group\/pill:hover {
+  background-color: var(--lo-surface-hover);
+}
+html.light .group\/pill .font-mono.text-primary {
+  color: var(--lo-coral-code);
+}
+html.light .group\/pill .font-mono.text-repeat-400 {
+  color: var(--lo-muted);
+}
+
+/* Small eyebrows / kickers stay crisp AA */
+html.light .text-kicker {
+  color: var(--lo-muted);
+}
+
+/* Subtle warm paper vignette & ink dots instead of faint white dots */
+html.light [aria-hidden='true'] > div[style*='rgba(255, 255, 255, 0.06)'] {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(24, 22, 21, 0.08) 1px,
+    transparent 0
+  ) !important;
+}
+html.light [aria-hidden='true'] > div[style*='rgba(0, 0, 0, 0.35)'] {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 50%,
+    rgba(24, 22, 21, 0.04) 100%
+  ) !important;
+}
+
+/* Halftone Wordmark Footer text & divider in light mode */
+html.light .hwf-root {
+  border-top-color: var(--lo-border);
+}
+html.light .hwf-brand strong {
+  color: var(--lo-ink);
+}
+html.light .hwf-brand span,
+html.light .hwf-col h3 {
+  color: var(--lo-muted);
+  opacity: 1;
+}
+html.light .hwf-col a,
+html.light .hwf-up {
+  color: var(--lo-body);
+  opacity: 1;
+}
+html.light .hwf-col a:hover,
+html.light .hwf-up:hover {
+  color: var(--lo-ink);
+}
+html.light .hwf-rule {
+  border-top-color: var(--lo-border);
+}

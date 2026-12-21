@@ -4,6 +4,7 @@ import { Navigation } from '@/components/navigation'
 import { fontVariables } from '@/lib/fonts'
 
 import '@/styles/globals.css'
+import '@/styles/light-theme.css'
 
 export const metadata: Metadata = {
   title: 'lastoption — RGPV last-moment study',
@@ -22,7 +23,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className={fontVariables}>
-      <head />
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('lastoption-theme')==='light'){document.documentElement.classList.add('light')}}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <ScrollProgress />
         <Navigation />

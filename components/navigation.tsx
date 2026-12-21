@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Home, Menu, Search as SearchIcon, Timer, X } from 'lucide-react'
 import { Logo } from '@/components/ui/logo'
+import { ThemeToggle } from '@/components/theme-toggle'
 import { cn } from '@/lib/utils'
 
 const primaryLinks = [
@@ -143,6 +144,7 @@ export function Navigation() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Link
               href="/search"
               className="hidden items-center gap-2 whitespace-nowrap rounded-lg border border-border bg-surface/60 px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-border/80 hover:text-foreground sm:inline-flex"

@@ -73,3 +73,33 @@ Every route in LastOption belongs to one of 4 zones. Apply the matching rules:
 - **Zero Re-Render Rule:** NEVER store mouse coordinates or scroll positions in `useState`. Use DOM refs + CSS custom properties or `motion` values.
 - **Accessibility:** Every animation must respect `prefers-reduced-motion`.
 - **Verification:** Before finishing any task, run `npx tsc --noEmit` and confirm zero TypeScript errors.
+
+---
+
+## 7. LIGHT MODE ("7 AM WARM PAPER") — ADDITIVE ONLY
+Dark mode is **frozen**. When `html` does NOT have `.light`, every dark value stays unchanged. All light-mode styling lives strictly behind `html.light` in `styles/light-theme.css` (imported after `styles/globals.css` in `app/layout.tsx`).
+
+| Token | Value | Purpose |
+|---|---|---|
+| `--lo-canvas` | `#FAF8F5` | Page canvas (warm alabaster paper) |
+| `--lo-surface` | `#F2EDE6` | Pills, Story Beat panels, secondary chips |
+| `--lo-surface-hover` | `#EAE3DA` | Pill hover / active tint |
+| `--lo-elevated` | `#FFFFFF` | Search bar & elevated inner cards |
+| `--lo-border` | `rgba(24, 22, 21, 0.09)` | Hairline dividers, nav rule, pill edges |
+| `--lo-border-strong` | `rgba(24, 22, 21, 0.16)` | Focused inputs, elevated card edges |
+| `--lo-ink` | `#181615` | Primary headings & reading ink |
+| `--lo-body` | `#57524D` | Subtitles, descriptions, nav links |
+| `--lo-muted` | `#6B645D` | Kickers & helper text |
+| `--lo-coral` | `#E84A27` | Display italic accent, beam head, active halftone dots |
+| `--lo-coral-btn` | `#D13D1C` | `Panic Mode` / `Search` button fill (`#FFFFFF` label) |
+| `--lo-coral-code` | `#B83214` | Small `CS-70x` mono codes & eyebrows |
+| `--lo-orange` | `#EA580C` | Beam tail gradient |
+| `--lo-lamp-glow` | `rgba(232, 74, 39, 0.11)` | Subtle warm overhead glow |
+| `--lo-spot-fill` | `rgba(232, 74, 39, 0.09)` | Spotlight pill inner fill |
+| `--lo-spot-border` | `rgba(232, 74, 39, 0.38)` | Spotlight pill border edge |
+| `--lo-shadow-paper` | `0 10px 30px -10px rgba(24, 22, 21, 0.10)` | Paper shadow for elevated cards |
+| `--lo-halftone-rest` | `#D6CFC7` | Halftone footer dots at rest |
+| `--lo-halftone-active` | `#E84A27` | Halftone footer dots when warmed |
+
+- Toggle component: `components/theme-toggle.tsx` (persists `"light"` / `"dark"` in `localStorage` under `"lastoption-theme"`, defaults to dark).
+- Future pages: keep dark styles untouched and add additive `html.light` rules in `styles/light-theme.css`.
