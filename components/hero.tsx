@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'motion/react'
 import { ArrowDown, BadgeCheck, Sparkles } from 'lucide-react'
 import { Search } from '@/components/search'
 import { Container } from '@/components/ui/section'
@@ -9,6 +9,7 @@ import { popularSubjects, subjectHref } from '@/lib/subjects'
 import { BorderBeam } from '@/components/ui/border-beam'
 import { SpotlightPill } from '@/components/ui/spotlight-pill'
 import { HeroBackdrop } from '@/components/ui/hero-backdrop'
+import { RevealHeadline, RollingNumber } from '@/components/ui/kinetic-text'
 
 const trustPoints = [
   'From official RGPV papers',
@@ -36,7 +37,7 @@ export function Hero() {
           initial={reducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface/70 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur"
+          className="text-kicker inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface/70 px-3 py-1.5 text-muted-foreground backdrop-blur"
         >
           <span className="relative flex h-1.5 w-1.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-repeat-400 opacity-75" />
@@ -45,20 +46,18 @@ export function Hero() {
           RGPV B.Tech · built by an RGPV student
         </motion.div>
 
-        <motion.h1
-          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.05 }}
-          className="mt-7 max-w-4xl text-balance text-[clamp(2.6rem,7.5vw,5.5rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-foreground"
-        >
-          Find the <span className="text-primary">repeat</span> questions.
-        </motion.h1>
+        <h1 className="mt-7 max-w-4xl text-balance font-display text-[clamp(2.6rem,7.5vw,5.5rem)] font-bold leading-[0.98] tracking-[-0.04em] text-[#F5F2EB]">
+          <RevealHeadline>Find the</RevealHeadline>{' '}
+          <RevealHeadline delay={0.08}>
+            <span className="font-editorial italic font-normal text-[#FF5A36] text-[1.12em] tracking-normal">repeat</span> questions.
+          </RevealHeadline>
+        </h1>
 
         <motion.p
           initial={reducedMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.1 }}
-          className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
+          className="mt-6 max-w-xl text-pretty font-sans text-base leading-[1.6] text-[#A6A09A] sm:text-lg"
         >
           Subject chuno. Sabse zyada repeat hone wale questions, unit ke hisaab
           se — ranked for the time you actually have left.
@@ -91,7 +90,7 @@ export function Hero() {
           transition={{ duration: 0.55, delay: 0.2 }}
           className="mt-9 w-full"
         >
-          <p className="mb-3 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="text-kicker mb-3 text-muted-foreground">
             Popular right now
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
@@ -102,12 +101,12 @@ export function Hero() {
                 className="group"
               >
                 <SpotlightPill className="px-3.5 py-2 text-sm text-muted-foreground group-hover:text-foreground">
-                  <span className="font-mono text-xs font-semibold text-primary">
+                  <span className="font-mono num-tabular text-xs font-semibold text-primary">
                     {subject.code}
                   </span>
                   <span className="mx-2">{subject.name}</span>
-                  <span className="font-mono text-[0.65rem] text-repeat-400">
-                    {subject.topRepeat}/{subject.papers}
+                  <span className="font-mono num-tabular text-[0.65rem] text-repeat-400">
+                    <RollingNumber value={subject.topRepeat} />/<RollingNumber value={subject.papers} />
                   </span>
                 </SpotlightPill>
               </Link>

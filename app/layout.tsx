@@ -1,14 +1,9 @@
 import { type Metadata } from 'next'
-import { Geist } from 'next/font/google'
 import { ScrollProgress } from '@/components/scroll-progress'
 import { Navigation } from '@/components/navigation'
+import { fontVariables } from '@/lib/fonts'
 
 import '@/styles/globals.css'
-
-const fontSans = Geist({
-  subsets: ['latin'],
-  variable: '--font-geist',
-})
 
 export const metadata: Metadata = {
   title: 'lastoption — RGPV last-moment study',
@@ -26,9 +21,9 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={fontVariables}>
       <head />
-      <body className={`${fontSans.variable} min-h-screen bg-background font-sans text-foreground antialiased`}>
+      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <ScrollProgress />
         <Navigation />
         {children}

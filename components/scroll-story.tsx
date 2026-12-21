@@ -7,7 +7,7 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-} from 'framer-motion'
+} from 'motion/react'
 import {
   AlertCircle,
   Check,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { Container, Eyebrow, SectionHeading } from '@/components/ui/section'
 import { cn } from '@/lib/utils'
+import { ScrambleCode } from '@/components/ui/kinetic-text'
 
 type BeatId = 'panic' | 'search' | 'ranked' | 'calm'
 
@@ -65,7 +66,7 @@ function BeatVisual({ id }: { id: BeatId }) {
       <div className="flex h-full flex-col">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+            <p className="text-kicker text-muted-foreground">
               Exam at 9:00 AM
             </p>
             <p className="mt-1 font-mono text-4xl font-semibold tracking-tight text-foreground">
@@ -108,7 +109,7 @@ function BeatVisual({ id }: { id: BeatId }) {
   if (id === 'search') {
     return (
       <div className="flex h-full flex-col">
-        <p className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+        <p className="text-kicker text-muted-foreground">
           Search
         </p>
         <div className="mt-3 flex items-center gap-2 rounded-lg border border-primary/50 bg-background px-3 py-2.5">
@@ -159,7 +160,7 @@ function BeatVisual({ id }: { id: BeatId }) {
     return (
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between">
-          <p className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="text-kicker text-muted-foreground">
             Ranked by repeat rate
           </p>
           <span className="font-mono text-[0.6rem] text-muted-foreground">46 questions</span>
@@ -202,7 +203,7 @@ function BeatVisual({ id }: { id: BeatId }) {
     <div className="flex h-full flex-col">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="text-kicker text-muted-foreground">
             Tonight&apos;s plan
           </p>
           <p className="mt-1 font-mono text-4xl font-semibold tracking-tight text-foreground">
@@ -261,7 +262,7 @@ function BeatCard({ beat, index }: { beat: (typeof beats)[number]; index: number
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Icon className="h-4 w-4" />
         </span>
-        <span className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+        <span className="text-kicker text-muted-foreground">
           {beat.kicker}
         </span>
         <span className="ml-auto font-mono text-[0.65rem] text-muted-foreground/60">
@@ -321,7 +322,7 @@ export function ScrollStory() {
           <Container>
             <div className="grid grid-cols-2 items-center gap-16">
               <div>
-                <Eyebrow>The night before</Eyebrow>
+                <Eyebrow className="text-kicker text-[#FF5A36]">The night before</Eyebrow>
 
                 <div className="mt-6 min-h-[13rem]">
                   <AnimatePresence mode="wait">
@@ -332,12 +333,20 @@ export function ScrollStory() {
                       exit={{ opacity: 0, y: -16 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
-                        {beats[active].kicker} / 04
-                      </p>
-                      <h2 className="mt-2 text-4xl font-semibold tracking-tight text-foreground xl:text-5xl">
+                      <ScrambleCode
+                        text={`${beats[active].kicker} / 04`}
+                        className="text-kicker text-[#8C857E]"
+                      />
+
+                      <motion.h2
+                        className="mt-2 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F2EB] xl:text-5xl"
+                        initial={{ filter: "blur(6px)", y: 12, opacity: 0 }}
+                        whileInView={{ filter: "blur(0px)", y: 0, opacity: 1 }}
+                        transition={{ duration: 0.45 }}
+                        viewport={{ once: true }}
+                      >
                         {beats[active].title}
-                      </h2>
+                      </motion.h2>
                       <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
                         {beats[active].body}
                       </p>
@@ -357,7 +366,7 @@ export function ScrollStory() {
                   ))}
                 </div>
 
-                <p className="mt-8 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground/60">
+                <p className="text-kicker mt-8 text-muted-foreground/60">
                   Keep scrolling
                 </p>
               </div>

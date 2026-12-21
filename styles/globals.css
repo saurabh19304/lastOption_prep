@@ -105,15 +105,27 @@
   --ring-offset-color: var(--background);
 }
 
-/* Geist fonts — loaded via next/font/google in layout, fallback here */
+/* Font variable fallbacks — updated with 5-font system */
 :root {
-  --font-geist:
-    'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  --font-geist-sans: var(--font-geist);
-  --font-geist-mono:
-    'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    monospace;
+  /* Display font - Bricolage Grotesque (headlines) */
+  --font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+
+  /* Editorial font - Instrument Serif (body text) */
+  --font-editorial: 'Instrument Serif', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', serif;
+
+  /* UI font - Geist */
+  --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+
+  /* Reading font - Newsreader */
+  --font-reading: 'Newsreader', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', serif;
+
+  /* Mono font - JetBrains Mono */
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Legacy aliases for backward compatibility */
+  --font-geist: var(--font-ui);
+  --font-geist-mono: var(--font-mono);
+  --font-sans: var(--font-ui);
 }
 
 /* =========================================
@@ -206,4 +218,21 @@ code, pre, kbd, .font-mono {
 ::selection {
   background-color: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
+}
+
+/* =========================================
+   Typography Utilities
+   ========================================= */
+
+/* Text kicker - uppercase mono ticker */
+.text-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Numbers with consistent tabular lining */
+.num-tabular {
+  font-variant-numeric: tabular-nums;
 }
