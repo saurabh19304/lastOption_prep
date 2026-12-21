@@ -54,7 +54,7 @@ export function RevealGroup({
       variants={variants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 'some' }}
+      viewport={{ once: true, amount: 'some', margin: '0px 0px -15% 0px' }}
       className={className}
     >
       {children}
@@ -75,7 +75,7 @@ export function RevealItem({
   className,
   blur = false,
   y = 16,
-  duration = 0.45,
+  duration = 0.55,
 }: RevealItemProps) {
   const reducedMotion = useReducedMotion()
 
@@ -145,7 +145,7 @@ export function BlurFade({
     <motion.div
       {...motionProps}
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, amount: 'some' }}
+      viewport={{ once: true, amount: 'some', margin: '0px 0px -15% 0px' }}
     >
       {children}
     </motion.div>

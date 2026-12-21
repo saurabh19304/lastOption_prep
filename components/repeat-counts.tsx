@@ -3,6 +3,7 @@
 import { motion } from 'motion/react'
 import { ArrowRight, FileStack, Repeat2, Tags } from 'lucide-react'
 import { Container, Section, SectionHeading } from '@/components/ui/section'
+import { RevealHeadline } from '@/components/ui/kinetic-text'
 
 const steps = [
   {
@@ -35,7 +36,11 @@ export function RepeatCounts() {
       <Container>
         <SectionHeading
           eyebrow="Methodology"
-          title="How repeat counts work"
+          title={
+            <RevealHeadline trigger="view" duration={0.38}>
+              How repeat counts work
+            </RevealHeadline>
+          }
           description="Every number on this site comes from a paper that exists. Here is the whole process — no black box."
         />
 

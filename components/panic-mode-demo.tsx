@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Flame, Minus, Timer } from 'lucide-react'
 import { Container, Eyebrow } from '@/components/ui/section'
+import { RevealHeadline } from '@/components/ui/kinetic-text'
 import { cn } from '@/lib/utils'
 
 const units = [
@@ -76,7 +77,12 @@ export function PanicModeDemo() {
           <div>
             <Eyebrow className="mb-3">Panic Mode</Eyebrow>
             <h2 className="text-balance font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]">
-              Tell it how long you have. It tells you what to study.
+              <RevealHeadline
+                trigger="view"
+                lines={['Tell it how long', 'you have. It tells', 'you what to study.']}
+                stagger={0.07}
+                duration={0.42}
+              />
             </h2>
             <p className="mt-4 max-w-md text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
               No motivation quotes. Just a ranked unit plan, built from repeat

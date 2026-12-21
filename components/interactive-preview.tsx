@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Check } from 'lucide-react'
 import { Container, Eyebrow } from '@/components/ui/section'
+import { RevealHeadline } from '@/components/ui/kinetic-text'
 import { cn } from '@/lib/utils'
 
 type TabId = 'pyq' | 'important' | 'notes'
@@ -68,7 +69,12 @@ export function InteractivePreview() {
           <div className="min-w-0">
             <Eyebrow className="mb-3">The product</Eyebrow>
             <h2 className="text-balance font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]">
-              One search. Every repeat question, ranked.
+              <RevealHeadline
+                trigger="view"
+                lines={['One search.', 'Every repeat', 'question, ranked.']}
+                stagger={0.07}
+                duration={0.42}
+              />
             </h2>
             <p className="mt-4 max-w-md text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
               Type a subject code and get the whole unit-wise picture — what

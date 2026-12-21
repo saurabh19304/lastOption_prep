@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Plus } from 'lucide-react'
 import { Container, Section, SectionHeading } from '@/components/ui/section'
 import { RevealGroup, RevealItem } from '@/components/ui/reveal'
+import { RevealHeadline } from '@/components/ui/kinetic-text'
 import { cn } from '@/lib/utils'
 
 const faqs = [
@@ -43,7 +44,11 @@ export function FAQ() {
       <Container className="max-w-3xl">
         <SectionHeading
           eyebrow="FAQ"
-          title="Frequently asked"
+          title={
+            <RevealHeadline trigger="view" duration={0.35}>
+              Frequently asked
+            </RevealHeadline>
+          }
           description="Short answers to the things students ask before trusting a study site."
           className="mb-10"
         />

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowRight, Flag, ScanSearch, ShieldCheck } from 'lucide-react'
 import { Container, Eyebrow, Section } from '@/components/ui/section'
 import { BlurFade, RevealGroup, RevealItem } from '@/components/ui/reveal'
+import { RevealHeadline } from '@/components/ui/kinetic-text'
 
 const promises = [
   {
@@ -28,37 +29,44 @@ export function TrustBlock() {
     <Section tone="surface" id="trust">
       <Container>
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-16">
-          <BlurFade delay={0.06}>
+          <div>
             <Eyebrow className="mb-3">Trust</Eyebrow>
             <h2 className="text-balance font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]">
-              Built honestly, for real students.
+              <RevealHeadline
+                trigger="view"
+                lines={['Built honestly,', 'for real students.']}
+                stagger={0.07}
+                duration={0.42}
+              />
             </h2>
-            <p className="mt-4 max-w-md text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-              No fake testimonials. No invented statistics. If a feature is not
-              ready, it says so.
-            </p>
+            <BlurFade delay={0.06}>
+              <p className="mt-4 max-w-md text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+                No fake testimonials. No invented statistics. If a feature is not
+                ready, it says so.
+              </p>
 
-            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-repeat-400" />
-              Demo build · December 2026
-            </div>
+              <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-repeat-400" />
+                Demo build · December 2026
+              </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
-              >
-                Read the methodology
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/report"
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-              >
-                Report a wrong question
-              </Link>
-            </div>
-          </BlurFade>
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+                >
+                  Read the methodology
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/report"
+                  className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  Report a wrong question
+                </Link>
+              </div>
+            </BlurFade>
+          </div>
 
           <RevealGroup
             stagger={0.065}

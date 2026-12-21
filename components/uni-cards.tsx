@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { Container, Section, SectionHeading } from '@/components/ui/section'
 import { RevealGroup, RevealItem } from '@/components/ui/reveal'
+import { RevealHeadline } from '@/components/ui/kinetic-text'
 import { cn } from '@/lib/utils'
 
 const branches = [
@@ -44,7 +45,11 @@ export function UniCards() {
       <Container>
         <SectionHeading
           eyebrow="Coverage"
-          title="Universities and branches"
+          title={
+            <RevealHeadline trigger="view" duration={0.38}>
+              Universities and branches
+            </RevealHeadline>
+          }
           description="Starting with RGPV B.Tech CSE. More branches are added as papers get tagged."
         />
 

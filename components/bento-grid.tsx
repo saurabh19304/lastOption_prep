@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Container, Section, SectionHeading } from '@/components/ui/section'
 import { RevealGroup, RevealItem } from '@/components/ui/reveal'
+import { RevealHeadline } from '@/components/ui/kinetic-text'
 import { cn } from '@/lib/utils'
 
 const features = [
@@ -68,7 +69,14 @@ export function BentoGrid() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
             eyebrow="Features"
-            title="Everything you need. Nothing you don't."
+            title={
+              <RevealHeadline
+                trigger="view"
+                lines={['Everything you need.', "Nothing you don't."]}
+                stagger={0.07}
+                duration={0.42}
+              />
+            }
             description="Only real features are listed. Anything unbuilt is clearly marked."
           />
           <p className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
