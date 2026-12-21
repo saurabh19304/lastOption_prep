@@ -103,3 +103,19 @@ Dark mode is **frozen**. When `html` does NOT have `.light`, every dark value st
 
 - Toggle component: `components/theme-toggle.tsx` (persists `"light"` / `"dark"` in `localStorage` under `"lastoption-theme"`, defaults to dark).
 - Future pages: keep dark styles untouched and add additive `html.light` rules in `styles/light-theme.css`.
+
+---
+
+## 8. REVEAL PRIMITIVES (`components/ui/reveal.tsx`)
+Reusable staggered reveal helpers built on `motion/react` with `useReducedMotion()` support:
+- `<RevealGroup>` + `<RevealItem>`: Zone 1 card grids, subject pills, and list sequences (`trigger="mount"` above the fold, `trigger="view"` with `viewport={{ once: true, amount: "some" }}` below the fold).
+- `<BlurFade>`: Standalone Zone 1 text blocks or single cards.
+- **Strict rule:** Do NOT use `<RevealGroup>`, `<RevealItem>`, or `<BlurFade>` on Zone 2 study answers/notes or Zone 4 Admin views. Do NOT wrap an element that already uses `<RevealHeadline>` inside `<RevealItem>`.
+
+---
+
+## 9. SCROLL-LINKED TEXT REVEAL (`components/ui/scroll-text-reveal.tsx`)
+Dual-theme, opacity-only word-by-word reveal driven by `motion/react` `useScroll` → `useTransform` (zero `useState`, zero scroll listeners, zero `filter: blur`, static fallback on `prefers-reduced-motion`).
+- Automatically inherits both dark and light modes via `text-foreground` (ink) and `text-primary` (coral italic accent).
+- **Allowed scope:** Max **1 standalone editorial/manifesto statement band per marketing page** (12–22 words, 1–2 `accent: true` words, ~50vh scroll runway below).
+- **Strictly forbidden:** Hero H1, short H2s (1–5 words), regular sub-paragraphs, cards/pills/FAQs, Navbar/Footer, Study/Subject reading views, Panic Mode, and Admin views.

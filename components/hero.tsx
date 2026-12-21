@@ -10,6 +10,7 @@ import { BorderBeam } from '@/components/ui/border-beam'
 import { SpotlightPill } from '@/components/ui/spotlight-pill'
 import { HeroBackdrop } from '@/components/ui/hero-backdrop'
 import { RevealHeadline, RollingNumber } from '@/components/ui/kinetic-text'
+import { RevealGroup, RevealItem } from '@/components/ui/reveal'
 
 const trustPoints = [
   'From official RGPV papers',
@@ -93,25 +94,31 @@ export function Hero() {
           <p className="text-kicker mb-3 text-muted-foreground">
             Popular right now
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <RevealGroup
+            trigger="mount"
+            stagger={0.055}
+            delay={0.22}
+            className="flex flex-wrap items-center justify-center gap-2"
+          >
             {popularSubjects.map((subject) => (
-              <Link
-                key={subject.code}
-                href={subjectHref(subject.code)}
-                className="group"
-              >
-                <SpotlightPill className="px-3.5 py-2 text-sm text-muted-foreground group-hover:text-foreground">
-                  <span className="font-mono num-tabular text-xs font-semibold text-primary">
-                    {subject.code}
-                  </span>
-                  <span className="mx-2">{subject.name}</span>
-                  <span className="font-mono num-tabular text-[0.65rem] text-repeat-400">
-                    <RollingNumber value={subject.topRepeat} />/<RollingNumber value={subject.papers} />
-                  </span>
-                </SpotlightPill>
-              </Link>
+              <RevealItem key={subject.code} y={10} duration={0.38}>
+                <Link
+                  href={subjectHref(subject.code)}
+                  className="group"
+                >
+                  <SpotlightPill className="px-3.5 py-2 text-sm text-muted-foreground group-hover:text-foreground">
+                    <span className="font-mono num-tabular text-xs font-semibold text-primary">
+                      {subject.code}
+                    </span>
+                    <span className="mx-2">{subject.name}</span>
+                    <span className="font-mono num-tabular text-[0.65rem] text-repeat-400">
+                      <RollingNumber value={subject.topRepeat} />/<RollingNumber value={subject.papers} />
+                    </span>
+                  </SpotlightPill>
+                </Link>
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
         </motion.div>
 
         <motion.div

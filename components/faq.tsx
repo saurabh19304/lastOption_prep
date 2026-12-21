@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Plus } from 'lucide-react'
 import { Container, Section, SectionHeading } from '@/components/ui/section'
+import { RevealGroup, RevealItem } from '@/components/ui/reveal'
 import { cn } from '@/lib/utils'
 
 const faqs = [
@@ -47,12 +48,14 @@ export function FAQ() {
           className="mb-10"
         />
 
-        <div className="space-y-2">
+        <RevealGroup stagger={0.055} className="space-y-2">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index
             return (
-              <div
+              <RevealItem
                 key={faq.q}
+                blur
+                y={12}
                 className={cn(
                   'overflow-hidden rounded-xl border transition-colors',
                   isOpen
@@ -96,10 +99,10 @@ export function FAQ() {
                     </motion.div>
                   ) : null}
                 </AnimatePresence>
-              </div>
+              </RevealItem>
             )
           })}
-        </div>
+        </RevealGroup>
       </Container>
     </Section>
   )

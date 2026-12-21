@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { motion } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
 import { Container, Section, SectionHeading } from '@/components/ui/section'
+import { RevealGroup, RevealItem } from '@/components/ui/reveal'
 import { cn } from '@/lib/utils'
 
 const branches = [
@@ -52,16 +52,17 @@ export function UniCards() {
           1 of 4 branches live
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {branches.map((item, index) => {
+        <RevealGroup
+          stagger={0.065}
+          className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {branches.map((item) => {
             const isActive = item.status === 'active'
             return (
-              <motion.div
+              <RevealItem
                 key={item.branch}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.4, delay: index * 0.06 }}
+                blur
+                y={16}
                 className={cn(
                   'group relative flex flex-col overflow-hidden rounded-2xl border p-5 transition-colors',
                   isActive
@@ -129,10 +130,10 @@ export function UniCards() {
                     </button>
                   )}
                 </div>
-              </motion.div>
+              </RevealItem>
             )
           })}
-        </div>
+        </RevealGroup>
       </Container>
     </Section>
   )

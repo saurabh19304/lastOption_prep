@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { motion } from 'motion/react'
 import {
   ArrowUpRight,
   BarChart3,
@@ -12,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { Container, Section, SectionHeading } from '@/components/ui/section'
+import { RevealGroup, RevealItem } from '@/components/ui/reveal'
 import { cn } from '@/lib/utils'
 
 const features = [
@@ -76,17 +76,18 @@ export function BentoGrid() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
-          {features.map((feature, index) => {
+        <RevealGroup
+          stagger={0.065}
+          className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6"
+        >
+          {features.map((feature) => {
             const Icon = feature.icon
             const isWide = Boolean(feature.wide)
             return (
-              <motion.div
+              <RevealItem
                 key={feature.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.45, delay: index * 0.05 }}
+                blur
+                y={16}
                 className={cn(
                   'group relative overflow-hidden rounded-2xl border border-border bg-background p-5 transition-colors hover:border-primary/40 sm:p-6',
                   feature.span,
@@ -144,10 +145,10 @@ export function BentoGrid() {
                     </Link>
                   )}
                 </div>
-              </motion.div>
+              </RevealItem>
             )
           })}
-        </div>
+        </RevealGroup>
       </Container>
     </Section>
   )
