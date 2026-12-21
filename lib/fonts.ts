@@ -2,17 +2,19 @@ import {
   Bricolage_Grotesque,
   Instrument_Serif,
   Geist,
-  Newsreader,
   JetBrains_Mono,
 } from 'next/font/google'
 
+/* Display — Bricolage Grotesque (headlines)
+   Variable font: no `weight` so a single file covers 200–800. */
 export const fontDisplay = Bricolage_Grotesque({
   subsets: ['latin'],
   variable: '--font-display',
   display: 'swap',
-  weight: ['500', '600', '700', '800'],
 })
 
+/* Editorial — Instrument Serif (accents, pull quotes)
+   Not a variable font, so the weight must be explicit. */
 export const fontEditorial = Instrument_Serif({
   subsets: ['latin'],
   variable: '--font-editorial',
@@ -21,30 +23,25 @@ export const fontEditorial = Instrument_Serif({
   style: ['normal', 'italic'],
 })
 
+/* UI — Geist (body copy + default headings) */
 export const fontUi = Geist({
   subsets: ['latin'],
   variable: '--font-ui',
   display: 'swap',
 })
 
-export const fontReading = Newsreader({
-  subsets: ['latin'],
-  variable: '--font-reading',
-  display: 'swap',
-  style: ['normal', 'italic'],
-})
-
+/* Mono — JetBrains Mono (subject codes, numbers, kickers)
+   Variable font: single file covers the 400–600 range we use. */
 export const fontMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
   display: 'swap',
-  weight: ['400', '500', '600'],
 })
 
+/* Applied on <html> so the CSS variables are available everywhere. */
 export const fontVariables = [
   fontDisplay.variable,
   fontEditorial.variable,
   fontUi.variable,
-  fontReading.variable,
   fontMono.variable,
 ].join(' ')

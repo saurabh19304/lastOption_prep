@@ -76,9 +76,16 @@ export default {
         sm: 'var(--radius-sm)', // 0.25rem
       },
       fontFamily: {
-        geist: ['var(--font-geist)', 'sans-serif'],
-        sans: ['var(--font-geist)', 'sans-serif'],
-        mono: ['var(--font-geist-mono)', 'monospace'],
+        // Display - Bricolage Grotesque (headlines)
+        display: ['var(--font-display)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        // Editorial - Instrument Serif (accents, pull quotes)
+        editorial: ['var(--font-editorial)', 'ui-serif', 'Georgia', 'serif'],
+        // UI - Geist (body + default headings)
+        sans: ['var(--font-ui)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        // Mono - JetBrains Mono (codes, numbers, kickers)
+        mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        // Legacy alias kept for existing `font-geist` usage
+        geist: ['var(--font-ui)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         // Type scale defined once in tokens

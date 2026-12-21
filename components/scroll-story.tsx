@@ -322,7 +322,7 @@ export function ScrollStory() {
           <Container>
             <div className="grid grid-cols-2 items-center gap-16">
               <div>
-                <Eyebrow className="text-kicker text-[#FF5A36]">The night before</Eyebrow>
+                <Eyebrow className="text-kicker text-primary">The night before</Eyebrow>
 
                 <div className="mt-6 min-h-[13rem]">
                   <AnimatePresence mode="wait">
@@ -335,13 +335,17 @@ export function ScrollStory() {
                     >
                       <ScrambleCode
                         text={`${beats[active].kicker} / 04`}
-                        className="text-kicker text-[#8C857E]"
+                        className="text-kicker text-muted-foreground"
                       />
 
                       <motion.h2
-                        className="mt-2 font-display text-4xl font-bold tracking-[-0.03em] text-[#F5F2EB] xl:text-5xl"
-                        initial={{ filter: "blur(6px)", y: 12, opacity: 0 }}
-                        whileInView={{ filter: "blur(0px)", y: 0, opacity: 1 }}
+                        className="mt-2 font-display text-4xl font-bold tracking-[-0.03em] text-foreground xl:text-5xl"
+                        initial={
+                          reducedMotion ? false : { filter: 'blur(6px)', y: 12, opacity: 0 }
+                        }
+                        whileInView={
+                          reducedMotion ? undefined : { filter: 'blur(0px)', y: 0, opacity: 1 }
+                        }
                         transition={{ duration: 0.45 }}
                         viewport={{ once: true }}
                       >

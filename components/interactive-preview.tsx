@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Check } from 'lucide-react'
 import { Container, Eyebrow } from '@/components/ui/section'
 import { cn } from '@/lib/utils'
@@ -67,7 +67,7 @@ export function InteractivePreview() {
           {/* Copy + tabs */}
           <div className="min-w-0">
             <Eyebrow className="mb-3">The product</Eyebrow>
-            <h2 className="text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]">
+            <h2 className="text-balance font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]">
               One search. Every repeat question, ranked.
             </h2>
             <p className="mt-4 max-w-md text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">

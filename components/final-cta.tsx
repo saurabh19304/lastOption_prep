@@ -45,7 +45,7 @@ export function FinalCTA() {
       <Container className="relative py-20 sm:py-24 lg:py-28">
         <div className="overflow-hidden rounded-3xl border border-border bg-surface/70 px-6 py-12 text-center sm:px-10 sm:py-16">
           <Eyebrow className="mb-4">Ready when you are</Eyebrow>
-          <h2 className="mx-auto max-w-2xl text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+          <h2 className="mx-auto max-w-2xl text-balance font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl lg:text-5xl">
             Ready to stop panicking?
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">

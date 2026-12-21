@@ -4,20 +4,17 @@ import { cn } from '@/lib/utils'
 
 interface HeroBackdropProps {
   className?: string
-  /** Architectural dot/line grid (default) or subtle concentric watch-dial rings */
+  /** Subtle dots + rare faint coral beams (default) or watch-dial rings */
   variant?: 'grid' | 'watch-dial'
-  /** Grid pulse animation duration in seconds (default: 6s) */
-  pulseSpeed?: number
 }
 
 /**
- * Ultra-lightweight hero backdrop layer.
- * Non-interactive, GPU-composited, respects prefers-reduced-motion.
+ * Ultra-lightweight hero backdrop: quiet dot field, rare faint coral line beams,
+ * and a soft edge vignette. Zero box-grid lines, zero hover clutter, zero JS state.
  */
 export function HeroBackdrop({
   className,
   variant = 'grid',
-  pulseSpeed = 6,
 }: HeroBackdropProps) {
   return (
     <div
@@ -25,20 +22,33 @@ export function HeroBackdrop({
       className={cn('pointer-events-none absolute inset-0 z-0 overflow-hidden', className)}
     >
       {variant === 'grid' && (
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `
-              radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.04) 1px, transparent 0),
-              linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-              linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px)
-            `,
-            backgroundSize: '40px 40px',
-            maskImage: 'radial-gradient(ellipse at center, black 50%, transparent 90%)',
-            WebkitMaskImage: 'radial-gradient(ellipse at center, black 50%, transparent 90%)',
-            animation: `gridPulse ${pulseSpeed}s ease-in-out infinite`,
-          }}
-        />
+        <>
+          {/* Quiet subtle dot field (no box grid lines) */}
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0)',
+              backgroundSize: '40px 40px',
+              maskImage: 'radial-gradient(ellipse at center, black 45%, transparent 88%)',
+              WebkitMaskImage: 'radial-gradient(ellipse at center, black 45%, transparent 88%)',
+            }}
+          />
+
+          {/* Rare faint coral line beams */}
+          <div
+            className="absolute left-0 top-[240px] h-px w-48 bg-gradient-to-r from-transparent via-[#FF5A36]/55 to-transparent"
+            style={{ animation: 'grid-beam-x 9s linear infinite' }}
+          />
+          <div
+            className="absolute left-0 top-[520px] h-px w-40 bg-gradient-to-r from-transparent via-[#F97316]/40 to-transparent"
+            style={{ animation: 'grid-beam-x 13s linear 4s infinite' }}
+          />
+          <div
+            className="absolute left-[28%] top-0 h-44 w-px bg-gradient-to-b from-transparent via-[#FF5A36]/45 to-transparent"
+            style={{ animation: 'grid-beam-y 11s linear 2s infinite' }}
+          />
+        </>
       )}
 
       {variant === 'watch-dial' && (
@@ -56,14 +66,7 @@ export function HeroBackdrop({
             style={{ animation: 'rotateSlow 120s linear infinite' }}
           >
             {[110, 150, 190].map((r) => (
-              <circle
-                key={r}
-                cx="200"
-                cy="200"
-                r={r}
-                stroke="white"
-                strokeWidth="1"
-              />
+              <circle key={r} cx="200" cy="200" r={r} stroke="white" strokeWidth="1" />
             ))}
           </svg>
         </div>

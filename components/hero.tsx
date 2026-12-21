@@ -46,10 +46,10 @@ export function Hero() {
           RGPV B.Tech · built by an RGPV student
         </motion.div>
 
-        <h1 className="mt-7 max-w-4xl text-balance font-display text-[clamp(2.6rem,7.5vw,5.5rem)] font-bold leading-[0.98] tracking-[-0.04em] text-[#F5F2EB]">
+        <h1 className="mt-7 max-w-4xl text-balance font-display text-[clamp(2.6rem,7.5vw,5.5rem)] font-bold leading-[0.98] tracking-[-0.04em] text-foreground">
           <RevealHeadline>Find the</RevealHeadline>{' '}
           <RevealHeadline delay={0.08}>
-            <span className="font-editorial italic font-normal text-[#FF5A36] text-[1.12em] tracking-normal">repeat</span> questions.
+            <span className="font-editorial italic font-normal text-primary text-[1.12em] tracking-normal">repeat</span> questions.
           </RevealHeadline>
         </h1>
 
@@ -57,7 +57,7 @@ export function Hero() {
           initial={reducedMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.1 }}
-          className="mt-6 max-w-xl text-pretty font-sans text-base leading-[1.6] text-[#A6A09A] sm:text-lg"
+          className="mt-6 max-w-xl text-pretty font-sans text-base leading-[1.6] text-muted-foreground sm:text-lg"
         >
           Subject chuno. Sabse zyada repeat hone wale questions, unit ke hisaab
           se — ranked for the time you actually have left.
