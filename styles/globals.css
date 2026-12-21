@@ -5,6 +5,57 @@
 /* =========================================
    Ember Dark Tokens (B) — [DECIDED]
    ========================================= */
+
+/* =========================================
+   Hover Effects Animations
+   ========================================= */
+
+/* Border Beam animation - constant-speed perimeter travel via offset-path */
+@keyframes border-beam-travel {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* Slow rotation for watch-dial backdrop */
+@keyframes rotateSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   Hero Backdrop Animations
+   ========================================= */
+@keyframes gridPulse {
+  0%, 100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.border-beam-ring {
+  padding: var(--beam-thickness, 1.5px);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.border-beam-comet {
+  offset-path: rect(0 auto auto 0 round var(--beam-radius, 0.75rem));
+  offset-rotate: auto;
+  animation: border-beam-travel var(--beam-duration, 7s) linear infinite;
+}
 :root {
   --radius: 0.5rem;
   --radius-xs: 0.25rem;

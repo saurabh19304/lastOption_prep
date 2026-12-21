@@ -87,8 +87,8 @@ export function Search({
       >
         <div
           className={cn(
-            'group relative flex items-center rounded-xl border border-border bg-surface/70 shadow-soft backdrop-blur transition-colors',
-            'focus-within:border-primary/60 focus-within:bg-surface',
+            'group relative flex items-center rounded-xl border border-border/80 bg-surface/75 shadow-soft backdrop-blur transition-colors duration-200',
+            'hover:border-primary/35 focus-within:border-primary/60 focus-within:bg-surface',
           )}
         >
           <SearchIcon
@@ -132,10 +132,11 @@ export function Search({
           <button
             type="submit"
             aria-label="Search subjects"
-            className="absolute right-2 inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:px-3"
+            className="group/btn absolute right-2 inline-flex h-10 items-center gap-1.5 overflow-hidden rounded-lg bg-primary px-2.5 text-sm font-medium text-primary-foreground shadow-[0_0_18px_rgba(255,90,54,0.4)] transition-[background-color,box-shadow,transform] duration-200 hover:bg-primary/90 hover:shadow-[0_0_24px_rgba(255,90,54,0.6)] active:scale-[0.97] sm:px-3"
           >
-            <span className="hidden sm:inline">Search</span>
-            <CornerDownLeft aria-hidden className="h-4 w-4" />
+            <span className="relative z-10 hidden sm:inline">Search</span>
+            <CornerDownLeft aria-hidden className="relative z-10 h-4 w-4" />
+            <div className="pointer-events-none absolute inset-0 z-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-500 group-hover/btn:translate-x-full" />
           </button>
         </div>
       </form>

@@ -6,6 +6,9 @@ import { ArrowDown, BadgeCheck, Sparkles } from 'lucide-react'
 import { Search } from '@/components/search'
 import { Container } from '@/components/ui/section'
 import { popularSubjects, subjectHref } from '@/lib/subjects'
+import { BorderBeam } from '@/components/ui/border-beam'
+import { SpotlightPill } from '@/components/ui/spotlight-pill'
+import { HeroBackdrop } from '@/components/ui/hero-backdrop'
 
 const trustPoints = [
   'From official RGPV papers',
@@ -18,6 +21,9 @@ export function Hero() {
 
   return (
     <section className="relative isolate overflow-x-clip">
+      {/* Subtle Hero Backdrop */}
+      <HeroBackdrop />
+
       {/* Ambient ember glow */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute left-1/2 top-[-18rem] h-[38rem] w-[70rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,122,69,0.18),rgba(255,122,69,0.05)_45%,transparent_70%)] blur-2xl" />
@@ -25,7 +31,7 @@ export function Hero() {
         <div className="absolute inset-0 bg-grain opacity-[0.35] mix-blend-soft-light" />
       </div>
 
-      <Container className="flex min-h-[100svh] flex-col items-center justify-center pb-28 pt-24 text-center sm:pt-32 lg:pb-16">
+      <Container className="relative z-10 flex min-h-[100svh] flex-col items-center justify-center pb-28 pt-24 text-center sm:pt-32 lg:pb-16">
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -58,13 +64,16 @@ export function Hero() {
           se — ranked for the time you actually have left.
         </motion.p>
 
+        {/* Search bar with Border Beam effect */}
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.15 }}
           className="mt-9 w-full max-w-xl"
         >
-          <Search />
+          <BorderBeam>
+            <Search className="rounded-xl" />
+          </BorderBeam>
           <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <span>Press</span>
             <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[0.7rem] text-foreground">
@@ -90,15 +99,17 @@ export function Hero() {
               <Link
                 key={subject.code}
                 href={subjectHref(subject.code)}
-                className="group inline-flex items-center gap-2 rounded-full border border-border bg-surface/50 px-3.5 py-2 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-surface hover:text-foreground"
+                className="group"
               >
-                <span className="font-mono text-xs font-semibold text-primary">
-                  {subject.code}
-                </span>
-                <span>{subject.name}</span>
-                <span className="font-mono text-[0.65rem] text-repeat-400">
-                  {subject.topRepeat}/{subject.papers}
-                </span>
+                <SpotlightPill className="px-3.5 py-2 text-sm text-muted-foreground group-hover:text-foreground">
+                  <span className="font-mono text-xs font-semibold text-primary">
+                    {subject.code}
+                  </span>
+                  <span className="mx-2">{subject.name}</span>
+                  <span className="font-mono text-[0.65rem] text-repeat-400">
+                    {subject.topRepeat}/{subject.papers}
+                  </span>
+                </SpotlightPill>
               </Link>
             ))}
           </div>

@@ -95,16 +95,51 @@ export function Navigation() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
-            {primaryLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="whitespace-nowrap rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
-              >
-                {link.label}
-              </Link>
-            ))}
+          <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="Primary">
+            {primaryLinks.map((link) => {
+              const isActive = pathname === link.href
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    'group relative flex h-full items-center whitespace-nowrap px-3.5 text-sm transition-colors',
+                    isActive ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  <span className="relative z-10">{link.label}</span>
+
+                  {/* Soft upward tubelight bloom behind label */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-[radial-gradient(ellipse_70%_80%_at_50%_100%,rgba(255,90,54,0.34),rgba(249,115,22,0.12)_45%,transparent_75%)] transition-opacity duration-200',
+                      isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
+                    )}
+                  />
+
+                  {/* Subtle downward spill below the header edge */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'pointer-events-none absolute inset-x-[-20%] top-full h-8 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(255,90,54,0.18),transparent_70%)] transition-opacity duration-200',
+                      isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
+                    )}
+                  />
+
+                  {/* Crisp flush coral bar on header bottom edge */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'pointer-events-none absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#FF5A36]/70 via-[#FF7A45] to-[#FF5A36]/70 shadow-[0_0_10px_rgba(255,90,54,0.9),0_-2px_12px_rgba(249,115,22,0.55)] transition-[transform,opacity] duration-200',
+                      isActive
+                        ? 'scale-x-100 opacity-100'
+                        : 'scale-x-75 opacity-0 group-hover:scale-x-100 group-hover:opacity-100',
+                    )}
+                  />
+                </Link>
+              )
+            })}
           </nav>
 
           <div className="flex items-center gap-2">
@@ -120,10 +155,12 @@ export function Navigation() {
             </Link>
             <Link
               href="/panic"
-              className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:inline-flex"
+              className="group relative hidden items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:inline-flex"
             >
-              <Timer className="h-3.5 w-3.5" />
-              Panic Mode
+              <Timer className="relative z-10 h-3.5 w-3.5" />
+              <span className="relative z-10">Panic Mode</span>
+              {/* Sheen effect */}
+              <div className="pointer-events-none absolute inset-0 z-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
             </Link>
             <button
               type="button"
