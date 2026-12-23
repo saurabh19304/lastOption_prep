@@ -68,6 +68,17 @@ html.light .theme-toggle-btn:hover {
   color: var(--lo-ink);
 }
 
+/* Navbar Study Mode pill — Warm Vellum & Cognac matching Study Mode world */
+html.light .nav-study-btn {
+  background-color: #EFE9DF;
+  border-color: rgba(154, 91, 37, 0.35);
+  color: #9A5B25;
+}
+html.light .nav-study-btn:hover {
+  background-color: #E7DFD2;
+  border-color: rgba(154, 91, 37, 0.55);
+}
+
 /* Primary coral buttons hit ~4.8:1 contrast with #FFFFFF label */
 html.light a[href='/panic'].bg-primary,
 html.light button[type='submit'].bg-primary,

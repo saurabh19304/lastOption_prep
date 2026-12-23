@@ -7,9 +7,12 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
+  useTransform,
+  type MotionValue,
 } from 'motion/react'
 import {
   AlertCircle,
+  ArrowDown,
   Check,
   Clock,
   FileWarning,
@@ -278,20 +281,59 @@ function BeatCard({ beat, index }: { beat: (typeof beats)[number]; index: number
   )
 }
 
+function BeatProgress({
+  progress,
+  index,
+  total,
+}: {
+  progress: MotionValue<number>
+  index: number
+  total: number
+}) {
+  const fill = useTransform(progress, (value) => {
+    const scaled = value * total - index
+    return Math.min(1, Math.max(0, scaled))
+  })
+
+  return (
+    <span className="h-1 flex-1 overflow-hidden rounded-full bg-border">
+      <motion.span
+        style={{ scaleX: fill }}
+        className="block h-full w-full origin-left rounded-full bg-primary"
+      />
+    </span>
+  )
+}
+
 export function ScrollStory() {
   const ref = useRef<HTMLDivElement>(null)
   const reducedMotion = useReducedMotion()
   const [active, setActive] = useState(0)
+  const activeRef = useRef(0)
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start start', 'end end'],
   })
 
+  // Only re-render when the beat index actually changes. Continuous motion
+  // below is driven by MotionValues so scrolling never re-renders React.
   useMotionValueEvent(scrollYProgress, 'change', (value) => {
     if (reducedMotion) return
-    const next = Math.min(beats.length - 1, Math.max(0, Math.floor(value * beats.length)))
-    setActive(next)
+    const next = Math.min(
+      beats.length - 1,
+      Math.max(0, Math.floor(value * beats.length)),
+    )
+    if (next !== activeRef.current) {
+      activeRef.current = next
+      setActive(next)
+    }
   })
+
+  // Continuous scroll-linked motion keeps the pinned frame alive between
+  // beats, so every wheel tick produces visible movement.
+  const copyY = useTransform(scrollYProgress, [0, 1], [10, -10])
+  const cardY = useTransform(scrollYProgress, [0, 1], [22, -22])
+  const glowOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0.45, 0.9, 0.45])
 
   // Reduced motion: no scroll-linked switching, show the full story at once.
   if (reducedMotion) {
@@ -316,68 +358,78 @@ export function ScrollStory() {
 
   return (
     <section className="relative w-full border-y border-border/60 bg-surface">
-      {/* Desktop: sticky scroll story */}
-      <div ref={ref} className="hidden lg:block lg:h-[340vh]">
+      {/* Desktop: sticky scroll story — short runway (220vh) with continuous
+          scroll-linked progress so it never feels frozen between beats. */}
+      <div ref={ref} className="hidden lg:block lg:h-[220vh]">
         <div className="sticky top-0 flex h-screen items-center overflow-hidden">
           <Container>
             <div className="grid grid-cols-2 items-center gap-16">
               <div>
                 <Eyebrow className="text-kicker text-primary">The night before</Eyebrow>
 
-                <div className="mt-6 min-h-[13rem]">
+                <motion.div style={{ y: copyY }} className="mt-6 min-h-[13rem]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={beats[active].id}
-                      initial={{ opacity: 0, y: 16 }}
+                      initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -16 }}
-                      transition={{ duration: 0.3 }}
+                      exit={{ opacity: 0, y: -14 }}
+                      transition={{ duration: 0.22 }}
                     >
                       <ScrambleCode
                         text={`${beats[active].kicker} / 04`}
                         className="text-kicker text-muted-foreground"
                       />
 
-                      <motion.h2
-                        className="mt-2 font-display text-4xl font-bold tracking-[-0.03em] text-foreground xl:text-5xl"
-                        initial={
-                          reducedMotion ? false : { filter: 'blur(6px)', y: 12, opacity: 0 }
-                        }
-                        whileInView={
-                          reducedMotion ? undefined : { filter: 'blur(0px)', y: 0, opacity: 1 }
-                        }
-                        transition={{ duration: 0.45 }}
-                        viewport={{ once: true }}
-                      >
+                      <h2 className="mt-2 font-display text-4xl font-bold tracking-[-0.03em] text-foreground xl:text-5xl">
                         {beats[active].title}
-                      </motion.h2>
+                      </h2>
                       <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
                         {beats[active].body}
                       </p>
                     </motion.div>
                   </AnimatePresence>
+                </motion.div>
+
+                {/* Continuous scroll-linked progress: every tick visibly moves */}
+                <div className="mt-8" aria-hidden="true">
+                  <div className="flex items-center gap-2">
+                    {beats.map((beat, index) => (
+                      <BeatProgress
+                        key={beat.id}
+                        progress={scrollYProgress}
+                        index={index}
+                        total={beats.length}
+                      />
+                    ))}
+                  </div>
                 </div>
 
-                <div className="mt-8 flex gap-2">
-                  {beats.map((beat, index) => (
-                    <span
-                      key={beat.id}
-                      className={cn(
-                        'h-1 rounded-full transition-all duration-300',
-                        index === active ? 'w-10 bg-primary' : 'w-4 bg-border',
-                      )}
-                    />
-                  ))}
+                <div className="mt-3 flex items-center justify-between gap-4 text-xs font-medium">
+                  <span className="font-mono num-tabular text-muted-foreground">
+                    Beat {active + 1} / {beats.length}
+                  </span>
+                  {active < beats.length - 1 ? (
+                    <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                      Keep scrolling
+                      <ArrowDown
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 animate-bounce text-primary motion-reduce:animate-none"
+                      />
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-repeat-400">
+                      <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                      That&apos;s the plan
+                    </span>
+                  )}
                 </div>
-
-                <p className="text-kicker mt-8 text-muted-foreground/60">
-                  Keep scrolling
-                </p>
               </div>
 
-              <div className="relative">
-                <div
+              <motion.div style={{ y: cardY }} className="relative">
+                <motion.div
                   aria-hidden
+                  style={{ opacity: glowOpacity }}
                   className="absolute -inset-4 -z-10 rounded-[2rem] bg-primary/5 blur-2xl"
                 />
                 <div className="h-[26rem] rounded-2xl border border-border bg-background p-6 shadow-soft-lg">
@@ -387,14 +439,14 @@ export function ScrollStory() {
                       initial={{ opacity: 0, scale: 0.98 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 1.01 }}
-                      transition={{ duration: 0.25 }}
+                      transition={{ duration: 0.22 }}
                       className="h-full"
                     >
                       <BeatVisual id={beats[active].id} />
                     </motion.div>
                   </AnimatePresence>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </Container>
         </div>

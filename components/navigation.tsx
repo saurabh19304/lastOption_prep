@@ -19,7 +19,7 @@ const primaryLinks = [
 
 const mobileLinks = [
   { href: '/', label: 'Home' },
-  { href: '/search', label: 'Search' },
+  { href: '/rgpv', label: 'Study Mode' },
   { href: '/panic', label: 'Panic Mode' },
   { href: '/#method', label: 'How it works' },
   { href: '/#branches', label: 'Branches' },
@@ -130,6 +130,12 @@ export function Navigation() {
           <div className="flex items-center gap-2">
             <NavbarSearch />
             <ThemeToggle />
+            <Link
+              href="/rgpv"
+              className="nav-study-btn hidden h-9 items-center whitespace-nowrap rounded-lg border border-[#E0A96D]/35 bg-[#211A16] px-3 text-sm font-medium text-[#E0A96D] transition-colors hover:border-[#E0A96D]/55 hover:bg-[#2A211B] sm:inline-flex"
+            >
+              Study Mode
+            </Link>
             <Link
               href="/panic"
               className="group relative hidden items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:inline-flex"

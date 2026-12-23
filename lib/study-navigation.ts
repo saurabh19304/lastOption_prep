@@ -2,6 +2,22 @@ import type { BranchId, SemesterId, StudyTab } from '@/lib/data/study-catalog'
 
 const STUDY_PREF_KEY = 'lastoption_study_pref'
 
+export const TAB_TO_SLUG: Record<StudyTab, string> = {
+  questions: 'important-questions',
+  pyq: 'pyq',
+  syllabus: 'syllabus',
+  revision: 'notes',
+}
+
+export const SLUG_TO_TAB: Record<string, StudyTab> = {
+  'important-questions': 'questions',
+  questions: 'questions',
+  pyq: 'pyq',
+  syllabus: 'syllabus',
+  notes: 'revision',
+  revision: 'revision',
+}
+
 export interface StudyPref {
   branch: BranchId
   sem: SemesterId
@@ -26,14 +42,15 @@ export function buildStudyUrl({
   branch,
   sem,
   subject,
-  tab,
+  tab = 'questions',
 }: BuildStudyUrlParams): string {
   const base = `/study/${encodeURIComponent(uni)}/${encodeURIComponent(branch)}/${encodeURIComponent(sem)}`
-  const params = new URLSearchParams()
-  if (subject) params.set('subject', subject.toLowerCase())
-  if (tab) params.set('tab', tab)
-  const qs = params.toString()
-  return qs ? `${base}?${qs}` : base
+  if (subject) {
+    const slug = subject.toLowerCase()
+    const tabSlug = TAB_TO_SLUG[tab]
+    return `${base}/${encodeURIComponent(slug)}/${encodeURIComponent(tabSlug)}`
+  }
+  return tab !== 'questions' ? `${base}?tab=${encodeURIComponent(tab)}` : base
 }
 
 export function buildPanicUrl({

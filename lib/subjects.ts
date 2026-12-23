@@ -77,7 +77,7 @@ export function subjectHref(code: string) {
         : normalized.startsWith('bt')
           ? 'first-year'
           : 'cse'
-  return `/study/rgpv/${branch}/sem-7?subject=${encodeURIComponent(normalized)}&tab=questions`
+  return `/study/rgpv/${branch}/sem-7/${encodeURIComponent(normalized)}/important-questions`
 }
 
 export function searchSubjects(query: string) {

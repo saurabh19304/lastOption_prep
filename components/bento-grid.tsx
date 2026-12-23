@@ -41,7 +41,7 @@ const features = [
     title: 'Unit-wise view',
     desc: 'Browse questions exactly as they appear on the RGPV syllabus.',
     icon: ListTree,
-    href: '/rgpv/cse/7/cs-701',
+    href: '/study/rgpv/cse/sem-7/cs-701/important-questions',
     span: 'lg:col-span-2',
   },
   {

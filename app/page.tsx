@@ -14,10 +14,10 @@ import {
 } from '@/components/ui/scroll-text-reveal'
 
 const MANIFESTO_SEGMENTS: readonly ScrollTextSegment[] = [
-  { text: 'Stop digging through dead PDF groups. Every' },
-  { text: 'repeated', accent: true },
-  { text: 'RGPV question, ranked for the hours you actually have' },
-  { text: 'left.', accent: true },
+  { text: 'Stop digging through dead PDF groups. Stop guessing what to' },
+  { text: 'skip.', accent: true },
+  { text: 'Open your subject and study what' },
+  { text: 'counts.', accent: true },
 ]
 
 export default function HomePage() {
@@ -41,13 +41,13 @@ export default function HomePage() {
         </div>
       </section>
 
+      <BentoGrid />
+      <UniCards />
       <InteractivePreview />
       <ScrollStory />
       <RepeatCounts />
-      <BentoGrid />
       <PanicModeDemo />
       <TrustBlock />
-      <UniCards />
       <FAQ />
       <FinalCTA />
     </main>
