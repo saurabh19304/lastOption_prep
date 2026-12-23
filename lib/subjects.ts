@@ -91,3 +91,76 @@ export function searchSubjects(query: string) {
     .slice(0, 5)
     .map((entry) => entry.subject)
 }
+
+export interface SampleQuestion {
+  id: string
+  subjectCode: string
+  question: string
+  askedCount: number
+  marks: string
+}
+
+export const sampleQuestions: SampleQuestion[] = [
+  {
+    id: 'q-cs701-1',
+    subjectCode: 'CS-701',
+    question: 'Explain the phases of a compiler with a neat diagram.',
+    askedCount: 9,
+    marks: '14m',
+  },
+  {
+    id: 'q-cs701-2',
+    subjectCode: 'CS-701',
+    question: 'Construct an LL(1) parsing table and check ambiguity.',
+    askedCount: 7,
+    marks: '7m',
+  },
+  {
+    id: 'q-cs702-1',
+    subjectCode: 'CS-702',
+    question: 'Explain Lamport logical clocks and vector timestamps.',
+    askedCount: 8,
+    marks: '7m',
+  },
+  {
+    id: 'q-cs703-1',
+    subjectCode: 'CS-703',
+    question: 'Compare Waterfall, Spiral, and Agile SDLC models.',
+    askedCount: 7,
+    marks: '14m',
+  },
+  {
+    id: 'q-cs704-1',
+    subjectCode: 'CS-704',
+    question: 'Explain Banker’s algorithm for deadlock avoidance.',
+    askedCount: 8,
+    marks: '7m',
+  },
+  {
+    id: 'q-cs705-1',
+    subjectCode: 'CS-705',
+    question: 'Differentiate between TCP and UDP with header format.',
+    askedCount: 8,
+    marks: '7m',
+  },
+  {
+    id: 'q-cs706-1',
+    subjectCode: 'CS-706',
+    question: 'Explain normalization (1NF to BCNF) with an example.',
+    askedCount: 9,
+    marks: '14m',
+  },
+]
+
+export function searchQuestions(query: string) {
+  const q = query.trim().toLowerCase()
+  if (!q) return []
+  return sampleQuestions
+    .filter(
+      (item) =>
+        item.question.toLowerCase().includes(q) ||
+        item.subjectCode.toLowerCase().includes(q) ||
+        item.subjectCode.toLowerCase().replace('-', '').includes(q.replace('-', '')),
+    )
+    .slice(0, 3)
+}

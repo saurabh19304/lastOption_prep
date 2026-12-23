@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Check, Search as SearchIcon } from 'lucide-react'
 import { Container, Eyebrow } from '@/components/ui/section'
 import { RevealHeadline } from '@/components/ui/kinetic-text'
 import { cn } from '@/lib/utils'
@@ -121,13 +121,25 @@ export function InteractivePreview() {
               })}
             </div>
 
-            <Link
-              href="/rgpv/cse/7/cs-701"
-              className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
-            >
-              Open CS-701 Compiler Design
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <Link
+                href="/rgpv/cse/7/cs-701"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+              >
+                Open CS-701 Compiler Design
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() =>
+                  window.dispatchEvent(new Event('lastoption-open-search'))
+                }
+                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <SearchIcon aria-hidden="true" className="h-3.5 w-3.5" />
+                Search any subject
+              </button>
+            </div>
           </div>
 
           {/* Product mockup */}

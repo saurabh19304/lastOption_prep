@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Home, Menu, Search as SearchIcon, Timer, X } from 'lucide-react'
 import { Logo } from '@/components/ui/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { NavbarSearch } from '@/components/navbar-search'
 import { cn } from '@/lib/utils'
 
 const primaryLinks = [
@@ -45,24 +46,7 @@ export function Navigation() {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      const target = event.target as HTMLElement | null
-      const typing =
-        target?.tagName === 'INPUT' ||
-        target?.tagName === 'TEXTAREA' ||
-        target?.isContentEditable
-
       if (event.key === 'Escape') setIsMenuOpen(false)
-
-      if (event.key === '/' && !typing) {
-        const search = document.querySelector<HTMLInputElement>(
-          'input[role="combobox"]',
-        )
-        if (search) {
-          event.preventDefault()
-          search.focus()
-          search.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        }
-      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -144,6 +128,7 @@ export function Navigation() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <NavbarSearch />
             <ThemeToggle />
             <Link
               href="/panic"

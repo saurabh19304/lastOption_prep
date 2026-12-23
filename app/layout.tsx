@@ -7,8 +7,19 @@ import '@/styles/globals.css'
 import '@/styles/light-theme.css'
 
 export const metadata: Metadata = {
-  title: 'lastoption — RGPV last-moment study',
-  description: 'RGPV B.Tech CSE subject search, repeat-count questions, and Panic Mode for late-night studying.',
+  title: 'lastoption — RGPV PYQs & Repeated Important Questions',
+  description:
+    'Previous year RGPV B.Tech exam questions (PYQs) ranked by repeat count, marks, and study time. Search CS-701 to CS-704 and know what to study first.',
+  keywords: [
+    'RGPV PYQ',
+    'RGPV previous-year questions',
+    'RGPV previous year question papers',
+    'most repeated questions RGPV',
+    'repeated questions RGPV',
+    'RGPV important questions',
+    'RGPV B.Tech CSE',
+    'lastoption',
+  ],
   icons: {
     icon: '/favicon.svg',
     shortcut: '/favicon.svg',

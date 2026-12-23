@@ -3,13 +3,12 @@
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowDown, BadgeCheck, Sparkles } from 'lucide-react'
-import { Search } from '@/components/search'
 import { Container } from '@/components/ui/section'
 import { popularSubjects, subjectHref } from '@/lib/subjects'
-import { BorderBeam } from '@/components/ui/border-beam'
 import { SpotlightPill } from '@/components/ui/spotlight-pill'
 import { HeroBackdrop } from '@/components/ui/hero-backdrop'
 import { RevealHeadline, RollingNumber } from '@/components/ui/kinetic-text'
+import { RotatingHeroWord } from '@/components/ui/rotating-hero-word'
 import { RevealGroup, RevealItem } from '@/components/ui/reveal'
 
 const trustPoints = [
@@ -34,11 +33,18 @@ export function Hero() {
       </div>
 
       <Container className="relative z-10 flex min-h-[100svh] flex-col items-center justify-center pb-28 pt-24 text-center sm:pt-32 lg:pb-16">
-        <h1 className="max-w-4xl text-balance font-display text-[clamp(2.6rem,7.5vw,5.5rem)] font-bold leading-[0.98] tracking-[-0.04em] text-foreground">
-          <RevealHeadline>Find the</RevealHeadline>{' '}
-          <RevealHeadline delay={0.08}>
-            <span className="font-editorial italic font-normal text-primary text-[1.12em] tracking-normal">repeat</span> questions.
-          </RevealHeadline>
+        <h1 className="max-w-5xl font-display text-[clamp(1.85rem,6.2vw,5.4rem)] font-bold leading-[1.04] tracking-[-0.04em] text-foreground">
+          <span className="sr-only">Find the repeat questions.</span>
+          <span aria-hidden="true" className="block">
+            <RevealHeadline>Find the</RevealHeadline>
+          </span>
+          <span
+            aria-hidden="true"
+            className="inline-flex flex-wrap items-baseline justify-center gap-x-[0.22em]"
+          >
+            <RotatingHeroWord />
+            <RevealHeadline delay={0.08}>questions.</RevealHeadline>
+          </span>
         </h1>
 
         <motion.p
@@ -47,36 +53,15 @@ export function Hero() {
           transition={{ duration: 0.55, delay: 0.1 }}
           className="mt-6 max-w-xl text-pretty font-sans text-base leading-[1.6] text-muted-foreground sm:text-lg"
         >
-          Subject chuno. Sabse zyada repeat hone wale questions, unit ke hisaab
-          se — ranked for the time you actually have left.
+          Previous year exam questions ranked by repeat count, marks, and study
+          time — so you know what to study first.
         </motion.p>
 
-        {/* Search bar with Border Beam effect */}
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.15 }}
-          className="mt-9 w-full max-w-xl"
-        >
-          <BorderBeam>
-            <Search className="rounded-xl" />
-          </BorderBeam>
-          <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            <span>Press</span>
-            <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[0.7rem] text-foreground">
-              /
-            </kbd>
-            <span>to search from anywhere</span>
-            <span className="text-border">·</span>
-            <span>subject code or name</span>
-          </p>
-        </motion.div>
-
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.2 }}
-          className="mt-9 w-full"
+          transition={{ duration: 0.55, delay: 0.16 }}
+          className="relative z-10 mt-10 w-full"
         >
           <p className="text-kicker mb-3 text-muted-foreground">
             Popular right now
