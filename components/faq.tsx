@@ -2,12 +2,7 @@
 
 import { useCallback, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import Link from 'next/link'
-import {
-  AnimatePresence,
-  LayoutGroup,
-  motion,
-  useReducedMotion,
-} from 'motion/react'
+import { useReducedMotion } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
 import { Container, Section, SectionHeading } from '@/components/ui/section'
 import { RevealHeadline } from '@/components/ui/kinetic-text'
@@ -65,6 +60,30 @@ const faqSchema = {
 }
 
 const FAQ_CSS = `
+.faq-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.faq-accordion-inner {
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.faq-accordion-panel[data-open="true"] .faq-accordion-inner {
+  opacity: 1;
+  transition: opacity 240ms ease 40ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-accordion-panel,
+  .faq-accordion-inner {
+    transition: none !important;
+  }
+}
+
 .faq-card-closed {
   background-color: #0F0E0D;
   border-color: rgba(245, 242, 235, 0.08);
@@ -139,10 +158,8 @@ html.light .faq-link:hover { color: var(--lo-coral, #E84A27); }
 html.light .faq-muted { color: var(--lo-muted, #6B645D); }
 `
 
-const FAQ_EASE = [0.22, 1, 0.36, 1] as const
-
 export function FAQ() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0)
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
   const triggerRefs = useRef<(HTMLButtonElement | null)[]>([])
   const reducedMotion = Boolean(useReducedMotion())
 
@@ -192,8 +209,7 @@ export function FAQ() {
           className="mb-10"
         />
 
-        <LayoutGroup id="faq-stack">
-          <div className="space-y-2.5">
+        <div className="space-y-2.5">
             {faqs.map((faq, index) => {
               const isOpen = openIndex === index
               const anyOpen = openIndex !== null
@@ -241,7 +257,7 @@ export function FAQ() {
                     aria-controls={panelId}
                     onClick={() => setOpenIndex(isOpen ? null : index)}
                     onKeyDown={(e) => handleKeyDown(e, index)}
-                    className="relative z-10 flex w-full items-center justify-between gap-4 px-5 py-4 text-left outline-none transition-transform duration-100 active:scale-[0.994] focus-visible:ring-1 focus-visible:ring-primary sm:px-6 sm:py-5"
+                    className="relative z-10 flex w-full items-center justify-between gap-4 px-5 py-4 text-left outline-none focus-visible:ring-1 focus-visible:ring-primary sm:px-6 sm:py-5"
                   >
                     <span className="flex min-w-0 items-center gap-4">
                       <span
@@ -254,7 +270,7 @@ export function FAQ() {
                       </span>
                       <span
                         className={cn(
-                          'text-left text-[15px] font-medium transition-[color,transform] duration-200 group-hover/faq:translate-x-[2px] sm:text-base',
+                          'text-left text-[15px] font-medium transition-colors duration-200 sm:text-base',
                           isOpen ? 'faq-q-active' : 'faq-q',
                         )}
                       >
@@ -270,92 +286,48 @@ export function FAQ() {
                         isOpen ? 'faq-badge-open' : 'faq-badge-closed',
                       )}
                     >
-                      <motion.span
-                        animate={{ rotate: isOpen ? 45 : 0 }}
-                        transition={
-                          reducedMotion
-                            ? { duration: 0 }
-                            : { duration: 0.22, ease: FAQ_EASE }
-                        }
-                        className="relative flex h-3 w-3 items-center justify-center"
+                      <span
+                        className={cn(
+                          'relative flex h-3 w-3 items-center justify-center transition-transform duration-200 ease-out',
+                          isOpen && 'rotate-45',
+                          reducedMotion && 'transition-none',
+                        )}
                       >
                         <span className="absolute h-[1.5px] w-3 rounded-full bg-current" />
                         <span className="absolute h-3 w-[1.5px] rounded-full bg-current" />
-                      </motion.span>
+                      </span>
                     </span>
                   </button>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen ? (
-                      <motion.div
-                        id={panelId}
-                        role="region"
-                        aria-labelledby={triggerId}
-                        key="panel"
-                        initial={reducedMotion ? false : { height: 0, opacity: 0 }}
-                        animate={{
-                          height: 'auto',
-                          opacity: 1,
-                          transition: reducedMotion
-                            ? { duration: 0 }
-                            : {
-                                height: { duration: 0.28, ease: FAQ_EASE },
-                                opacity: { duration: 0.2, delay: 0.04 },
-                              },
-                        }}
-                        exit={
-                          reducedMotion
-                            ? undefined
-                            : {
-                                height: 0,
-                                opacity: 0,
-                                transition: {
-                                  opacity: { duration: 0.12, ease: 'easeOut' },
-                                  height: { duration: 0.22, delay: 0.03, ease: FAQ_EASE },
-                                },
-                              }
-                        }
-                        className="relative z-10 overflow-hidden"
-                      >
-                        <motion.div
-                          initial={reducedMotion ? false : { y: 6 }}
-                          animate={{
-                            y: 0,
-                            transition: reducedMotion
-                              ? { duration: 0 }
-                              : { duration: 0.22, delay: 0.04, ease: FAQ_EASE },
-                          }}
-                          exit={
-                            reducedMotion
-                              ? undefined
-                              : {
-                                  y: -3,
-                                  transition: { duration: 0.11, ease: 'easeOut' },
-                                }
-                          }
-                          className="faq-panel-divider border-t px-5 pb-5 pt-4 sm:px-6 sm:pl-[3.75rem]"
-                        >
-                          <p className="faq-prose max-w-[60ch] font-sans text-[16px] leading-[1.68] sm:text-[16.5px]">
-                            {faq.a}
-                          </p>
-                          {faq.link ? (
-                            <Link
-                              href={faq.link.href}
-                              className="faq-link mt-3.5 inline-flex items-center gap-1 font-mono text-xs tracking-wide transition-colors"
-                            >
-                              {faq.link.label}
-                              <ArrowRight aria-hidden="true" className="h-3 w-3" />
-                            </Link>
-                          ) : null}
-                        </motion.div>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={triggerId}
+                    data-open={isOpen ? 'true' : 'false'}
+                    className="faq-accordion-panel relative z-10"
+                  >
+                    <div className="faq-accordion-inner">
+                      <div className="faq-panel-divider border-t px-5 pb-5 pt-4 sm:px-6 sm:pl-[3.75rem]">
+                        <p className="faq-prose max-w-[60ch] font-sans text-[16px] leading-[1.68] sm:text-[16.5px]">
+                          {faq.a}
+                        </p>
+                        {faq.link ? (
+                          <Link
+                            href={faq.link.href}
+                            tabIndex={isOpen ? 0 : -1}
+                            className="faq-link mt-3.5 inline-flex items-center gap-1 font-mono text-xs tracking-wide transition-colors"
+                          >
+                            {faq.link.label}
+                            <ArrowRight aria-hidden="true" className="h-3 w-3" />
+                          </Link>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )
             })}
-          </div>
-        </LayoutGroup>
+        </div>
 
         {/* Quiet bridge line beneath card 06 */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">

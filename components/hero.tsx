@@ -34,20 +34,7 @@ export function Hero() {
       </div>
 
       <Container className="relative z-10 flex min-h-[100svh] flex-col items-center justify-center pb-28 pt-24 text-center sm:pt-32 lg:pb-16">
-        <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-kicker inline-flex items-center gap-2 rounded-full border border-border/80 bg-surface/70 px-3 py-1.5 text-muted-foreground backdrop-blur"
-        >
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-repeat-400 opacity-75" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-repeat-400" />
-          </span>
-          RGPV B.Tech · built by an RGPV student
-        </motion.div>
-
-        <h1 className="mt-7 max-w-4xl text-balance font-display text-[clamp(2.6rem,7.5vw,5.5rem)] font-bold leading-[0.98] tracking-[-0.04em] text-foreground">
+        <h1 className="max-w-4xl text-balance font-display text-[clamp(2.6rem,7.5vw,5.5rem)] font-bold leading-[0.98] tracking-[-0.04em] text-foreground">
           <RevealHeadline>Find the</RevealHeadline>{' '}
           <RevealHeadline delay={0.08}>
             <span className="font-editorial italic font-normal text-primary text-[1.12em] tracking-normal">repeat</span> questions.
