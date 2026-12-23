@@ -67,9 +67,17 @@ export const demoSubjects: DemoSubject[] = [
 export const popularSubjects = demoSubjects.slice(0, 4)
 
 export function subjectHref(code: string) {
-  const subject = demoSubjects.find((s) => s.code === code)
-  const semester = subject?.semester ?? 7
-  return `/rgpv/cse/${semester}/${code.toLowerCase()}`
+  const normalized = code.toLowerCase()
+  const branch = normalized.startsWith('it')
+    ? 'it'
+    : normalized.startsWith('ec')
+      ? 'ec'
+      : normalized.startsWith('me')
+        ? 'me'
+        : normalized.startsWith('bt')
+          ? 'first-year'
+          : 'cse'
+  return `/study/rgpv/${branch}/sem-7?subject=${encodeURIComponent(normalized)}&tab=questions`
 }
 
 export function searchSubjects(query: string) {

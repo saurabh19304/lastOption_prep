@@ -260,6 +260,58 @@ html[data-theme-switching="true"] *::after {
 }
 
 /* =========================================
+   Scoped 3-World Theme Tokens (Additive Only)
+   Landing tokens above remain untouched.
+   ========================================= */
+[data-world="study"] {
+  --world-bg: #100D0B;
+  --world-surface: #181310;
+  --world-elevated: #211A16;
+  --world-text: #F3ECE2;
+  --world-muted: #A89B8C;
+  --world-accent: #E0A96D;
+  --world-accent-soft: rgba(224, 169, 109, 0.13);
+  --world-accent-border: rgba(224, 169, 109, 0.30);
+  --world-mastery: #7FB685;
+  --world-border: rgba(243, 236, 226, 0.09);
+  --world-border-strong: rgba(243, 236, 226, 0.16);
+}
+
+html.light [data-world="study"] {
+  --world-bg: #F7F3EC;
+  --world-surface: #EFE9DF;
+  --world-elevated: #FCFBF8;
+  --world-text: #231A14;
+  --world-muted: #6E5D50;
+  --world-accent: #9A5B25;
+  --world-accent-soft: rgba(154, 91, 37, 0.10);
+  --world-accent-border: rgba(154, 91, 37, 0.25);
+  --world-mastery: #2F6F4E;
+  --world-border: rgba(35, 26, 20, 0.10);
+  --world-border-strong: rgba(35, 26, 20, 0.18);
+}
+
+[data-world="panic"] {
+  --world-bg: #080707;
+  --world-surface: #141110;
+  --world-elevated: #1B1715;
+  --world-accent: #FF5A36;
+  --world-amber: #F59E0B;
+  --world-done: #22C55E;
+  --world-border: rgba(245, 242, 235, 0.10);
+}
+
+html.light [data-world="panic"] {
+  --world-bg: #F5F3EF;
+  --world-surface: #ECE8E1;
+  --world-elevated: #FFFFFF;
+  --world-accent: #D9381E;
+  --world-amber: #B45309;
+  --world-done: #15803D;
+  --world-border: rgba(28, 25, 23, 0.12);
+}
+
+/* =========================================
    Typography Utilities
    Declared in the components layer so Tailwind utilities
    (text-[0.65rem], tracking-[0.2em], …) can still override them.
