@@ -13,6 +13,7 @@
 // is fetched: the faces come from the host page or the fallback stacks.
 
 import * as React from "react"
+import Link from "next/link"
 
 export interface HalftonePalette {
   /** The footer background. */
@@ -431,17 +432,34 @@ export default function HalftoneWordmarkFooter({
       draw(performance.now())
     }
 
-    layout()
-    draw(performance.now())
-    wake()
+    const repaint = () => {
+      layout()
+      draw(performance.now())
+      wake()
+    }
+
+    // Browsers reset a canvas backing store to 300x150 transparent when a page
+    // is restored from the back-forward cache (or resumed after being frozen).
+    // React does not re-run this effect in that case, so explicitly re-measure
+    // and repaint on pageshow / tab resume instead of waiting for a stale
+    // observer callback to wake the footer.
+    const onPageShow = () => repaint()
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") repaint()
+    }
+
+    repaint()
 
     window.addEventListener("lastoption-theme-sync", onThemeSync)
+    window.addEventListener("pageshow", onPageShow)
+    document.addEventListener("visibilitychange", onVisibilityChange)
     root.addEventListener("pointermove", onMove)
     root.addEventListener("pointerleave", onLeave)
     root.addEventListener("pointerdown", onDown)
     const ro = new ResizeObserver(() => {
-      layout()
-      wake()
+      // Re-layout clears the backing store, so draw immediately instead of
+      // leaving the footer blank until an intersection/pointer event wakes it.
+      repaint()
     })
     ro.observe(root)
     const io = new IntersectionObserver((entries) => {
@@ -454,8 +472,7 @@ export default function HalftoneWordmarkFooter({
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         if (!alive) return
-        layout()
-        wake()
+        repaint()
       })
     }
 
@@ -465,6 +482,8 @@ export default function HalftoneWordmarkFooter({
       ro.disconnect()
       io.disconnect()
       window.removeEventListener("lastoption-theme-sync", onThemeSync)
+      window.removeEventListener("pageshow", onPageShow)
+      document.removeEventListener("visibilitychange", onVisibilityChange)
       root.removeEventListener("pointermove", onMove)
       root.removeEventListener("pointerleave", onLeave)
       root.removeEventListener("pointerdown", onDown)
@@ -502,7 +521,13 @@ export default function HalftoneWordmarkFooter({
             <ul>
               {col.links.map((l) => (
                 <li key={l.label}>
-                  <a href={l.href || "#"}>{l.label}</a>
+                  {l.href && l.href.startsWith("/") ? (
+                    <Link href={l.href} prefetch={false}>
+                      {l.label}
+                    </Link>
+                  ) : (
+                    <a href={l.href || "#"}>{l.label}</a>
+                  )}
                 </li>
               ))}
             </ul>
