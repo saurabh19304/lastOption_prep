@@ -4,6 +4,7 @@ import { motion } from 'motion/react'
 import { ArrowRight, FileStack, Repeat2, Tags } from 'lucide-react'
 import { Container, Section, SectionHeading } from '@/components/ui/section'
 import { RevealHeadline } from '@/components/ui/kinetic-text'
+import { ObsidianCard, ObsidianCardGroup } from '@/components/ui/obsidian-surface'
 
 const steps = [
   {
@@ -44,7 +45,7 @@ export function RepeatCounts() {
           description="Every number on this site comes from a paper that exists. Here is the whole process — no black box."
         />
 
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
+        <ObsidianCardGroup className="mt-12 grid gap-4 md:grid-cols-3">
           {steps.map((step, index) => (
             <motion.div
               key={step.title}
@@ -52,28 +53,35 @@ export function RepeatCounts() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-60px' }}
               transition={{ duration: 0.45, delay: index * 0.08 }}
-              className="relative rounded-2xl border border-border bg-surface/50 p-6"
+              className="relative"
             >
-              <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-primary">
-                  <step.icon className="h-5 w-5" />
-                </span>
-                <span className="font-mono text-xs text-muted-foreground/60">
-                  0{index + 1}
-                </span>
-              </div>
-              <h3 className="mt-4 text-base font-semibold text-foreground">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+              <ObsidianCard
+                tone="neutral"
+                showGridTexture={false}
+                className="h-full"
+                innerClassName="p-6"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-background text-primary">
+                    <step.icon className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-xs text-muted-foreground/60">
+                    0{index + 1}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-base font-semibold text-foreground">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+              </ObsidianCard>
 
               {index < steps.length - 1 ? (
                 <ArrowRight
                   aria-hidden
-                  className="absolute -right-4 top-1/2 hidden h-4 w-4 -translate-y-1/2 text-border md:block"
+                  className="pointer-events-none absolute -right-4 top-1/2 z-10 hidden h-4 w-4 -translate-y-1/2 text-border md:block"
                 />
               ) : null}
             </motion.div>
           ))}
-        </div>
+        </ObsidianCardGroup>
 
         <div className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => (

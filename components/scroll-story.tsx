@@ -23,6 +23,7 @@ import {
 import { Container, Eyebrow, SectionHeading } from '@/components/ui/section'
 import { cn } from '@/lib/utils'
 import { ScrambleCode } from '@/components/ui/kinetic-text'
+import { ObsidianShowcaseFrame } from '@/components/ui/obsidian-surface'
 
 type BeatId = 'panic' | 'search' | 'ranked' | 'calm'
 
@@ -333,7 +334,6 @@ export function ScrollStory() {
   // beats, so every wheel tick produces visible movement.
   const copyY = useTransform(scrollYProgress, [0, 1], [10, -10])
   const cardY = useTransform(scrollYProgress, [0, 1], [22, -22])
-  const glowOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0.45, 0.9, 0.45])
 
   // Reduced motion: no scroll-linked switching, show the full story at once.
   if (reducedMotion) {
@@ -427,12 +427,12 @@ export function ScrollStory() {
               </div>
 
               <motion.div style={{ y: cardY }} className="relative">
-                <motion.div
-                  aria-hidden
-                  style={{ opacity: glowOpacity }}
-                  className="absolute -inset-4 -z-10 rounded-[2rem] bg-primary/5 blur-2xl"
-                />
-                <div className="h-[26rem] rounded-2xl border border-border bg-background p-6 shadow-soft-lg">
+                <ObsidianShowcaseFrame
+                  tone="coral"
+                  displayOnly
+                  animateEntrance={false}
+                  innerClassName="h-[26rem] p-6"
+                >
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={beats[active].id}
@@ -445,7 +445,7 @@ export function ScrollStory() {
                       <BeatVisual id={beats[active].id} />
                     </motion.div>
                   </AnimatePresence>
-                </div>
+                </ObsidianShowcaseFrame>
               </motion.div>
             </div>
           </Container>

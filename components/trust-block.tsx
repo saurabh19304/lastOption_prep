@@ -5,6 +5,7 @@ import { ArrowRight, Flag, ScanSearch, ShieldCheck } from 'lucide-react'
 import { Container, Eyebrow, Section } from '@/components/ui/section'
 import { BlurFade, RevealGroup, RevealItem } from '@/components/ui/reveal'
 import { RevealHeadline } from '@/components/ui/kinetic-text'
+import { ObsidianCard } from '@/components/ui/obsidian-surface'
 
 const promises = [
   {
@@ -68,29 +69,31 @@ export function TrustBlock() {
             </BlurFade>
           </div>
 
-          <RevealGroup
-            stagger={0.065}
-            className="divide-y divide-border/70 rounded-2xl border border-border bg-background"
-          >
-            {promises.map((promise) => (
-              <RevealItem
-                key={promise.title}
-                blur
-                y={16}
-                className="flex gap-4 p-5 sm:p-6"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-primary">
-                  <promise.icon className="h-4 w-4" />
-                </span>
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">{promise.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {promise.body}
-                  </p>
-                </div>
-              </RevealItem>
-            ))}
-          </RevealGroup>
+          <ObsidianCard tone="neutral" showGridTexture={false}>
+            <RevealGroup
+              stagger={0.065}
+              className="divide-y divide-border/70"
+            >
+              {promises.map((promise) => (
+                <RevealItem
+                  key={promise.title}
+                  blur
+                  y={16}
+                  className="flex gap-4 p-5 sm:p-6"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-primary">
+                    <promise.icon className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">{promise.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                      {promise.body}
+                    </p>
+                  </div>
+                </RevealItem>
+              ))}
+            </RevealGroup>
+          </ObsidianCard>
         </div>
       </Container>
     </Section>

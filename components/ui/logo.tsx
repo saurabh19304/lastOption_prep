@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 
-type LogoVariant = 'tile' | 'mark-on-dark' | 'mark-on-light'
+type LogoVariant = 'tile' | 'auto' | 'mark-on-dark' | 'mark-on-light'
 
 /**
  * Inline brand mark. The source SVGs in `/public/logos` are auto-traced
@@ -8,9 +8,9 @@ type LogoVariant = 'tile' | 'mark-on-dark' | 'mark-on-light'
  * is redrawn here as a crisp, tiny vector that matches the original artwork
  * (coral tile, clock ticks, white fanned hands).
  */
-const LOGO_SRC: Record<Exclude<LogoVariant, 'tile'>, string> = {
-  'mark-on-dark': '/logos/dark-charcoal.svg',
-  'mark-on-light': '/logos/light-original.svg',
+const LOGO_SRC: Record<Exclude<LogoVariant, 'tile' | 'auto'>, string> = {
+  'mark-on-dark': '/logos/circle-coral-on-dark.png',
+  'mark-on-light': '/logos/circle-dark-on-light.png',
 }
 
 const round = (value: number) => Math.round(value * 1000) / 1000
@@ -93,6 +93,35 @@ export function Logo({
     )
   }
 
+  if (variant === 'auto') {
+    return (
+      <span
+        style={{ width, height }}
+        className={cn(
+          'relative inline-flex shrink-0 overflow-hidden rounded-full select-none',
+          className,
+        )}
+      >
+        <img
+          src={LOGO_SRC['mark-on-dark']}
+          alt={alt}
+          width={width}
+          height={height}
+          draggable={false}
+          className="lo-logo-dark h-full w-full scale-[1.06] object-cover"
+        />
+        <img
+          src={LOGO_SRC['mark-on-light']}
+          alt={alt}
+          width={width}
+          height={height}
+          draggable={false}
+          className="lo-logo-light h-full w-full scale-[1.06] object-cover"
+        />
+      </span>
+    )
+  }
+
   return (
     <img
       src={LOGO_SRC[variant]}
@@ -100,7 +129,7 @@ export function Logo({
       width={width}
       height={height}
       draggable={false}
-      className={cn('shrink-0 select-none', className)}
+      className={cn('shrink-0 select-none object-contain', className)}
     />
   )
 }

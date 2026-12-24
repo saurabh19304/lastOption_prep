@@ -1,11 +1,13 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Flame, Minus, Timer } from 'lucide-react'
 import { Container, Eyebrow } from '@/components/ui/section'
 import { RevealHeadline } from '@/components/ui/kinetic-text'
+import { ObsidianShowcaseFrame } from '@/components/ui/obsidian-surface'
+import { useAmbientScan } from '@/hooks/use-ambient-scan'
 import { cn } from '@/lib/utils'
 
 const units = [
@@ -46,6 +48,8 @@ function formatMinutes(total: number) {
 
 export function PanicModeDemo() {
   const [hours, setHours] = useState(8)
+  const [panicPaused, setPanicPaused] = useState(false)
+  const panicCardRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useReducedMotion()
 
   const plan = useMemo(() => {
@@ -66,6 +70,13 @@ export function PanicModeDemo() {
 
     return allocated
   }, [hours])
+
+  const scannedIndex = useAmbientScan({
+    count: plan.length,
+    intervalMs: 3400,
+    paused: panicPaused,
+    containerRef: panicCardRef,
+  })
 
   const totalPlanned = plan.reduce((sum, unit) => sum + unit.minutes, 0)
 
@@ -159,87 +170,113 @@ export function PanicModeDemo() {
           </div>
 
           {/* Ranked plan */}
-          <div className="rounded-2xl border border-border bg-surface/50 p-4 sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
-                  Your ranked plan
-                </p>
-                <p className="mt-1 text-sm font-medium text-foreground">
-                  CS-701 · Compiler Design
-                </p>
+          <div ref={panicCardRef} className="min-w-0">
+            <ObsidianShowcaseFrame
+              tone="coral"
+              displayOnly
+              onHoverChange={setPanicPaused}
+              innerClassName="p-4 sm:p-6"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">
+                    Your ranked plan
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-foreground">
+                    CS-701 · Compiler Design
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-1 font-mono text-[0.65rem] text-destructive">
+                  <Flame className="h-3 w-3" />
+                  {hours}h left
+                </span>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-1 font-mono text-[0.65rem] text-destructive">
-                <Flame className="h-3 w-3" />
-                {hours}h left
-              </span>
-            </div>
 
-            <div className="mt-4 space-y-2" aria-live="polite">
-              <AnimatePresence initial={false}>
-                {plan.map((unit, index) => {
-                  const priority = priorityStyles[unit.priority]
-                  return (
-                    <motion.div
-                      key={unit.id}
-                      layout={!reducedMotion}
-                      initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
-                      transition={{ duration: 0.25 }}
-                      className="rounded-xl border border-border bg-background p-3.5"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border font-mono text-[0.7rem] text-muted-foreground">
-                          {index + 1}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-medium text-foreground">
-                            {unit.name}
-                          </p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {unit.topic}
-                          </p>
-                        </div>
-                        <span className="shrink-0 font-mono text-xs text-primary">
-                          {formatMinutes(unit.minutes)}
-                        </span>
-                      </div>
-
-                      <div className="mt-2.5 flex items-center gap-3 pl-10">
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
-                          <motion.div
-                            className="h-full rounded-full bg-repeat-500"
-                            initial={reducedMotion ? false : { width: 0 }}
-                            animate={{ width: `${unit.repeat}%` }}
-                            transition={{ duration: 0.5, delay: index * 0.04 }}
-                          />
-                        </div>
-                        <span className="shrink-0 font-mono text-[0.65rem] text-repeat-400">
-                          {unit.repeat}% repeat
-                        </span>
+              <div className="mt-4 space-y-2" aria-live="polite">
+                <AnimatePresence initial={false}>
+                  {plan.map((unit, index) => {
+                    const priority = priorityStyles[unit.priority]
+                    const isScanned = index === scannedIndex
+                    return (
+                      <motion.div
+                        key={unit.id}
+                        layout={!reducedMotion}
+                        initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
+                        transition={{ duration: 0.25 }}
+                        className={cn(
+                          'relative overflow-hidden rounded-xl border border-border bg-background/80 p-3.5 transition-all duration-500',
+                          isScanned
+                            ? 'os-scan-row-active opacity-100'
+                            : 'opacity-80',
+                        )}
+                      >
                         <span
+                          aria-hidden="true"
                           className={cn(
-                            'hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[0.6rem] sm:inline',
-                            priority.chip,
+                            'absolute inset-y-2.5 left-0 w-[2px] rounded-full bg-primary transition-opacity duration-500',
+                            isScanned ? 'opacity-100' : 'opacity-0',
                           )}
-                        >
-                          {priority.label}
-                        </span>
-                      </div>
-                    </motion.div>
-                  )
-                })}
-              </AnimatePresence>
-            </div>
+                        />
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border font-mono text-[0.7rem] text-muted-foreground">
+                            {index + 1}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium text-foreground">
+                              {unit.name}
+                            </p>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {unit.topic}
+                            </p>
+                          </div>
+                          <span className="shrink-0 font-mono text-xs text-primary">
+                            {formatMinutes(unit.minutes)}
+                          </span>
+                        </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <Minus className="h-3 w-3" />
-                Built from 10 papers
-              </span>
-              <span className="font-mono">{formatMinutes(totalPlanned)} planned</span>
-            </div>
+                        <div className="mt-2.5 flex items-center gap-3 pl-10">
+                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
+                            <motion.div
+                              key={`${unit.id}-${hours}`}
+                              className="h-full origin-left rounded-full bg-repeat-500"
+                              initial={reducedMotion ? false : { scaleX: 0 }}
+                              whileInView={{ scaleX: unit.repeat / 100 }}
+                              viewport={{ once: true, amount: 0.2 }}
+                              transition={{
+                                duration: 0.55,
+                                delay: index * 0.06,
+                                ease: [0.22, 1, 0.36, 1],
+                              }}
+                            />
+                          </div>
+                          <span className="shrink-0 font-mono text-[0.65rem] text-repeat-400">
+                            {unit.repeat}% repeat
+                          </span>
+                          <span
+                            className={cn(
+                              'hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[0.6rem] sm:inline',
+                              priority.chip,
+                            )}
+                          >
+                            {priority.label}
+                          </span>
+                        </div>
+                      </motion.div>
+                    )
+                  })}
+                </AnimatePresence>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <Minus className="h-3 w-3" />
+                  Built from 10 papers
+                </span>
+                <span className="font-mono">{formatMinutes(totalPlanned)} planned</span>
+              </div>
+            </ObsidianShowcaseFrame>
           </div>
         </div>
       </Container>

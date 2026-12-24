@@ -1,11 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, Check, Search as SearchIcon } from 'lucide-react'
 import { Container, Eyebrow } from '@/components/ui/section'
 import { RevealHeadline } from '@/components/ui/kinetic-text'
+import { ObsidianShowcaseFrame } from '@/components/ui/obsidian-surface'
+import { useAmbientScan } from '@/hooks/use-ambient-scan'
 import { cn } from '@/lib/utils'
 
 type TabId = 'pyq' | 'important' | 'notes'
@@ -54,11 +56,24 @@ const content: Record<
 
 export function InteractivePreview() {
   const [activeTab, setActiveTab] = useState<TabId>('pyq')
+  const [paused, setPaused] = useState(false)
+  const previewRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useReducedMotion()
   const active = tabs.find((tab) => tab.id === activeTab)!
+  const activeItems = content[activeTab]
+
+  const scannedIndex = useAmbientScan({
+    count: activeItems.length,
+    intervalMs: 3400,
+    paused,
+    containerRef: previewRef,
+  })
 
   return (
-    <section id="preview" className="relative w-full scroll-mt-20 overflow-x-clip bg-background py-20 sm:py-24 lg:py-28">
+    <section
+      id="preview"
+      className="relative w-full scroll-mt-20 overflow-x-clip bg-background py-20 sm:py-24 lg:py-28"
+    >
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_40%,rgba(255,122,69,0.07),transparent_55%)]"
@@ -87,6 +102,7 @@ export function InteractivePreview() {
                 return (
                   <button
                     key={tab.id}
+                    type="button"
                     role="tab"
                     aria-selected={isActive}
                     aria-controls={`preview-${tab.id}`}
@@ -142,19 +158,19 @@ export function InteractivePreview() {
             </div>
           </div>
 
-          {/* Product mockup */}
-          <div className="relative min-w-0">
-            <div
-              aria-hidden
-              className="absolute -inset-6 -z-10 rounded-[2rem] bg-primary/5 blur-2xl"
-            />
-            <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-soft-lg">
+          {/* Product mockup inside Living Obsidian double-bezel frame */}
+          <div ref={previewRef} className="relative min-w-0">
+            <ObsidianShowcaseFrame
+              tone="coral"
+              displayOnly
+              onHoverChange={setPaused}
+            >
               {/* Browser chrome */}
               <div className="flex items-center gap-3 border-b border-border/80 bg-background/40 px-4 py-3">
                 <div className="flex gap-1.5" aria-hidden>
-                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-border transition-colors duration-300 group-hover/specimen:bg-[#FF5F56]/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-border transition-colors duration-300 group-hover/specimen:bg-[#FFBD2E]/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-border transition-colors duration-300 group-hover/specimen:bg-[#27C93F]/75" />
                 </div>
                 <div className="mx-auto flex w-full max-w-[18rem] items-center justify-center gap-1.5 rounded-md border border-border/70 bg-background/60 px-2 py-1 font-mono text-[0.6rem] text-muted-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-repeat-400" />
@@ -215,47 +231,74 @@ export function InteractivePreview() {
                       transition={{ duration: 0.18 }}
                       className="space-y-2"
                     >
-                      {content[activeTab].map((item, index) => (
-                        <div
-                          key={item.title}
-                          className="flex items-center gap-3 rounded-lg border border-border/70 bg-background/50 px-3 py-2.5 transition-colors hover:border-border hover:bg-background"
-                        >
-                          <span className="font-mono text-[0.65rem] text-muted-foreground/70">
-                            {String(index + 1).padStart(2, '0')}
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-medium text-foreground sm:text-[0.8rem]">
-                              {item.title}
-                            </p>
-                            <p className="mt-0.5 font-mono text-[0.6rem] text-muted-foreground">
-                              {item.unit}
-                            </p>
-                          </div>
-                          {item.repeat ? (
-                            <div className="flex shrink-0 items-center gap-2">
-                              <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-border sm:block">
-                                <div
-                                  className="h-full rounded-full bg-repeat-500"
-                                  style={{
-                                    width: `${
-                                      (Number(item.repeat.split('/')[0]) /
-                                        Number(item.repeat.split('/')[1])) *
-                                      100
-                                    }%`,
-                                  }}
-                                />
-                              </div>
-                              <span className="rounded border border-repeat-500/25 bg-repeat-500/10 px-1.5 py-0.5 font-mono text-[0.6rem] text-repeat-400">
-                                {item.repeat}
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="shrink-0 rounded border border-border px-1.5 py-0.5 font-mono text-[0.6rem] text-muted-foreground">
-                              {item.meta}
+                      {activeItems.map((item, index) => {
+                        const isScanned = index === scannedIndex
+                        const ratio = item.repeat
+                          ? Number(item.repeat.split('/')[0]) /
+                            Number(item.repeat.split('/')[1])
+                          : 0
+                        return (
+                          <div
+                            key={item.title}
+                            className={cn(
+                              'relative flex items-center gap-3 overflow-hidden rounded-lg border border-border/70 bg-background/50 px-3 py-2.5 transition-all duration-500',
+                              isScanned
+                                ? 'os-scan-row-active opacity-100'
+                                : 'opacity-75',
+                            )}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                'absolute inset-y-2 left-0 w-[2px] rounded-full bg-primary transition-opacity duration-500',
+                                isScanned ? 'opacity-100' : 'opacity-0',
+                              )}
+                            />
+                            <span className="font-mono text-[0.65rem] text-muted-foreground/70">
+                              {String(index + 1).padStart(2, '0')}
                             </span>
-                          )}
-                        </div>
-                      ))}
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-xs font-medium text-foreground sm:text-[0.8rem]">
+                                {item.title}
+                              </p>
+                              <p className="mt-0.5 font-mono text-[0.6rem] text-muted-foreground">
+                                {item.unit}
+                              </p>
+                            </div>
+                            {item.repeat ? (
+                              <div className="flex shrink-0 items-center gap-2">
+                                <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-border sm:block">
+                                  <motion.div
+                                    className="h-full origin-left rounded-full bg-repeat-500"
+                                    initial={reducedMotion ? false : { scaleX: 0 }}
+                                    whileInView={{ scaleX: ratio }}
+                                    viewport={{ once: true, amount: 0.2 }}
+                                    transition={{
+                                      duration: 0.55,
+                                      delay: index * 0.06,
+                                      ease: [0.22, 1, 0.36, 1],
+                                    }}
+                                  />
+                                </div>
+                                <span
+                                  className={cn(
+                                    'rounded border px-1.5 py-0.5 font-mono text-[0.6rem] transition-colors duration-500',
+                                    isScanned
+                                      ? 'border-repeat-500/55 bg-repeat-500/15 text-repeat-400'
+                                      : 'border-repeat-500/25 bg-repeat-500/10 text-repeat-400',
+                                  )}
+                                >
+                                  {item.repeat}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="shrink-0 rounded border border-border px-1.5 py-0.5 font-mono text-[0.6rem] text-muted-foreground">
+                                {item.meta}
+                              </span>
+                            )}
+                          </div>
+                        )
+                      })}
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -265,8 +308,7 @@ export function InteractivePreview() {
                   <span className="font-mono">{active.label}</span>
                 </div>
               </div>
-            </div>
-
+            </ObsidianShowcaseFrame>
           </div>
         </div>
       </Container>

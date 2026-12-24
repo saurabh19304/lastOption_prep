@@ -76,7 +76,7 @@ export function Navigation() {
       >
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <Link href="/" className="flex items-center gap-2" aria-label="lastoption home">
-            <Logo variant="tile" width={28} height={28} />
+            <Logo variant="auto" width={32} height={32} />
             <span className="text-base font-semibold tracking-tight text-foreground">
               lastoption
             </span>
@@ -222,7 +222,7 @@ export function Navigation() {
                   onClick={() => setIsMenuOpen(false)}
                   className="flex items-center gap-2"
                 >
-                  <Logo variant="tile" width={26} height={26} />
+                  <Logo variant="auto" width={28} height={28} />
                   <span className="text-base font-semibold text-foreground">lastoption</span>
                 </Link>
                 <button
