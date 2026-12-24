@@ -59,7 +59,7 @@ export function TrustBlock() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/report"
+                  href="/feedback"
                   className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                   Report a wrong question

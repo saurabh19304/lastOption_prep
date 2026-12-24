@@ -10,17 +10,21 @@ const footerColumns = [
   {
     title: 'Product',
     links: [
-      { label: 'Search subjects', href: '/search' },
+      { label: 'Browse subjects', href: '/rgpv' },
       { label: 'Panic Mode', href: '/panic' },
-      { label: 'CSE 7th semester', href: '/rgpv/cse/7' },
-      { label: 'CS-701 Compiler Design', href: '/rgpv/cse/7/cs-701' },
+      { label: 'CSE 7th semester', href: '/study/rgpv/cse/sem-7' },
+      {
+        label: 'CS-701 Compiler Design',
+        href: '/study/rgpv/cse/sem-7/cs-701/important-questions',
+      },
     ],
   },
   {
     title: 'Trust',
     links: [
-      { label: 'Methodology', href: '/about' },
-      { label: 'Report a mistake', href: '/report' },
+      { label: 'About & team', href: '/about' },
+      { label: 'Team', href: '/about#team' },
+      { label: 'Report a mistake', href: '/feedback' },
       { label: 'Data sources', href: '/about#sources' },
       { label: 'Changelog', href: '/about#changelog' },
     ],
@@ -28,9 +32,9 @@ const footerColumns = [
   {
     title: 'Legal',
     links: [
-      { label: 'Disclaimer', href: '/legal/disclaimer' },
-      { label: 'Privacy', href: '/legal/privacy' },
-      { label: 'Terms', href: '/legal/terms' },
+      { label: 'Terms', href: '/terms' },
+      { label: 'Privacy', href: '/privacy' },
+      { label: 'Contact', href: '/contact' },
     ],
   },
 ]

@@ -105,7 +105,10 @@ export function ThemeToggle({ className }: { className?: string }) {
     >
       <motion.span
         key={isLight ? 'sun' : 'moon'}
-        initial={reducedMotion ? false : { opacity: 0, rotate: -30, scale: 0.8 }}
+        /* Keep `initial` identical on server and client: switching it on
+           `useReducedMotion()` caused a hydration style mismatch for users
+           with reduced motion. A zero duration still snaps straight to rest. */
+        initial={{ opacity: 0, rotate: -30, scale: 0.8 }}
         animate={{ opacity: 1, rotate: 0, scale: 1 }}
         transition={{ duration: reducedMotion ? 0 : 0.18, ease: 'easeOut' }}
         className="inline-flex items-center justify-center"

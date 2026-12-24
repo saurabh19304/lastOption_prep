@@ -84,6 +84,8 @@ export default {
         sans: ['var(--font-ui)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         // Mono - JetBrains Mono (codes, numbers, kickers)
         mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        // Reading - Newsreader (long-form editorial prose: About, Legal)
+        reading: ['var(--font-reading)', 'ui-serif', 'Georgia', 'serif'],
         // Legacy alias kept for existing `font-geist` usage
         geist: ['var(--font-ui)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },

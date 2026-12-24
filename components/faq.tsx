@@ -333,7 +333,7 @@ export function FAQ() {
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
           <span className="faq-muted">Still have a question?</span>
           <Link
-            href="/#trust"
+            href="/feedback"
             className="faq-link inline-flex items-center gap-1 tracking-wide transition-colors"
           >
             Report a wrong question

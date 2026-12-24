@@ -2,11 +2,13 @@ import { type Metadata } from 'next'
 import { ScrollProgress } from '@/components/scroll-progress'
 import { Navigation } from '@/components/navigation'
 import { fontVariables } from '@/lib/fonts'
+import { SITE_URL } from '@/lib/site'
 
 import '@/styles/globals.css'
 import '@/styles/light-theme.css'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'lastoption — RGPV PYQs & Repeated Important Questions',
   description:
     'Previous year RGPV B.Tech exam questions (PYQs) ranked by repeat count, marks, and study time. Search CS-701 to CS-704 and know what to study first.',

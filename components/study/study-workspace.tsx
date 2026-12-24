@@ -13,7 +13,6 @@ import {
   Eye,
   EyeOff,
   FileText,
-  Flag,
   Lightbulb,
   ListChecks,
   Menu,
@@ -25,6 +24,7 @@ import {
 import { Logo } from '@/components/ui/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { NavbarSearch } from '@/components/navbar-search'
+import { ReportPopover } from '@/components/feedback/report-popover'
 import { cn } from '@/lib/utils'
 import {
   BRANCHES,
@@ -202,7 +202,6 @@ export function StudyWorkspace({
   const [langMap, setLangMap] = useState<Record<string, 'en' | 'hi'>>({})
   const [doneMap, setDoneMap] = useState<Record<string, boolean>>({})
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [reportedId, setReportedId] = useState<string | null>(null)
   const [previewPaper, setPreviewPaper] = useState<string | null>(null)
 
   useEffect(() => {
@@ -853,16 +852,15 @@ export function StudyWorkspace({
                                   ) : (
                                     <span />
                                   )}
-                                  <button
-                                    type="button"
-                                    onClick={() => setReportedId(q.id)}
-                                    className="inline-flex items-center gap-1 hover:text-foreground"
-                                  >
-                                    <Flag className="h-3 w-3" />
-                                    {reportedId === q.id
-                                      ? 'Reported (demo)'
-                                      : 'Report error'}
-                                  </button>
+                                  <ReportPopover
+                                    source="study"
+                                    align="right"
+                                    subjectCode={activeSubject.code}
+                                    subjectTitle={activeSubject.title}
+                                    questionId={q.id}
+                                    questionUnit={q.unit}
+                                    questionText={q.question}
+                                  />
                                 </div>
                               </div>
                             )}

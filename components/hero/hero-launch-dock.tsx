@@ -50,19 +50,19 @@ const RESOURCE_DOORS: readonly {
 
 const SPLIT_DOCK_CSS = `
 .sd-shell {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease, box-shadow 200ms ease;
 }
 .sd-shell:hover {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 100%);
-  box-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.85);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.14) 100%);
+  box-shadow: 0 18px 34px -12px rgba(0, 0, 0, 0.88);
 }
 .sd-surface {
-  background: linear-gradient(180deg, #1E1B18 0%, #141210 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 14px 32px -10px rgba(0, 0, 0, 0.85);
+  background: linear-gradient(180deg, #24201C 0%, #161311 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 36px -12px rgba(0, 0, 0, 0.86);
 }
 .group\\/card:hover .sd-surface {
-  background: linear-gradient(180deg, #25211D 0%, #181513 100%);
+  background: linear-gradient(180deg, #2C2722 0%, #1A1714 100%);
 }
 .sd-microgrid {
   background-image: radial-gradient(circle at 1px 1px, rgba(245, 242, 235, 0.07) 1px, transparent 0);
@@ -82,8 +82,8 @@ const SPLIT_DOCK_CSS = `
 }
 .sd-arrow { color: #A8A098; }
 .group\\/card:hover .sd-arrow { color: #FF5A36; }
-.sd-title { color: #F5F2EB; }
-.sd-subtitle { color: #B2AAA2; }
+.sd-title { color: #F7F4EE; }
+.sd-subtitle { color: #C2BBB3; }
 
 html.light .sd-shell {
   background: rgba(28, 25, 23, 0.10);
@@ -115,7 +115,7 @@ html.light .group\\/card:hover .sd-icon-well {
 html.light .sd-arrow { color: #78716C; }
 html.light .group\\/card:hover .sd-arrow { color: #D13D1C; }
 html.light .sd-title { color: var(--lo-ink, #181615); }
-html.light .sd-subtitle { color: var(--lo-body, #57524D); }
+html.light .sd-subtitle { color: #4A4540; }
 `
 
 /**
@@ -125,27 +125,27 @@ html.light .sd-subtitle { color: var(--lo-body, #57524D); }
  */
 export function HeroLaunchDock({ className }: { className?: string }) {
   return (
-    <div className={cn('mx-auto w-full max-w-3xl text-left', className)}>
+    <div className={cn('mx-auto w-full max-w-4xl text-left', className)}>
       <style>{SPLIT_DOCK_CSS}</style>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
         {RESOURCE_DOORS.map((door) => {
           const Icon = door.icon
           return (
             <Link
               key={door.tab}
               href={door.href}
-              className="sd-shell group/card relative block rounded-xl p-[1px] text-left transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+              className="sd-shell group/card relative block rounded-2xl p-[1px] text-left transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
             >
-              <span className="sd-surface relative flex h-full w-full flex-col justify-between gap-4 overflow-hidden rounded-[11px] p-3.5 transition-colors duration-200 sm:p-4">
+              <span className="sd-surface relative flex h-full w-full flex-col justify-between gap-6 overflow-hidden rounded-[15px] p-4 transition-colors duration-200 sm:p-5">
                 <span
                   aria-hidden="true"
                   className="sd-microgrid pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
                 />
 
                 <span className="relative z-10 flex items-center justify-between">
-                  <span className="sd-icon-well flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-200">
-                    <Icon aria-hidden="true" className="h-4 w-4" />
+                  <span className="sd-icon-well flex h-10 w-10 items-center justify-center rounded-xl border transition-colors duration-200">
+                    <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
                   </span>
                   <ArrowUpRight
                     aria-hidden="true"
@@ -153,11 +153,11 @@ export function HeroLaunchDock({ className }: { className?: string }) {
                   />
                 </span>
 
-                <span className="relative z-10 block space-y-0.5">
-                  <span className="sd-title block whitespace-nowrap text-[14.5px] font-medium tracking-[-0.01em] sm:text-[15px]">
+                <span className="relative z-10 block space-y-1">
+                  <span className="sd-title block whitespace-nowrap text-[15.5px] font-semibold tracking-[-0.015em] sm:text-[17px]">
                     {door.title}
                   </span>
-                  <span className="sd-subtitle block truncate whitespace-nowrap text-xs">
+                  <span className="sd-subtitle block truncate whitespace-nowrap text-[12.5px] sm:text-[13px]">
                     {door.subtitle}
                   </span>
                 </span>

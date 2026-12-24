@@ -24,8 +24,9 @@ const mobileLinks = [
   { href: '/#method', label: 'How it works' },
   { href: '/#branches', label: 'Branches' },
   { href: '/#faq', label: 'FAQ' },
-  { href: '/about', label: 'Methodology' },
-  { href: '/report', label: 'Report a mistake' },
+  { href: '/about', label: 'About & Team' },
+  { href: '/feedback', label: 'Feedback & Requests' },
+  { href: '/contact', label: 'Contact' },
 ]
 
 export function Navigation() {
@@ -166,7 +167,7 @@ export function Navigation() {
         <div className="mx-auto grid max-w-md grid-cols-4">
           {[
             { href: '/', label: 'Home', icon: Home },
-            { href: '/search', label: 'Search', icon: SearchIcon },
+            { href: '/rgpv', label: 'Study', icon: SearchIcon },
             { href: '/panic', label: 'Panic', icon: Timer },
           ].map((item) => {
             const isActive = pathname === item.href

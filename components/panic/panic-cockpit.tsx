@@ -15,6 +15,7 @@ import {
   Target,
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { ReportPopover } from '@/components/feedback/report-popover'
 import { cn } from '@/lib/utils'
 import {
   STUDY_SUBJECTS,
@@ -484,7 +485,16 @@ export function PanicCockpit({
                         {q.question}
                       </h2>
 
-                      <div className="mt-3 flex items-center justify-end">
+                      <div className="mt-3 flex items-center justify-between gap-3">
+                        <ReportPopover
+                          source="panic"
+                          align="left"
+                          subjectCode={subject.code}
+                          subjectTitle={subject.title}
+                          questionId={q.id}
+                          questionUnit={q.unit}
+                          questionText={q.question}
+                        />
                         <button
                           type="button"
                           onClick={() =>

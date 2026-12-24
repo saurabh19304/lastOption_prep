@@ -3,6 +3,7 @@ import {
   Instrument_Serif,
   Geist,
   JetBrains_Mono,
+  Newsreader,
 } from 'next/font/google'
 
 /* Display — Bricolage Grotesque (headlines)
@@ -38,10 +39,19 @@ export const fontMono = JetBrains_Mono({
   display: 'swap',
 })
 
+/* Reading — Newsreader (long-form editorial prose on About & Legal pages)
+   Variable font: single file covers the reading weights we use. */
+export const fontReading = Newsreader({
+  subsets: ['latin'],
+  variable: '--font-reading',
+  display: 'swap',
+})
+
 /* Applied on <html> so the CSS variables are available everywhere. */
 export const fontVariables = [
   fontDisplay.variable,
   fontEditorial.variable,
   fontUi.variable,
   fontMono.variable,
+  fontReading.variable,
 ].join(' ')
