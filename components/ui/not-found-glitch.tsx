@@ -213,7 +213,7 @@ export function NotFoundGlitch({
         className="group relative z-10 cursor-default select-none font-mono font-bold tabular-nums leading-none tracking-tighter [font-size:clamp(5.5rem,18vw,11.5rem)]"
       >
         <h1 className="nf-code relative z-10">
-          <span className="sr-only">{code}</span>
+          <span className="sr-only">Error {code} — page not found</span>
           <span aria-hidden="true">{display}</span>
         </h1>
         <span

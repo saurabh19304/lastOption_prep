@@ -10,6 +10,7 @@ const footerColumns = [
   {
     title: 'Product',
     links: [
+      { label: 'Search subjects', href: '/search' },
       { label: 'Browse subjects', href: '/rgpv' },
       { label: 'Panic Mode', href: '/panic' },
       { label: 'CSE 7th semester', href: '/study/rgpv/cse/sem-7' },

@@ -333,6 +333,11 @@ export function PanicCockpit({
 
       {/* Tunnel-vision single-column execution layout */}
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+        <h1 className="sr-only">
+          Panic Mode — {subject.code} {subject.title} last-minute revision
+          planner
+        </h1>
+
         {/* Controls strip */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Time budget OR MST toggle */}

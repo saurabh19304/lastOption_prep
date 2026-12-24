@@ -2,24 +2,40 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { TeamRoster } from '@/components/about/team-roster'
+import { JsonLd } from '@/components/seo/json-ld'
 import { Container, Eyebrow, Section } from '@/components/ui/section'
 import { FULL_CSE_SUBJECTS } from '@/lib/data/study-catalog'
+import {
+  breadcrumbSchema,
+  buildMetadata,
+  jsonLdGraph,
+  webPageSchema,
+} from '@/lib/seo'
 import { TEAM, getMemberLinks } from '@/lib/team'
-import { REPO_URL, SITE_NAME, SITE_URL } from '@/lib/site'
+import { REPO_URL, SITE_URL } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'About — Why LastOption exists, and the students behind it',
-  description:
-    'LastOption is built by engineering students tired of 200-page PDF hunts. Read why repeat-ranked RGPV papers matter, how counts work, and who owns what on the team.',
-  alternates: { canonical: '/about' },
-  openGraph: {
-    title: 'About LastOption — Built by students, for exam nights',
-    description:
-      'Why we built a repeat-ranked RGPV study desk with zero logins, no clutter, and a real team behind it.',
-    url: '/about',
-    type: 'website',
-  },
-}
+const ABOUT_TITLE =
+  'About LastOption — Mission, Repeat-Ranking Method & Team'
+const ABOUT_DESCRIPTION =
+  'LastOption is built by engineering students tired of 200-page PDF hunts. Read why repeat-ranked RGPV papers matter, how counts work, and who owns what on the team.'
+
+export const metadata: Metadata = buildMetadata({
+  title: ABOUT_TITLE,
+  absoluteTitle: true,
+  description: ABOUT_DESCRIPTION,
+  path: '/about',
+  keywords: [
+    'about LastOption',
+    'LastOption team',
+    'RGPV repeat ranking method',
+    'RGPV PYQ methodology',
+    'student built RGPV study tool',
+    'lastoption',
+  ],
+  socialTitle: 'About LastOption — Built by students, for exam nights',
+  socialDescription:
+    'Why we built a repeat-ranked RGPV study desk with zero logins, no clutter, and a real team behind it.',
+})
 
 const PAPER_TOTAL = FULL_CSE_SUBJECTS.reduce(
   (total, subject) => total + subject.paperCount,
@@ -45,46 +61,41 @@ const PROOF = [
 ]
 
 function buildJsonLd() {
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': `${SITE_URL}/#organization`,
-        name: SITE_NAME,
-        url: SITE_URL,
-        description:
-          'Repeat-ranked RGPV previous-year questions and study notes. Free, no login.',
-        sameAs: [REPO_URL],
-      },
-      ...TEAM.map((member) => {
-        const sameAs = getMemberLinks(member)
-          .filter((link) => link.label !== 'Portfolio')
-          .map((link) => link.href)
-        return {
-          '@type': 'Person',
-          name: member.name,
-          jobTitle: member.role,
-          description: `${member.ownership} ${member.bio}`,
-          ...(member.photo ? { image: `${SITE_URL}${member.photo}` } : {}),
-          ...(member.links.website ? { url: member.links.website } : {}),
-          ...(sameAs.length > 0 ? { sameAs } : {}),
-          worksFor: { '@id': `${SITE_URL}/#organization` },
-        }
-      }),
-    ],
-  }
+  return jsonLdGraph([
+    webPageSchema({
+      path: '/about',
+      name: ABOUT_TITLE,
+      description: ABOUT_DESCRIPTION,
+      type: 'AboutPage',
+    }),
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'About LastOption', path: '/about' },
+    ]),
+    ...TEAM.map((member) => {
+      const sameAs = getMemberLinks(member)
+        .filter((link) => link.label !== 'Portfolio')
+        .map((link) => link.href)
+      return {
+        '@type': 'Person',
+        name: member.name,
+        jobTitle: member.role,
+        description: `${member.ownership} ${member.bio}`,
+        ...(member.photo ? { image: `${SITE_URL}${member.photo}` } : {}),
+        ...(member.links.website ? { url: member.links.website } : {}),
+        ...(sameAs.length > 0 ? { sameAs } : {}),
+        worksFor: { '@id': `${SITE_URL}/#organization` },
+      }
+    }),
+  ])
 }
 
-export default function AboutPage() {
-  const jsonLd = JSON.stringify(buildJsonLd()).replace(/</g, '\\u003c')
+const ABOUT_JSON_LD = buildJsonLd()
 
+export default function AboutPage() {
   return (
     <main className="page-enter w-full overflow-x-clip pb-24 lg:pb-0">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd }}
-      />
+      <JsonLd data={ABOUT_JSON_LD} />
 
       {/* ── Editorial hero ─────────────────────────────────────────────── */}
       <section className="relative border-b border-border/60">

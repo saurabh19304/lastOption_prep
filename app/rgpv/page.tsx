@@ -1,43 +1,57 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, BookOpen, FileText, ListChecks, Sparkles } from 'lucide-react'
+import { JsonLd } from '@/components/seo/json-ld'
 import { Container } from '@/components/ui/section'
 import {
   BRANCHES,
   SEMESTERS,
+  STUDY_SUBJECTS,
   getSubjectsFor,
   type StudyTab,
 } from '@/lib/data/study-catalog'
+import {
+  breadcrumbSchema,
+  buildMetadata,
+  itemListSchema,
+  jsonLdGraph,
+  webPageSchema,
+} from '@/lib/seo'
 import { buildStudyUrl } from '@/lib/study-navigation'
 import { cn } from '@/lib/utils'
 
 const TAB_OPTIONS: readonly {
   id: StudyTab
   label: string
+  heading: string
   subtitle: string
   icon: typeof Sparkles
 }[] = [
   {
     id: 'questions',
     label: 'Important Qs',
+    heading: 'RGPV B.Tech Important Questions',
     subtitle: 'Repeat-ranked exam questions with marks & answers',
     icon: Sparkles,
   },
   {
     id: 'pyq',
     label: 'PYQ Papers',
+    heading: 'RGPV B.Tech PYQ Papers (2019–2025)',
     subtitle: 'Previous year question papers (2019–2025)',
     icon: FileText,
   },
   {
     id: 'syllabus',
     label: 'Syllabus',
+    heading: 'RGPV B.Tech Syllabus & Repeat %',
     subtitle: '5-unit syllabus overlaid with repeat %',
     icon: ListChecks,
   },
   {
     id: 'revision',
     label: 'Revision Notes',
+    heading: 'RGPV B.Tech Revision Notes & Formulas',
     subtitle: '1-page cheat sheets & must-know formulas',
     icon: BookOpen,
   },
@@ -50,11 +64,60 @@ const VALID_TABS: readonly StudyTab[] = [
   'revision',
 ]
 
-export const metadata: Metadata = {
-  title: 'RGPV B.Tech Subjects, PYQs & Important Questions | lastoption',
-  description:
-    'Browse every RGPV B.Tech branch, semester, and subject — direct links to repeat-ranked Important Questions, PYQ papers (2019–2025), Syllabus, and Revision Notes.',
-}
+const RGPV_TITLE = 'RGPV B.Tech PYQs, Important Questions & Syllabus (All Branches)'
+const RGPV_DESCRIPTION =
+  'Browse every RGPV B.Tech branch, semester, and subject — direct links to repeat-ranked Important Questions, PYQ papers (2019–2025), Syllabus, and Revision Notes.'
+
+export const revalidate = 86400
+
+export const metadata: Metadata = buildMetadata({
+  title: RGPV_TITLE,
+  description: RGPV_DESCRIPTION,
+  path: '/rgpv',
+  keywords: [
+    'RGPV B.Tech PYQ',
+    'RGPV important questions',
+    'RGPV previous year question papers',
+    'RGPV syllabus',
+    'RGPV CSE notes',
+    'RGPV semester wise subjects',
+    'RGPV question bank',
+    'lastoption',
+  ],
+  socialTitle: 'RGPV B.Tech PYQs, Important Questions & Syllabus — LastOption',
+  socialDescription:
+    'Every RGPV B.Tech branch, semester and subject — repeat-ranked important questions, PYQ papers, syllabus and revision notes in one place.',
+})
+
+const DIRECTORY_JSON_LD = jsonLdGraph([
+  webPageSchema({
+    path: '/rgpv',
+    name: RGPV_TITLE,
+    description: RGPV_DESCRIPTION,
+    type: 'CollectionPage',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'RGPV B.Tech Directory', path: '/rgpv' },
+  ]),
+  itemListSchema({
+    name: 'RGPV B.Tech subjects, PYQs and important questions',
+    path: '/rgpv',
+    items: STUDY_SUBJECTS.map((subject) => {
+      const branch = BRANCHES.find((b) => b.id === subject.branchId)
+      const sem = SEMESTERS[subject.semId]
+      return {
+        name: `${subject.code} ${subject.title} — RGPV ${branch?.shortLabel ?? subject.branchId} ${sem.shortLabel}`,
+        path: buildStudyUrl({
+          branch: subject.branchId,
+          sem: subject.semId,
+          subject: subject.slug,
+          tab: 'questions',
+        }),
+      }
+    }),
+  }),
+])
 
 export default async function RgpvDirectoryPage({
   searchParams,
@@ -70,10 +133,11 @@ export default async function RgpvDirectoryPage({
 
   return (
     <main className="min-h-screen bg-background pb-20 pt-24">
+      <JsonLd data={DIRECTORY_JSON_LD} />
       <Container className="max-w-5xl">
         <p className="text-kicker text-primary">RGPV · B.Tech Directory</p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl">
-          {activeMeta.label}
+        <h1 className="mt-2 text-balance font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl">
+          {activeMeta.heading}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
           {activeMeta.subtitle}. Pick your branch and jump straight to any

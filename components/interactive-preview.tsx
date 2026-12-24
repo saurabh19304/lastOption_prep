@@ -123,7 +123,7 @@ export function InteractivePreview() {
 
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link
-                href="/rgpv/cse/7/cs-701"
+                href="/study/rgpv/cse/sem-7/cs-701/important-questions"
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
               >
                 Open CS-701 Compiler Design
@@ -158,7 +158,7 @@ export function InteractivePreview() {
                 </div>
                 <div className="mx-auto flex w-full max-w-[18rem] items-center justify-center gap-1.5 rounded-md border border-border/70 bg-background/60 px-2 py-1 font-mono text-[0.6rem] text-muted-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-repeat-400" />
-                  lastoption.in/rgpv/cse/7/cs-701
+                  lastoption.in/study/rgpv/cse/sem-7/cs-701
                 </div>
                 <span className="w-10" aria-hidden />
               </div>

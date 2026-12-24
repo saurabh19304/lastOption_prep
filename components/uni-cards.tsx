@@ -14,7 +14,7 @@ const branches = [
     status: 'active' as const,
     subjects: '45',
     desc: 'Full coverage — CSE 3rd to 8th semester PYQs, repeat counts and Panic Mode.',
-    href: '/rgpv/cse/7',
+    href: '/rgpv#cse',
   },
   {
     name: 'RGPV, Bhopal',

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Hero } from '@/components/hero'
 import { InteractivePreview } from '@/components/interactive-preview'
 import { ScrollStory } from '@/components/scroll-story'
@@ -8,10 +9,69 @@ import { TrustBlock } from '@/components/trust-block'
 import { UniCards } from '@/components/uni-cards'
 import { FAQ } from '@/components/faq'
 import { FinalCTA } from '@/components/final-cta'
+import { JsonLd } from '@/components/seo/json-ld'
 import {
   ScrollTextReveal,
   type ScrollTextSegment,
 } from '@/components/ui/scroll-text-reveal'
+import { popularSubjects, subjectHref } from '@/lib/subjects'
+import {
+  buildMetadata,
+  itemListSchema,
+  jsonLdGraph,
+  webApplicationSchema,
+  webPageSchema,
+} from '@/lib/seo'
+
+const HOME_TITLE =
+  'LastOption — RGPV PYQs, Repeated Important Questions & Study Notes'
+const HOME_DESCRIPTION =
+  'Previous-year RGPV B.Tech exam questions (PYQs) ranked by repeat count, marks, and study time. Important questions, syllabus and revision notes — free, no login.'
+
+export const metadata: Metadata = buildMetadata({
+  title: HOME_TITLE,
+  absoluteTitle: true,
+  description: HOME_DESCRIPTION,
+  path: '/',
+  keywords: [
+    'RGPV PYQ',
+    'RGPV previous year question papers',
+    'RGPV important questions',
+    'most repeated questions RGPV',
+    'RGPV B.Tech CSE',
+    'RGPV syllabus',
+    'lastoption',
+  ],
+  socialTitle: HOME_TITLE,
+})
+
+const HOME_JSON_LD = jsonLdGraph([
+  webPageSchema({
+    path: '/',
+    name: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+  }),
+  webApplicationSchema({
+    path: '/',
+    name: 'LastOption',
+    description: HOME_DESCRIPTION,
+    featureList: [
+      'Repeat-ranked RGPV important questions',
+      'Previous-year question papers (2019–2025)',
+      'Unit-wise syllabus with repeat percentages',
+      'One-page revision notes and formulas',
+      'Panic Mode last-minute study planner',
+    ],
+  }),
+  itemListSchema({
+    name: 'Popular RGPV B.Tech subjects on LastOption',
+    path: '/',
+    items: popularSubjects.map((subject) => ({
+      name: `${subject.code} ${subject.name}`,
+      path: subjectHref(subject.code),
+    })),
+  }),
+])
 
 const MANIFESTO_SEGMENTS: readonly ScrollTextSegment[] = [
   { text: 'Stop digging through dead PDF groups. Stop guessing what to' },
@@ -23,6 +83,7 @@ const MANIFESTO_SEGMENTS: readonly ScrollTextSegment[] = [
 export default function HomePage() {
   return (
     <main className="relative min-h-screen bg-background pb-16 lg:pb-0">
+      <JsonLd data={HOME_JSON_LD} />
       <Hero />
 
       <section

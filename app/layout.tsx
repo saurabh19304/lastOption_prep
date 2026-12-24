@@ -1,33 +1,122 @@
-import { type Metadata } from 'next'
+import { type Metadata, type Viewport } from 'next'
 import { ScrollProgress } from '@/components/scroll-progress'
 import { Navigation } from '@/components/navigation'
+import { JsonLd } from '@/components/seo/json-ld'
 import { fontVariables } from '@/lib/fonts'
-import { SITE_URL } from '@/lib/site'
+import {
+  jsonLdGraph,
+  organizationSchema,
+  websiteSchema,
+} from '@/lib/seo'
+import {
+  SITE_DESCRIPTION,
+  SITE_LOCALE,
+  SITE_NAME,
+  SITE_OG_IMAGE_PATH,
+  SITE_URL,
+} from '@/lib/site'
 
 import '@/styles/globals.css'
 import '@/styles/light-theme.css'
 
+const HOME_TITLE =
+  'LastOption — RGPV PYQs, Repeated Important Questions & Study Notes'
+const HOME_DESCRIPTION =
+  'Previous-year RGPV B.Tech exam questions (PYQs) ranked by repeat count, marks, and study time. Important questions, syllabus and revision notes — free, no login.'
+
+const socialImage = {
+  url: SITE_OG_IMAGE_PATH,
+  width: 1200,
+  height: 630,
+  alt: 'LastOption — RGPV PYQs and repeated important questions, ranked by repeat count',
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'lastoption — RGPV PYQs & Repeated Important Questions',
-  description:
-    'Previous year RGPV B.Tech exam questions (PYQs) ranked by repeat count, marks, and study time. Search CS-701 to CS-704 and know what to study first.',
+  title: {
+    default: HOME_TITLE,
+    template: '%s | LastOption',
+  },
+  description: HOME_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: 'education',
   keywords: [
     'RGPV PYQ',
-    'RGPV previous-year questions',
     'RGPV previous year question papers',
+    'RGPV important questions',
     'most repeated questions RGPV',
     'repeated questions RGPV',
-    'RGPV important questions',
     'RGPV B.Tech CSE',
+    'RGPV syllabus',
+    'RGPV study notes',
     'lastoption',
   ],
-  icons: {
-    icon: '/favicon.svg',
-    shortcut: '/favicon.svg',
-    apple: '/logos/app-tile-coral.svg',
+  openGraph: {
+    type: 'website',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    locale: SITE_LOCALE,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: [socialImage],
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: [SITE_OG_IMAGE_PATH],
+  },
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: 'black-translucent',
+  },
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/favicon.svg',
+    apple: [
+      {
+        url: '/icons/apple-touch-icon.png',
+        sizes: '180x180',
+        type: 'image/png',
+      },
+    ],
+  },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
 }
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  colorScheme: 'dark light',
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#0B0A09' },
+    { media: '(prefers-color-scheme: light)', color: '#FAF8F5' },
+  ],
+}
+
+const GLOBAL_JSON_LD = jsonLdGraph([
+  organizationSchema(),
+  websiteSchema(),
+])
 
 export default function RootLayout({
   children,
@@ -35,8 +124,9 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={fontVariables}>
+    <html lang="en-IN" suppressHydrationWarning className={fontVariables}>
       <head>
+        <JsonLd data={GLOBAL_JSON_LD} />
         <script
           dangerouslySetInnerHTML={{
             __html:

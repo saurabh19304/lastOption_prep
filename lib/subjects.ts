@@ -1,102 +1,121 @@
 /**
- * Demo subject catalogue for the landing page and search.
- * Placeholder until the real RGPV dataset is loaded (see plan, section 10).
+ * Subject index for the landing page, global search palette and /search page.
+ *
+ * Single source of truth is `lib/data/study-catalog.ts` — codes, titles,
+ * branches and semesters are derived from it so links can never drift away
+ * from the canonical Study Mode routes.
  */
+
+import {
+  STUDY_SUBJECTS,
+  getSubjectBySlug,
+  type BranchId,
+  type SemesterId,
+} from '@/lib/data/study-catalog'
+import { buildStudyUrl } from '@/lib/study-navigation'
 
 export interface DemoSubject {
   code: string
   name: string
   branch: string
   semester: number
-  /** How many of the last 10 papers covered the top topic. */
+  /** How many of the last papers covered the top topic. */
   topRepeat: number
   papers: number
 }
 
-export const demoSubjects: DemoSubject[] = [
-  {
-    code: 'CS-701',
-    name: 'Compiler Design',
-    branch: 'CSE',
-    semester: 7,
-    topRepeat: 9,
-    papers: 10,
-  },
-  {
-    code: 'CS-702',
-    name: 'Distributed Systems',
-    branch: 'CSE',
-    semester: 7,
-    topRepeat: 8,
-    papers: 9,
-  },
-  {
-    code: 'CS-703',
-    name: 'Software Engineering',
-    branch: 'CSE',
-    semester: 7,
-    topRepeat: 7,
-    papers: 10,
-  },
-  {
-    code: 'CS-704',
-    name: 'Operating Systems',
-    branch: 'CSE',
-    semester: 5,
-    topRepeat: 8,
-    papers: 9,
-  },
-  {
-    code: 'CS-705',
-    name: 'Computer Networks',
-    branch: 'CSE',
-    semester: 6,
-    topRepeat: 8,
-    papers: 10,
-  },
-  {
-    code: 'CS-706',
-    name: 'Database Management Systems',
-    branch: 'CSE',
-    semester: 5,
-    topRepeat: 9,
-    papers: 10,
-  },
-]
-
-export const popularSubjects = demoSubjects.slice(0, 4)
-
-export function subjectHref(code: string) {
-  const normalized = code.toLowerCase()
-  const branch = normalized.startsWith('it')
-    ? 'it'
-    : normalized.startsWith('ec')
-      ? 'ec'
-      : normalized.startsWith('me')
-        ? 'me'
-        : normalized.startsWith('bt')
-          ? 'first-year'
-          : 'cse'
-  return `/study/rgpv/${branch}/sem-7/${encodeURIComponent(normalized)}/important-questions`
+const BRANCH_LABELS: Record<BranchId, string> = {
+  'first-year': 'First Year',
+  cse: 'CSE',
+  it: 'IT',
+  ec: 'EC',
+  me: 'ME',
 }
 
-export function searchSubjects(query: string) {
+const SEMESTER_NUMBERS: Record<SemesterId, number> = {
+  'group-a': 1,
+  'group-b': 1,
+  'sem-3': 3,
+  'sem-4': 4,
+  'sem-5': 5,
+  'sem-6': 6,
+  'sem-7': 7,
+  'sem-8': 8,
+}
+
+/** Shorthand students actually type into search. */
+const SUBJECT_ALIASES: Record<string, string> = {
+  dbms: 'database management systems',
+  cn: 'computer networks',
+  os: 'operating systems',
+  se: 'software engineering',
+  ml: 'machine learning',
+  toc: 'theory of computation',
+  daa: 'analysis & design of algorithm',
+  ds: 'data structure',
+  cd: 'compiler design',
+  dsp: 'digital signal processing',
+  iot: 'internet of things',
+}
+
+const POPULAR_CODES = ['CS-701', 'CS-702', 'CS-703', 'CS-704'] as const
+
+export const demoSubjects: DemoSubject[] = STUDY_SUBJECTS.map((subject) => ({
+  code: subject.code,
+  name: subject.title,
+  branch: BRANCH_LABELS[subject.branchId],
+  semester: SEMESTER_NUMBERS[subject.semId],
+  topRepeat: Math.max(
+    1,
+    Math.min(subject.paperCount, Math.round((subject.repeatRate / 100) * subject.paperCount)),
+  ),
+  papers: subject.paperCount,
+}))
+
+export const popularSubjects: DemoSubject[] = POPULAR_CODES.map((code) =>
+  demoSubjects.find((subject) => subject.code === code),
+).filter((subject): subject is DemoSubject => Boolean(subject))
+
+function compact(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]/g, '')
+}
+
+export function subjectHref(code: string) {
+  const subject = getSubjectBySlug(code)
+  if (!subject) {
+    return `/search?q=${encodeURIComponent(code.trim())}`
+  }
+  return buildStudyUrl({
+    branch: subject.branchId,
+    sem: subject.semId,
+    subject: subject.slug,
+    tab: 'questions',
+  })
+}
+
+export function searchSubjects(query: string, limit = 5): DemoSubject[] {
   const q = query.trim().toLowerCase()
   if (!q) return []
+  const qCompact = compact(q)
+  const aliasTarget = SUBJECT_ALIASES[qCompact]
+
   return demoSubjects
     .map((subject) => {
       const code = subject.code.toLowerCase()
       const name = subject.name.toLowerCase()
       let score = 0
       if (code === q) score = 100
-      else if (code.replace('-', '').includes(q.replace('-', ''))) score = 80
+      else if (compact(code) === qCompact) score = 95
+      else if (compact(code).includes(qCompact)) score = 80
       else if (name.startsWith(q)) score = 60
       else if (name.includes(q)) score = 40
+      else if (aliasTarget && name.includes(aliasTarget)) score = 35
+      else if (subject.branch.toLowerCase() === q) score = 20
       return { subject, score }
     })
     .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 5)
+    .sort((a, b) => b.score - a.score || a.subject.code.localeCompare(b.subject.code))
+    .slice(0, limit)
     .map((entry) => entry.subject)
 }
 
@@ -145,30 +164,92 @@ export const sampleQuestions: SampleQuestion[] = [
     marks: '7m',
   },
   {
-    id: 'q-cs705-1',
-    subjectCode: 'CS-705',
+    id: 'q-cs602-1',
+    subjectCode: 'CS-602',
     question: 'Differentiate between TCP and UDP with header format.',
     askedCount: 8,
     marks: '7m',
   },
   {
-    id: 'q-cs706-1',
-    subjectCode: 'CS-706',
+    id: 'q-cs502-1',
+    subjectCode: 'CS-502',
     question: 'Explain normalization (1NF to BCNF) with an example.',
     askedCount: 9,
     marks: '14m',
   },
 ]
 
-export function searchQuestions(query: string) {
+function questionMatches(item: SampleQuestion, q: string, qCompact: string) {
+  const question = item.question.toLowerCase()
+  const code = item.subjectCode.toLowerCase()
+  if (
+    question.includes(q) ||
+    code.includes(q) ||
+    compact(code).includes(qCompact) ||
+    (qCompact.length > 0 && compact(question).includes(qCompact))
+  ) {
+    return true
+  }
+  const aliasTarget = SUBJECT_ALIASES[qCompact]
+  const subject = demoSubjects.find((entry) => entry.code === item.subjectCode)
+  const subjectName = subject?.name.toLowerCase() ?? ''
+  return (
+    subjectName.includes(q) ||
+    Boolean(aliasTarget && subjectName.includes(aliasTarget))
+  )
+}
+
+export function searchQuestions(query: string, limit = 3): SampleQuestion[] {
   const q = query.trim().toLowerCase()
   if (!q) return []
-  return sampleQuestions
-    .filter(
-      (item) =>
-        item.question.toLowerCase().includes(q) ||
-        item.subjectCode.toLowerCase().includes(q) ||
-        item.subjectCode.toLowerCase().replace('-', '').includes(q.replace('-', '')),
-    )
-    .slice(0, 3)
+  const qCompact = compact(q)
+
+  const curated = sampleQuestions.filter((item) => questionMatches(item, q, qCompact))
+  const seen = new Set(curated.map((item) => item.id))
+  const fromCatalog: (SampleQuestion & { textMatch: boolean })[] = []
+
+  if (qCompact.length >= 2) {
+    const aliasTarget = SUBJECT_ALIASES[qCompact]
+    for (const subject of STUDY_SUBJECTS) {
+      const codeCompact = compact(subject.code)
+      const title = subject.title.toLowerCase()
+      const subjectMatch =
+        codeCompact.includes(qCompact) ||
+        title.includes(q) ||
+        Boolean(aliasTarget && title.includes(aliasTarget))
+      for (const item of subject.questions) {
+        if (seen.has(item.id)) continue
+        const textMatch = item.question.toLowerCase().includes(q)
+        if (!textMatch && !subjectMatch) continue
+        seen.add(item.id)
+        fromCatalog.push({
+          id: item.id,
+          subjectCode: subject.code,
+          question: item.question,
+          askedCount: item.repeatCount,
+          marks: `${item.marks}m`,
+          textMatch,
+        })
+      }
+    }
+  }
+
+  fromCatalog.sort(
+    (a, b) => Number(b.textMatch) - Number(a.textMatch) || b.askedCount - a.askedCount,
+  )
+
+  // Stub subjects across branches share the same generic question text — show
+  // the question once (the subject list above still links every branch).
+  const catalogHits: SampleQuestion[] = fromCatalog.map(
+    ({ textMatch: _textMatch, ...item }) => item,
+  )
+  const seenText = new Set<string>()
+  return [...curated, ...catalogHits]
+    .filter((item) => {
+      const key = item.question.toLowerCase().replace(/\s+/g, ' ').trim()
+      if (seenText.has(key)) return false
+      seenText.add(key)
+      return true
+    })
+    .slice(0, limit)
 }

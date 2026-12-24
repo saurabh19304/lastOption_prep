@@ -1,11 +1,18 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Flag } from 'lucide-react'
+import { JsonLd } from '@/components/seo/json-ld'
 import { Container, Eyebrow } from '@/components/ui/section'
 import {
   FeedbackForm,
   type FeedbackPrefill,
 } from '@/components/feedback/feedback-form'
+import {
+  breadcrumbSchema,
+  buildMetadata,
+  jsonLdGraph,
+  webPageSchema,
+} from '@/lib/seo'
 import {
   FEEDBACK_CATEGORIES,
   FEEDBACK_SOURCES,
@@ -13,19 +20,37 @@ import {
   type FeedbackSource,
 } from '@/lib/validation'
 
-export const metadata: Metadata = {
-  title: 'Feedback & paper requests — LastOption',
-  description:
-    'Report a wrong answer, request a missing RGPV paper, flag a UI bug or suggest a feature. No login, email optional, takes about 15 seconds.',
-  alternates: { canonical: '/feedback' },
-  openGraph: {
-    title: 'Feedback & paper requests — LastOption',
-    description:
-      'Wrong answer, missing PYQ, bug or feature idea? Send it in 15 seconds — no account needed.',
-    url: '/feedback',
-    type: 'website',
-  },
-}
+const FEEDBACK_TITLE = 'Feedback & RGPV Paper Requests'
+const FEEDBACK_DESCRIPTION =
+  'Report a wrong answer, request a missing RGPV paper, flag a UI bug or suggest a feature. No login, email optional, takes about 15 seconds.'
+
+export const metadata: Metadata = buildMetadata({
+  title: FEEDBACK_TITLE,
+  description: FEEDBACK_DESCRIPTION,
+  path: '/feedback',
+  keywords: [
+    'request RGPV question paper',
+    'report wrong answer RGPV',
+    'RGPV PYQ missing paper',
+    'LastOption feedback',
+  ],
+  socialTitle: 'Feedback & paper requests — LastOption',
+  socialDescription:
+    'Wrong answer, missing PYQ, bug or feature idea? Send it in 15 seconds — no account needed.',
+})
+
+const FEEDBACK_JSON_LD = jsonLdGraph([
+  webPageSchema({
+    path: '/feedback',
+    name: `${FEEDBACK_TITLE} — LastOption`,
+    description: FEEDBACK_DESCRIPTION,
+    type: 'ContactPage',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Feedback & Paper Requests', path: '/feedback' },
+  ]),
+])
 
 type SearchParamValue = string | string[] | undefined
 
@@ -66,6 +91,7 @@ export default async function FeedbackPage({
 
   return (
     <main className="page-enter w-full overflow-x-clip pb-24 lg:pb-0">
+      <JsonLd data={FEEDBACK_JSON_LD} />
       <section className="relative">
         <div
           aria-hidden="true"

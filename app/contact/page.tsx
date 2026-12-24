@@ -6,24 +6,51 @@ import {
   MessageSquare,
   Scale,
 } from 'lucide-react'
+import { JsonLd } from '@/components/seo/json-ld'
 import { Container, Eyebrow } from '@/components/ui/section'
 import { ContactForm } from '@/components/contact/contact-form'
 import { CopyButton } from '@/components/ui/copy-button'
+import {
+  breadcrumbSchema,
+  buildMetadata,
+  jsonLdGraph,
+  webPageSchema,
+} from '@/lib/seo'
 import { CONTACT_EMAILS, SOCIAL_LINKS } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'Contact — Talk to the LastOption team',
-  description:
-    'Questions, campus collabs, paper submissions or takedown requests — reach the LastOption team directly. Usually replies within 24 hours.',
-  alternates: { canonical: '/contact' },
-  openGraph: {
-    title: 'Contact LastOption — Talk to the team',
-    description:
-      'Direct email channels and a short form. Usually replies within 24 hours.',
-    url: '/contact',
-    type: 'website',
-  },
-}
+const CONTACT_TITLE = 'Contact LastOption — Paper Submissions, Partnerships & Support'
+const CONTACT_DESCRIPTION =
+  'Questions, campus collabs, paper submissions or takedown requests — reach the LastOption team directly. Usually replies within 24 hours.'
+
+export const metadata: Metadata = buildMetadata({
+  title: CONTACT_TITLE,
+  absoluteTitle: true,
+  description: CONTACT_DESCRIPTION,
+  path: '/contact',
+  keywords: [
+    'contact LastOption',
+    'submit RGPV question paper',
+    'report RGPV paper error',
+    'RGPV paper takedown request',
+    'lastoption support',
+  ],
+  socialTitle: 'Contact LastOption — Talk to the team',
+  socialDescription:
+    'Direct email channels and a short form. Usually replies within 24 hours.',
+})
+
+const CONTACT_JSON_LD = jsonLdGraph([
+  webPageSchema({
+    path: '/contact',
+    name: CONTACT_TITLE,
+    description: CONTACT_DESCRIPTION,
+    type: 'ContactPage',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Contact', path: '/contact' },
+  ]),
+])
 
 const EMAIL_CHANNELS: {
   icon: typeof Scale
@@ -50,6 +77,7 @@ const EMAIL_CHANNELS: {
 export default function ContactPage() {
   return (
     <main className="page-enter w-full overflow-x-clip pb-24 lg:pb-0">
+      <JsonLd data={CONTACT_JSON_LD} />
       <section className="relative">
         <div
           aria-hidden="true"

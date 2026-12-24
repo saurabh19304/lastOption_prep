@@ -178,6 +178,10 @@ interface StudyWorkspaceProps {
   subjects: StudySubject[]
   initialSubjectSlug: string
   initialTab: StudyTab
+  /** Semester landing route H1. When set, the active subject title renders as H2. */
+  pageHeading?: string
+  /** Visually-hidden context appended to the subject H1 for tab-level keywords. */
+  seoContext?: string
 }
 
 export function StudyWorkspace({
@@ -187,6 +191,8 @@ export function StudyWorkspace({
   subjects,
   initialSubjectSlug,
   initialTab,
+  pageHeading,
+  seoContext,
 }: StudyWorkspaceProps) {
   const router = useRouter()
   const [activeSlug, setActiveSlug] = useState(
@@ -580,9 +586,23 @@ export function StudyWorkspace({
                     {activeSubject.repeatRate}% repeat rate
                   </span>
                 </div>
-                <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
-                  {activeSubject.title}
-                </h1>
+                {pageHeading ? (
+                  <>
+                    <h1 className="mt-2 text-balance font-display text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
+                      {pageHeading}
+                    </h1>
+                    <h2 className="mt-1 font-display text-lg font-semibold tracking-[-0.02em] text-muted-foreground">
+                      {activeSubject.code} · {activeSubject.title}
+                    </h2>
+                  </>
+                ) : (
+                  <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
+                    {activeSubject.title}
+                    {seoContext ? (
+                      <span className="sr-only"> — {seoContext}</span>
+                    ) : null}
+                  </h1>
+                )}
               </div>
 
               {/* TAB 1: IMPORTANT QUESTIONS */}

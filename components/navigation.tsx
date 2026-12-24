@@ -11,10 +11,11 @@ import { NavbarSearch } from '@/components/navbar-search'
 import { cn } from '@/lib/utils'
 
 const primaryLinks = [
-  { href: '/#method', label: 'How it works' },
-  { href: '/#features', label: 'Features' },
-  { href: '/#branches', label: 'Branches' },
-  { href: '/#faq', label: 'FAQ' },
+  { href: '/rgpv?tab=pyq', label: 'PYQs' },
+  { href: '/rgpv', label: 'Important Qs' },
+  { href: '/rgpv?tab=syllabus', label: 'Syllabus' },
+  { href: '/rgpv?tab=revision', label: 'Notes' },
+  { href: '/about', label: 'About' },
 ]
 
 const mobileLinks = [

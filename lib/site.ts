@@ -11,6 +11,25 @@ export const SITE_NAME = 'LastOption'
 export const SITE_DESCRIPTION =
   'RGPV previous-year questions ranked by repeat count, marks and study time. Free, no login.'
 
+export const SITE_TAGLINE = 'RGPV PYQs & repeated important questions'
+export const SITE_LOCALE = 'en_IN'
+
+/* Used for canonical/OG image resolution; the route lives at app/opengraph-image.tsx. */
+export const SITE_OG_IMAGE_PATH = '/opengraph-image'
+
+/* Raster brand icon generated from public/favicon.svg (512px, used in JSON-LD). */
+export const SITE_LOGO_PATH = '/icons/icon-512.png'
+
+/* Shared freshness date for sitemap + JSON-LD. Override at deploy time with
+   NEXT_PUBLIC_SITE_UPDATED_AT (ISO date) whenever content changes. */
+const FALLBACK_UPDATED_AT = '2026-12-24T00:00:00.000Z'
+const parsedUpdatedAt = new Date(
+  process.env.NEXT_PUBLIC_SITE_UPDATED_AT || FALLBACK_UPDATED_AT,
+)
+export const SITE_LAST_MODIFIED = Number.isNaN(parsedUpdatedAt.getTime())
+  ? new Date(FALLBACK_UPDATED_AT)
+  : parsedUpdatedAt
+
 export interface SiteLink {
   label: string
   href: string
