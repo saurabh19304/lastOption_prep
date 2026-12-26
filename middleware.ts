@@ -65,7 +65,7 @@ export function middleware(request: NextRequest) {
 
   let segments = splitPath(pathname)
   if (segments[0] === 'study') segments = segments.slice(1)
-  if (segments[0] === 'rgpv') segments = segments.slice(1)
+  while (segments[0] === 'rgpv') segments = segments.slice(1)
 
   const respond = (targetPath: string) => {
     const search = params.toString()

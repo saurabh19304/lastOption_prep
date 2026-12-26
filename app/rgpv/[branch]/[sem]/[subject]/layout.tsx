@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { notFound } from 'next/navigation'
-import { getSubjectBySlug } from '@/lib/data/study-catalog'
+import { getLiveSubject } from '@/lib/api/catalog-adapter'
 import { normalizeSubjectSlug } from '@/lib/study-navigation'
 
-// Only generated branch/semester/subject params exist; anything else 404s.
-export const dynamicParams = false
+// Allow newly published backend subjects to resolve on demand via ISR.
+export const dynamicParams = true
 
 export default async function SubjectRouteLayout({
   children,
@@ -14,7 +14,7 @@ export default async function SubjectRouteLayout({
   params: Promise<{ branch: string; sem: string; subject: string }>
 }) {
   const { branch, sem, subject: rawSubject } = await params
-  const subject = getSubjectBySlug(normalizeSubjectSlug(rawSubject))
+  const subject = await getLiveSubject(normalizeSubjectSlug(rawSubject))
 
   if (
     !subject ||

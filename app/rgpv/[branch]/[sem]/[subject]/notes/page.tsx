@@ -5,11 +5,11 @@ import { PrintNotesButton } from '@/components/study/print-notes-button'
 import { SubjectStubState } from '@/components/study/subject-stub-state'
 import { StudyCockpitShell } from '@/components/study/study-cockpit-shell'
 import { JsonLd } from '@/components/seo/json-ld'
+import { getLiveSubject } from '@/lib/api/catalog-adapter'
 import {
   BRANCHES,
   SEMESTERS,
   STUDY_SUBJECTS,
-  getSubjectBySlug,
   isSubjectCurated,
 } from '@/lib/data/study-catalog'
 import {
@@ -22,8 +22,8 @@ import {
   normalizeSubjectSlug,
 } from '@/lib/study-navigation'
 
-export const revalidate = 86400
-export const dynamicParams = false
+export const revalidate = 300
+export const dynamicParams = true
 
 export function generateStaticParams() {
   return STUDY_SUBJECTS.map((subject) => ({
@@ -39,7 +39,7 @@ export async function generateMetadata({
   params: Promise<{ branch: string; sem: string; subject: string }>
 }): Promise<Metadata> {
   const { subject: rawSubject } = await params
-  const subject = getSubjectBySlug(normalizeSubjectSlug(rawSubject))
+  const subject = await getLiveSubject(normalizeSubjectSlug(rawSubject))
   if (!subject) return { title: 'Subject Not Found | LastOption' }
   return buildSubjectMetadata(
     subject.branchId,
@@ -55,7 +55,7 @@ export default async function SubjectNotesPage({
   params: Promise<{ branch: string; sem: string; subject: string }>
 }) {
   const { branch, sem, subject: rawSubject } = await params
-  const subject = getSubjectBySlug(normalizeSubjectSlug(rawSubject))
+  const subject = await getLiveSubject(normalizeSubjectSlug(rawSubject))
   if (!subject || subject.branchId !== branch || subject.semId !== sem) notFound()
 
   const curated = isSubjectCurated(subject)

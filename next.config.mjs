@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  images: {
+    unoptimized: true,
+  },
   // Lets a production build run beside a dev server without sharing `.next`.
   distDir: process.env.NEXT_DIST_DIR || '.next',
   // Emit blocking <head> metadata for every user-agent. Without this Next 15

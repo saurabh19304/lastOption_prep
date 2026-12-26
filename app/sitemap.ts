@@ -1,16 +1,16 @@
 import type { MetadataRoute } from 'next'
-import {
-  BRANCHES,
-  getCuratedSubjects,
-  getSubjectsFor,
-} from '@/lib/data/study-catalog'
+import { getLiveSitemapManifest } from '@/lib/api/catalog-adapter'
+import type { BranchId, SemesterId } from '@/lib/data/study-catalog'
 import { SITE_LAST_MODIFIED, SITE_URL } from '@/lib/site'
 import { getCanonicalSubjectPath } from '@/lib/study-navigation'
 
 const BASE_URL = SITE_URL
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 300
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = SITE_LAST_MODIFIED
+  const manifest = await getLiveSitemapManifest()
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${BASE_URL}/`, lastModified, changeFrequency: 'weekly', priority: 1 },
@@ -47,49 +47,36 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/privacy`, lastModified, changeFrequency: 'yearly', priority: 0.3 },
   ]
 
-  const branchRoutes: MetadataRoute.Sitemap = BRANCHES.filter(
-    (branch) =>
-      branch.semesters.some(
-        (semId) => getSubjectsFor(branch.id, semId).length > 0,
-      ),
-  ).map((branch) => ({
-    url: `${BASE_URL}/rgpv/${branch.id}`,
+  const branchRoutes: MetadataRoute.Sitemap = manifest.branches.map((branch) => ({
+    url: `${BASE_URL}/rgpv/${branch.slug}`,
     lastModified,
     changeFrequency: 'weekly',
-    priority: branch.id === 'cse' || branch.id === 'first-year' ? 0.85 : 0.75,
+    priority: branch.slug === 'cse' || branch.slug === 'first-year' ? 0.85 : 0.75,
   }))
 
-  // Only semesters with at least one subject page are indexable.
-  const semesterRoutes: MetadataRoute.Sitemap = BRANCHES.flatMap((branch) =>
-    branch.semesters
-      .filter((semId) => getSubjectsFor(branch.id, semId).length > 0)
-      .map((semId) => ({
-        url: `${BASE_URL}/rgpv/${branch.id}/${semId}`,
-        lastModified,
-        changeFrequency: 'monthly' as const,
-        priority: branch.id === 'cse' || branch.id === 'first-year' ? 0.8 : 0.7,
-      })),
-  )
+  const semesterRoutes: MetadataRoute.Sitemap = manifest.semesters.map((entry) => ({
+    url: `${BASE_URL}/rgpv/${entry.branchSlug}/sem-${entry.semester}`,
+    lastModified,
+    changeFrequency: 'monthly' as const,
+    priority: entry.branchSlug === 'cse' || entry.branchSlug === 'first-year' ? 0.8 : 0.7,
+  }))
 
-  // Only fully analyzed (curated) subjects are indexable; index stubs are
-  // deliberately noindex,follow and excluded here.
   const seen = new Set<string>()
   const subjectRoutes: MetadataRoute.Sitemap = []
   const tabs = ['questions', 'pyq', 'syllabus', 'revision'] as const
 
-  for (const subject of getCuratedSubjects()) {
+  for (const subject of manifest.subjects) {
+    const branchId = subject.canonicalBranchSlug as BranchId
+    const semId = `sem-${subject.canonicalSemester}` as SemesterId
+    const subjectModified = subject.lastVerifiedAt || subject.updatedAt || lastModified
+
     for (const tab of tabs) {
-      const path = getCanonicalSubjectPath(
-        subject.branchId,
-        subject.semId,
-        subject.slug,
-        tab,
-      )
+      const path = getCanonicalSubjectPath(branchId, semId, subject.slug, tab)
       if (seen.has(path)) continue
       seen.add(path)
       subjectRoutes.push({
         url: `${BASE_URL}${path}`,
-        lastModified,
+        lastModified: subjectModified,
         changeFrequency: 'monthly',
         priority:
           tab === 'questions'
