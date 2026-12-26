@@ -130,7 +130,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(localStorage.getItem('lastoption-theme')==='light'){document.documentElement.classList.add('light')}}catch(e){}",
+              "try{var s=localStorage.getItem('lastoption-theme');var l=s==='light'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(l){document.documentElement.classList.add('light')}}catch(e){}",
           }}
         />
       </head>

@@ -27,6 +27,23 @@ export function ThemeToggle({ className }: { className?: string }) {
 
   useEffect(() => {
     setIsLight(document.documentElement.classList.contains('light'))
+
+    const media = window.matchMedia('(prefers-color-scheme: light)')
+    const syncFromSystem = (event: MediaQueryListEvent) => {
+      let stored: string | null = null
+      try {
+        stored = localStorage.getItem(STORAGE_KEY)
+      } catch {
+        // Ignore storage errors (private mode / quota).
+      }
+      if (stored) return
+      document.documentElement.classList.toggle('light', event.matches)
+      setIsLight(event.matches)
+      window.dispatchEvent(new Event('lastoption-theme-sync'))
+    }
+
+    media.addEventListener('change', syncFromSystem)
+    return () => media.removeEventListener('change', syncFromSystem)
   }, [])
 
   const applyThemeChange = () => {
