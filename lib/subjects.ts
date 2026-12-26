@@ -28,13 +28,18 @@ const BRANCH_LABELS: Record<BranchId, string> = {
   'first-year': 'First Year',
   cse: 'CSE',
   it: 'IT',
-  ec: 'EC',
+  aiml: 'AIML',
+  ad: 'AD',
+  cy: 'CY',
+  ece: 'ECE',
+  ex: 'EX',
   me: 'ME',
+  ce: 'CE',
 }
 
 const SEMESTER_NUMBERS: Record<SemesterId, number> = {
-  'group-a': 1,
-  'group-b': 1,
+  'sem-1': 1,
+  'sem-2': 2,
   'sem-3': 3,
   'sem-4': 4,
   'sem-5': 5,

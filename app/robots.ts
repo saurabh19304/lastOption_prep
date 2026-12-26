@@ -6,9 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
-        // API routes return JSON; internal search pages stay crawlable so bots
-        // can read their noindex tag.
+        allow: ['/', '/rgpv/'],
         disallow: ['/api/'],
       },
     ],

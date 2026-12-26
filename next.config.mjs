@@ -43,15 +43,15 @@ const nextConfig = {
         destination: '/study/:uni/:branch/:sem/:subject/notes',
         permanent: true,
       },
-      // Legacy shorthand study URLs from the first build -> canonical routes.
+      // Legacy shorthand study URLs from the first build -> canonical /rgpv routes.
       {
         source: '/rgpv/:branch/:sem(\\d+)/:subject',
-        destination: '/study/rgpv/:branch/sem-:sem/:subject/important-questions',
+        destination: '/rgpv/:branch/sem-:sem/:subject',
         permanent: true,
       },
       {
         source: '/rgpv/:branch/:sem(\\d+)',
-        destination: '/study/rgpv/:branch/sem-:sem',
+        destination: '/rgpv/:branch/sem-:sem',
         permanent: true,
       },
     ]

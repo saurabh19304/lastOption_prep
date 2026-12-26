@@ -139,7 +139,7 @@ export function InteractivePreview() {
 
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link
-                href="/study/rgpv/cse/sem-7/cs-701/important-questions"
+                href="/rgpv/cse/sem-7/cs-701"
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80"
               >
                 Open CS-701 Compiler Design

@@ -53,10 +53,10 @@ const footerColumns = [
       { label: 'Search subjects', href: '/search' },
       { label: 'Browse subjects', href: '/rgpv' },
       { label: 'Panic Mode', href: '/panic' },
-      { label: 'CSE 7th semester', href: '/study/rgpv/cse/sem-7' },
+      { label: 'CSE 7th semester', href: '/rgpv/cse/sem-7' },
       {
         label: 'CS-701 Compiler Design',
-        href: '/study/rgpv/cse/sem-7/cs-701/important-questions',
+        href: '/rgpv/cse/sem-7/cs-701',
       },
     ],
   },

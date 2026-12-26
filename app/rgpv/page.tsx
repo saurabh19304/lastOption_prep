@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, BookOpen, FileText, ListChecks, Sparkles } from 'lucide-react'
+import { ArrowRight, CalendarCheck2, FileText } from 'lucide-react'
 import { JsonLd } from '@/components/seo/json-ld'
 import { Container } from '@/components/ui/section'
+import { ObsidianCard, ObsidianCardGroup } from '@/components/ui/obsidian-surface'
+import { INTENT_NAV_ITEMS } from '@/components/study/rgpv-intent-hub'
 import {
   BRANCHES,
   SEMESTERS,
   STUDY_SUBJECTS,
-  getSubjectsFor,
-  type StudyTab,
+  getSubjectsByBranch,
 } from '@/lib/data/study-catalog'
 import {
   breadcrumbSchema,
@@ -18,55 +19,11 @@ import {
   webPageSchema,
 } from '@/lib/seo'
 import { buildStudyUrl } from '@/lib/study-navigation'
-import { cn } from '@/lib/utils'
 
-const TAB_OPTIONS: readonly {
-  id: StudyTab
-  label: string
-  heading: string
-  subtitle: string
-  icon: typeof Sparkles
-}[] = [
-  {
-    id: 'questions',
-    label: 'Important Qs',
-    heading: 'RGPV B.Tech Important Questions',
-    subtitle: 'Repeat-ranked exam questions with marks & answers',
-    icon: Sparkles,
-  },
-  {
-    id: 'pyq',
-    label: 'PYQ Papers',
-    heading: 'RGPV B.Tech PYQ Papers (2019–2025)',
-    subtitle: 'Previous year question papers (2019–2025)',
-    icon: FileText,
-  },
-  {
-    id: 'syllabus',
-    label: 'Syllabus',
-    heading: 'RGPV B.Tech Syllabus & Repeat %',
-    subtitle: '5-unit syllabus overlaid with repeat %',
-    icon: ListChecks,
-  },
-  {
-    id: 'revision',
-    label: 'Revision Notes',
-    heading: 'RGPV B.Tech Revision Notes & Formulas',
-    subtitle: '1-page cheat sheets & must-know formulas',
-    icon: BookOpen,
-  },
-]
-
-const VALID_TABS: readonly StudyTab[] = [
-  'questions',
-  'pyq',
-  'syllabus',
-  'revision',
-]
-
-const RGPV_TITLE = 'RGPV B.Tech PYQs, Important Questions & Syllabus (All Branches)'
+const RGPV_TITLE =
+  'RGPV B.Tech Previous Year Papers, Important Questions & Notes'
 const RGPV_DESCRIPTION =
-  'Browse every RGPV B.Tech branch, semester, and subject — direct links to repeat-ranked Important Questions, PYQ papers (2019–2025), Syllabus, and Revision Notes.'
+  'All 9 RGPV B.Tech branches plus canonical 1st year — repeat-ranked important questions, solved PYQ papers with diagrams, unit-wise syllabus weightage, and 1-page revision notes.'
 
 export const revalidate = 86400
 
@@ -80,13 +37,12 @@ export const metadata: Metadata = buildMetadata({
     'RGPV previous year question papers',
     'RGPV syllabus',
     'RGPV CSE notes',
-    'RGPV semester wise subjects',
-    'RGPV question bank',
+    'RGPV AIML',
+    'RGPV ECE',
     'lastoption',
   ],
-  socialTitle: 'RGPV B.Tech PYQs, Important Questions & Syllabus — LastOption',
-  socialDescription:
-    'Every RGPV B.Tech branch, semester and subject — repeat-ranked important questions, PYQ papers, syllabus and revision notes in one place.',
+  socialTitle: `${RGPV_TITLE} | LastOption`,
+  socialDescription: RGPV_DESCRIPTION,
 })
 
 const DIRECTORY_JSON_LD = jsonLdGraph([
@@ -119,122 +75,171 @@ const DIRECTORY_JSON_LD = jsonLdGraph([
   }),
 ])
 
-export default async function RgpvDirectoryPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tab?: string }>
-}) {
-  const sp = await searchParams
-  const activeTab: StudyTab = VALID_TABS.includes(sp.tab as StudyTab)
-    ? (sp.tab as StudyTab)
-    : 'questions'
-  const activeMeta =
-    TAB_OPTIONS.find((t) => t.id === activeTab) ?? TAB_OPTIONS[0]
+const RECENTLY_INDEXED = STUDY_SUBJECTS.filter((s) => s.isCurated).slice(0, 6)
 
+export default function RgpvDirectoryPage() {
   return (
     <main className="min-h-screen bg-background pb-20 pt-24">
       <JsonLd data={DIRECTORY_JSON_LD} />
-      <Container className="max-w-5xl">
-        <p className="text-kicker text-primary">RGPV · B.Tech Directory</p>
-        <h1 className="mt-2 text-balance font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl">
-          {activeMeta.heading}
+      <Container className="max-w-6xl">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-kicker text-primary">RGPV · B.Tech Directory</p>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface/60 px-3 py-1 font-mono text-[11px] text-muted-foreground">
+            <CalendarCheck2 aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
+            Last verified: Dec 2026
+          </span>
+        </div>
+
+        <h1 className="mt-2 max-w-4xl text-balance font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]">
+          {RGPV_TITLE}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
-          {activeMeta.subtitle}. Pick your branch and jump straight to any
-          subject — every page is directly indexable and shareable.
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Pick a resource hub or browse all 9 B.Tech branches plus canonical 1st
+          year. Every subject page renders full answers, unit weightage, and
+          technical diagrams directly in HTML.
         </p>
 
-        {/* Resource switcher links (real crawlable URLs) */}
-        <nav
-          aria-label="Resource type"
-          className="mt-7 flex flex-wrap gap-2 border-b border-border pb-4"
-        >
-          {TAB_OPTIONS.map((item) => {
+        {/* 4 Direct Intent Shortcut Cards */}
+        <ObsidianCardGroup className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {INTENT_NAV_ITEMS.map((item) => {
             const Icon = item.icon
-            const isActive = item.id === activeTab
             return (
-              <Link
-                key={item.id}
-                href={
-                  item.id === 'questions' ? '/rgpv' : `/rgpv?tab=${item.id}`
-                }
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors',
-                  isActive
-                    ? 'border-primary/50 bg-primary/10 font-semibold text-primary'
-                    : 'border-border bg-surface/50 text-muted-foreground hover:text-foreground',
-                )}
-              >
-                <Icon aria-hidden="true" className="h-3.5 w-3.5" />
-                {item.label}
+              <Link key={item.href} href={item.href} className="block h-full">
+                <ObsidianCard
+                  tone="coral"
+                  interactive
+                  showGridTexture
+                  className="h-full"
+                  innerClassName="flex h-full flex-col justify-between gap-4 p-5"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
+                    <Icon aria-hidden="true" className="h-4.5 w-4.5" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-semibold text-foreground">
+                      {item.label}
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </div>
+                </ObsidianCard>
               </Link>
             )
           })}
-        </nav>
+        </ObsidianCardGroup>
 
-        {/* Crawl-friendly Branch → Semester → Subject directory */}
-        <div className="mt-10 space-y-12">
-          {BRANCHES.map((branch) => (
-            <section key={branch.id} id={branch.id}>
-              <div className="mb-4 flex items-baseline justify-between gap-2 border-b border-border/60 pb-2">
-                <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
-                  {branch.label}
-                </h2>
-                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                  {branch.semesters.length}{' '}
-                  {branch.id === 'first-year' ? 'cycles' : 'semesters'}
-                </span>
-              </div>
+        {/* All 9 Branches + Canonical 1st Year */}
+        <section className="mt-14" aria-labelledby="branches-heading">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-border/70 pb-3">
+            <h2
+              id="branches-heading"
+              className="font-display text-2xl font-bold tracking-[-0.02em] text-foreground"
+            >
+              All 9 Branches + 1st Year
+            </h2>
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              {STUDY_SUBJECTS.length} subjects indexed
+            </span>
+          </div>
 
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {branch.semesters.map((semId) => {
-                  const sem = SEMESTERS[semId]
-                  const subjects = getSubjectsFor(branch.id, semId)
-                  if (!subjects.length) return null
-
-                  return (
-                    <div
-                      key={semId}
-                      className="rounded-xl border border-border bg-surface/40 p-4"
-                    >
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                        {sem.label}
+          <ObsidianCardGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {BRANCHES.map((branch) => {
+              const count = getSubjectsByBranch(branch.id).length
+              return (
+                <Link
+                  key={branch.id}
+                  href={`/rgpv/${branch.id}`}
+                  className="block h-full"
+                >
+                  <ObsidianCard
+                    tone={branch.id === 'cse' || branch.id === 'first-year' ? 'coral' : 'neutral'}
+                    interactive
+                    className="h-full"
+                    innerClassName="flex h-full flex-col justify-between p-5"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                          {branch.shortLabel}
+                        </span>
+                        <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                          {count} {count === 1 ? 'subject' : 'subjects'}
+                        </span>
+                      </div>
+                      <h3 className="mt-3 text-base font-semibold text-foreground">
+                        {branch.label}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                        {branch.description}
                       </p>
-                      <ul className="mt-3 space-y-1.5">
-                        {subjects.map((subject) => (
-                          <li key={subject.code}>
-                            <Link
-                              href={buildStudyUrl({
-                                branch: branch.id,
-                                sem: semId,
-                                subject: subject.slug,
-                                tab: activeTab,
-                              })}
-                              className="group flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-background"
-                            >
-                              <span className="min-w-0 flex-1 truncate">
-                                <span className="mr-2 font-mono text-xs font-semibold tabular-nums text-primary">
-                                  {subject.code}
-                                </span>
-                                <span className="text-foreground">
-                                  {subject.title}
-                                </span>
-                              </span>
-                              <ArrowRight
-                                aria-hidden="true"
-                                className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                              />
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
                     </div>
-                  )
+                    <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs font-medium text-primary">
+                      Browse {branch.semesters.length}{' '}
+                      {branch.id === 'first-year' ? 'cycles' : 'semesters'}
+                      <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                    </span>
+                  </ObsidianCard>
+                </Link>
+              )
+            })}
+          </ObsidianCardGroup>
+        </section>
+
+        {/* Recently Indexed Papers */}
+        <section className="mt-14" aria-labelledby="recent-heading">
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-border/70 pb-3">
+            <h2
+              id="recent-heading"
+              className="font-display text-2xl font-bold tracking-[-0.02em] text-foreground"
+            >
+              Recently Indexed Papers
+            </h2>
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              Includes diagrams &amp; solved PYQs
+            </span>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {RECENTLY_INDEXED.map((subject) => (
+              <Link
+                key={subject.code}
+                href={buildStudyUrl({
+                  branch: subject.branchId,
+                  sem: subject.semId,
+                  subject: subject.slug,
+                  tab: 'pyq',
                 })}
-              </div>
-            </section>
-          ))}
-        </div>
+                className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-surface/50 p-4 transition-colors hover:border-primary/40 hover:bg-surface"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <FileText
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0 text-primary"
+                    />
+                    <span className="font-mono text-xs font-semibold text-primary">
+                      {subject.code}
+                    </span>
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      {subject.repeatRatePercent}% repeat
+                    </span>
+                  </div>
+                  <p className="mt-1 truncate text-sm font-medium text-foreground">
+                    {subject.title}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                    {subject.pyqPapers.map((p) => p.sessionLabel).join(' · ')}
+                  </p>
+                </div>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                />
+              </Link>
+            ))}
+          </div>
+        </section>
       </Container>
     </main>
   )

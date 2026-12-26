@@ -28,7 +28,7 @@ const features = [
     title: 'Repeat counts by topic',
     desc: 'See which topics repeat most, split by 7-mark and 14-mark questions.',
     icon: BarChart3,
-    href: '/study/rgpv/cse/sem-7/cs-701/important-questions',
+    href: '/rgpv/cse/sem-7/cs-701',
     span: 'lg:col-span-3',
   },
   {
@@ -42,7 +42,7 @@ const features = [
     title: 'Unit-wise view',
     desc: 'Browse questions exactly as they appear on the RGPV syllabus.',
     icon: ListTree,
-    href: '/study/rgpv/cse/sem-7/cs-701/important-questions',
+    href: '/rgpv/cse/sem-7/cs-701',
     span: 'lg:col-span-2',
   },
   {

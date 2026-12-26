@@ -15,23 +15,29 @@ const PANIC_TITLE = 'Panic Mode — Last-Minute RGPV Exam Revision Planner'
 const PANIC_DESCRIPTION =
   'Exam tomorrow? Enter your RGPV subject, hours left and units to skip — Panic Mode ranks important questions by marks per minute so you study what scores first. Free, no login.'
 
-export const metadata: Metadata = buildMetadata({
-  title: PANIC_TITLE,
-  description: PANIC_DESCRIPTION,
-  path: '/panic',
-  keywords: [
-    'RGPV panic mode',
-    'RGPV last minute revision',
-    'RGPV important questions',
-    'RGPV exam tomorrow',
-    'RGPV study planner',
-    'RGPV marks per minute',
-    'lastoption panic mode',
-  ],
-  socialTitle: `${PANIC_TITLE} | LastOption`,
-  socialDescription:
-    'Hours left, units to skip, marks on the table — Panic Mode turns RGPV PYQs into a ranked last-minute revision queue.',
-})
+export const metadata: Metadata = {
+  ...buildMetadata({
+    title: PANIC_TITLE,
+    description: PANIC_DESCRIPTION,
+    path: '/panic',
+    keywords: [
+      'RGPV panic mode',
+      'RGPV last minute revision',
+      'RGPV important questions',
+      'RGPV exam tomorrow',
+      'RGPV study planner',
+      'RGPV marks per minute',
+      'lastoption panic mode',
+    ],
+    socialTitle: `${PANIC_TITLE} | LastOption`,
+    socialDescription:
+      'Hours left, units to skip, marks on the table — Panic Mode turns RGPV PYQs into a ranked last-minute revision queue.',
+  }),
+  robots: {
+    index: false,
+    follow: true,
+  },
+}
 
 const PANIC_JSON_LD = jsonLdGraph([
   webPageSchema({
