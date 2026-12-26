@@ -31,29 +31,6 @@ const nextConfig = {
         destination: '/feedback',
         permanent: true,
       },
-      // Alias tab slugs -> the single canonical indexable tab URL. Handled at
-      // the routing layer so crawlers get a real 308 before any HTML streams.
-      {
-        source: '/study/:uni/:branch/:sem/:subject/questions',
-        destination: '/study/:uni/:branch/:sem/:subject/important-questions',
-        permanent: true,
-      },
-      {
-        source: '/study/:uni/:branch/:sem/:subject/revision',
-        destination: '/study/:uni/:branch/:sem/:subject/notes',
-        permanent: true,
-      },
-      // Legacy shorthand study URLs from the first build -> canonical /rgpv routes.
-      {
-        source: '/rgpv/:branch/:sem(\\d+)/:subject',
-        destination: '/rgpv/:branch/sem-:sem/:subject',
-        permanent: true,
-      },
-      {
-        source: '/rgpv/:branch/:sem(\\d+)',
-        destination: '/rgpv/:branch/sem-:sem',
-        permanent: true,
-      },
     ]
   },
 }

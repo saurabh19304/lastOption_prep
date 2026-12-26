@@ -1,100 +1,75 @@
-import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { getSubject } from '@/lib/admin-export'
 import { SubjectQuestionsClient } from '@/components/study/subject-questions-client'
-import { JsonLd } from '@/components/seo/json-ld'
-import {
-  BRANCHES,
-  SEMESTERS,
-  STUDY_SUBJECTS,
-  getSubjectBySlug,
-} from '@/lib/data/study-catalog'
-import {
-  buildBreadcrumbJsonLd,
-  buildLearningResourceJsonLd,
-  buildSubjectFaqJsonLd,
-  buildSubjectMetadata,
-} from '@/lib/seo/rgpv-schema'
-import {
-  getCanonicalSubjectPath,
-  normalizeSubjectSlug,
-} from '@/lib/study-navigation'
+import { SubjectStubState } from '@/components/study/subject-stub-state'
+import { StudyCockpitShell } from '@/components/study/study-cockpit-shell'
+import { BRANCHES, SEMESTERS, STUDY_SUBJECTS, isSubjectCurated, type BranchId, type SemesterId } from '@/lib/data/study-catalog'
+import { normalizeSubjectSlug } from '@/lib/study-navigation'
 
-export const revalidate = 86400
+export const revalidate = 0 // No static generation - always fetch from admin
 
-export function generateStaticParams() {
-  return STUDY_SUBJECTS.map((subject) => ({
-    branch: subject.branchId,
-    sem: subject.semId,
-    subject: subject.slug,
-  }))
+export const dynamic = 'force-dynamic'
+
+// Helper to safely normalize branch/sem params
+function safeParseBranch(val: string): BranchId {
+  const norm = val.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  return (norm as BranchId) || 'cse'
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ branch: string; sem: string; subject: string }>
-}): Promise<Metadata> {
-  const { subject: rawSubject } = await params
-  const subject = getSubjectBySlug(normalizeSubjectSlug(rawSubject))
-  if (!subject) return { title: 'Subject Not Found | LastOption' }
-  return buildSubjectMetadata(
-    subject.branchId,
-    subject.semId,
-    subject,
-    'questions',
-  )
+function safeParseSem(val: string): SemesterId {
+  const lower = val.trim().toLowerCase()
+  if (lower === 'group-a' || lower === 'grp-a') return 'sem-1'
+  if (lower === 'group-b' || lower === 'grp-b') return 'sem-2'
+  if (/^[1-8]$/.test(lower)) return `sem-${lower}` as SemesterId
+  return (lower.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') as SemesterId) || 'sem-7'
+}
+
+export async function generateStaticParams() {
+  // We don't pre-generate - admin will provide data on-demand
+  return []
 }
 
 export default async function SubjectImportantQuestionsPage({
   params,
 }: {
-  params: Promise<{ branch: string; sem: string; subject: string }>
+  params: Promise<{ slug: string }>
 }) {
-  const { subject: rawSubject } = await params
-  const subject = getSubjectBySlug(normalizeSubjectSlug(rawSubject))
+  const { slug } = await params
+  const subject = await getSubject(slug)
   if (!subject) notFound()
 
-  const branchShort =
-    BRANCHES.find((b) => b.id === subject.branchId)?.shortLabel ??
-    subject.branchId.toUpperCase()
-  const semShort = SEMESTERS[subject.semId]?.shortLabel ?? subject.semId
-  const canonicalPath = getCanonicalSubjectPath(
-    subject.branchId,
-    subject.semId,
-    subject.slug,
-    'questions',
-  )
+  // Normalize branch/sem from the subject data
+  const branchId = safeParseBranch(subject.branchId)
+  const semId = safeParseSem(subject.semId)
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      buildBreadcrumbJsonLd([
-        { name: 'Home', path: '/' },
-        { name: 'RGPV', path: '/rgpv' },
-        { name: branchShort, path: `/rgpv/${subject.branchId}` },
-        { name: semShort, path: `/rgpv/${subject.branchId}/${subject.semId}` },
-        { name: subject.code, path: canonicalPath },
-      ]),
-      buildLearningResourceJsonLd(
-        subject.branchId,
-        subject.semId,
-        subject,
-        'questions',
-      ),
-      buildSubjectFaqJsonLd(subject),
-    ],
-  }
+  const curated = isSubjectCurated(subject)
 
   return (
-    <>
-      <JsonLd data={jsonLd} />
-      <Suspense fallback={null}>
-        <SubjectQuestionsClient
-          subjectCode={subject.code}
-          questions={subject.questions}
+    <StudyCockpitShell
+      branchId={branchId}
+      semId={semId}
+      subject={subject}
+      activeTab="questions"
+    >
+      {curated ? (
+        <>
+          <SubjectQuestionsClient
+            subjectCode={subject.code}
+            questions={subject.questions}
+          />
+          <p className="mt-4 text-sm text-[var(--lo-muted)]">
+            Data loaded from admin panel
+          </p>
+        </>
+      ) : (
+        <SubjectStubState
+          branchId={branchId}
+          semId={semId}
+          subject={subject}
+          tab="questions"
         />
-      </Suspense>
-    </>
+      )}
+    </StudyCockpitShell>
   )
 }

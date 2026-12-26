@@ -133,9 +133,9 @@ function BeatVisual({ id }: { id: BeatId }) {
             <span className="font-mono text-[0.6rem] text-muted-foreground">10 papers</span>
           </div>
           <p className="mt-2 text-sm font-medium text-foreground">Compiler Design</p>
-          <p className="text-[0.65rem] text-muted-foreground">CSE · Semester 7 · 46 questions</p>
+          <p className="text-[0.65rem] text-muted-foreground">CSE · Semester 7 · 4 questions</p>
           <div className="mt-3 space-y-1.5">
-            {['Unit 1 · 11 questions', 'Unit 2 · 9 questions', 'Unit 3 · 12 questions'].map(
+            {['Unit 1 · Compiler phases', 'Unit 2 · LL(1) parsing', 'Unit 3 · SLR / CLR / LALR'].map(
               (row) => (
                 <div
                   key={row}
@@ -158,8 +158,8 @@ function BeatVisual({ id }: { id: BeatId }) {
   if (id === 'ranked') {
     const rows = [
       { title: 'Compiler phases', unit: 'Unit 1', repeat: 9, papers: 10 },
-      { title: 'LL(1) parsing table', unit: 'Unit 3', repeat: 7, papers: 10 },
-      { title: 'Code optimisation', unit: 'Unit 5', repeat: 6, papers: 9 },
+      { title: 'LL(1) parsing table', unit: 'Unit 2', repeat: 8, papers: 10 },
+      { title: 'SLR / CLR / LALR parsers', unit: 'Unit 3', repeat: 7, papers: 10 },
     ]
     return (
       <div className="flex h-full flex-col">
@@ -167,7 +167,7 @@ function BeatVisual({ id }: { id: BeatId }) {
           <p className="text-kicker text-muted-foreground">
             Ranked by repeat rate
           </p>
-          <span className="font-mono text-[0.6rem] text-muted-foreground">46 questions</span>
+          <span className="font-mono text-[0.6rem] text-muted-foreground">4 questions</span>
         </div>
         <div className="mt-3 space-y-2">
           {rows.map((row, index) => (

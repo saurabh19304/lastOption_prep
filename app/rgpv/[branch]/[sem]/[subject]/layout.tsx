@@ -1,59 +1,28 @@
-import { Suspense, type ReactNode } from 'react'
-import { notFound, permanentRedirect } from 'next/navigation'
-import { StudyCockpitShell } from '@/components/study/study-cockpit-shell'
-import {
-  getSubjectBySlug,
-  getSubjectsFor,
-} from '@/lib/data/study-catalog'
-import {
-  getFirstYearCanonicalSem,
-  normalizeBranchSlug,
-  normalizeSemSlug,
-  normalizeSubjectSlug,
-} from '@/lib/study-navigation'
+import type { ReactNode } from 'react'
+import { notFound } from 'next/navigation'
+import { getSubjectBySlug } from '@/lib/data/study-catalog'
+import { normalizeSubjectSlug } from '@/lib/study-navigation'
 
-export default async function SubjectCockpitLayout({
+// Only generated branch/semester/subject params exist; anything else 404s.
+export const dynamicParams = false
+
+export default async function SubjectRouteLayout({
   children,
   params,
 }: {
   children: ReactNode
   params: Promise<{ branch: string; sem: string; subject: string }>
 }) {
-  const { branch: rawBranch, sem: rawSem, subject: rawSubject } = await params
-  const branchId = normalizeBranchSlug(rawBranch)
-  const semId = normalizeSemSlug(rawSem)
-  const subjectSlug = normalizeSubjectSlug(rawSubject)
-
-  if (!branchId || !semId || !subjectSlug) notFound()
-
-  // Canonicalize 1st-year BT-101..BT-206 codes and normalized slugs cleanly.
-  const firstYearSem = getFirstYearCanonicalSem(subjectSlug)
-  const canonicalBranch = firstYearSem ? 'first-year' : branchId
-  const canonicalSem = firstYearSem ?? semId
+  const { branch, sem, subject: rawSubject } = await params
+  const subject = getSubjectBySlug(normalizeSubjectSlug(rawSubject))
 
   if (
-    rawBranch !== canonicalBranch ||
-    rawSem !== canonicalSem ||
-    rawSubject !== subjectSlug
+    !subject ||
+    subject.branchId !== branch ||
+    subject.semId !== sem
   ) {
-    permanentRedirect(`/rgpv/${canonicalBranch}/${canonicalSem}/${subjectSlug}`)
+    notFound()
   }
 
-  const subject = getSubjectBySlug(subjectSlug)
-  if (!subject) notFound()
-
-  const siblingSubjects = getSubjectsFor(subject.branchId, subject.semId)
-
-  return (
-    <Suspense fallback={<div data-world="study" className="min-h-screen" />}>
-      <StudyCockpitShell
-        branchId={subject.branchId}
-        semId={subject.semId}
-        subject={subject}
-        siblingSubjects={siblingSubjects}
-      >
-        {children}
-      </StudyCockpitShell>
-    </Suspense>
-  )
+  return children
 }

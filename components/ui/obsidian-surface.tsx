@@ -225,19 +225,16 @@ export function ObsidianCard({
         aria-hidden="true"
         className="os-card-glow pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover/obsidian-card:opacity-100 group-hover/obsidian-grid:opacity-100 motion-reduce:hidden"
       />
-      <div
-        className={cn(
-          'os-card-inner relative h-full w-full overflow-hidden rounded-[15px]',
-          innerClassName,
-        )}
-      >
+      <div className="os-card-inner relative h-full w-full overflow-hidden rounded-[15px]">
         {showGridTexture ? (
           <div
             aria-hidden="true"
             className="os-card-grid pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/obsidian-card:opacity-100 motion-reduce:hidden"
           />
         ) : null}
-        <div className="relative z-10 h-full">{children}</div>
+        <div className={cn('relative z-10 h-full', innerClassName)}>
+          {children}
+        </div>
       </div>
     </>
   )

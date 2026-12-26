@@ -33,10 +33,6 @@ export const metadata: Metadata = {
     socialDescription:
       'Hours left, units to skip, marks on the table — Panic Mode turns RGPV PYQs into a ranked last-minute revision queue.',
   }),
-  robots: {
-    index: false,
-    follow: true,
-  },
 }
 
 const PANIC_JSON_LD = jsonLdGraph([

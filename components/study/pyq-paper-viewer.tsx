@@ -32,7 +32,7 @@ export function PyqPaperViewer({
   papers,
 }: PyqPaperViewerProps) {
   const [selectedId, setSelectedId] = useState(papers[0]?.id ?? '')
-  const [viewMode, setViewMode] = useState<ViewMode>('split')
+  const [viewMode, setViewMode] = useState<ViewMode>('paper')
 
   const activePaper =
     papers.find((paper) => paper.id === selectedId) ?? papers[0]
@@ -110,9 +110,9 @@ export function PyqPaperViewer({
         <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--world-border)] pt-3">
           {(
             [
+              { id: 'paper', label: 'Original Paper' },
               { id: 'split', label: 'Split: Paper + Solutions' },
               { id: 'solutions', label: 'Solutions Only' },
-              { id: 'paper', label: 'Original Paper' },
             ] as const
           ).map((mode) => (
             <button
@@ -210,41 +210,41 @@ export function PyqPaperViewer({
             {activePaper.solvedQuestions.map((item) => (
               <article
                 key={item.id}
-                className="study-surface rounded-2xl border p-4 sm:p-5"
+                className="study-surface rounded-[20px] border p-5 sm:p-7"
               >
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                  <span className="rounded bg-[var(--world-accent-soft)] px-1.5 py-0.5 font-semibold text-[var(--world-accent)]">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-[13px]">
+                  <span className="rounded-md bg-[var(--world-accent-soft)] px-2.5 py-1 font-semibold text-[var(--world-accent)]">
                     {item.qNo}
                   </span>
-                  <span className="rounded border border-[var(--world-border)] px-1.5 py-0.5 text-[var(--world-muted)]">
+                  <span className="rounded-md border border-[var(--world-border)] px-2.5 py-1 text-[var(--world-muted)]">
                     Unit {item.unit}
                   </span>
-                  <span className="rounded border border-[var(--world-border)] px-1.5 py-0.5 tabular-nums text-[var(--world-text)]">
+                  <span className="rounded-md border border-[var(--world-border)] px-2.5 py-1 tabular-nums text-[var(--world-text)]">
                     {item.marks}m
                   </span>
                 </div>
 
-                <h3 className="mt-2.5 text-[15px] font-semibold leading-snug text-[var(--world-text)]">
+                <h3 className="mt-3 text-[18px] font-semibold leading-[1.38] text-[var(--world-text)] sm:text-[19.5px]">
                   {item.questionText}
                 </h3>
 
-                <details className="group mt-3.5 border-t border-[var(--world-border)] pt-3" open>
-                  <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-medium text-[var(--world-accent)] [&::-webkit-details-marker]:hidden">
+                <details className="group mt-4 border-t border-[var(--world-border)] pt-3.5" open>
+                  <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-[var(--world-accent)] [&::-webkit-details-marker]:hidden">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="group-open:hidden">View solution</span>
                       <span className="hidden group-open:inline">Hide solution</span>
                       <ChevronDown
                         aria-hidden="true"
-                        className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180"
+                        className="h-4 w-4 transition-transform duration-150 group-open:rotate-180"
                       />
                     </span>
-                    <span className="font-mono text-[10px] text-[var(--world-muted)]">
+                    <span className="font-mono text-xs text-[var(--world-muted)]">
                       {item.solutionSteps.length} steps
                     </span>
                   </summary>
 
-                  <div className="mt-3 space-y-3">
-                    <ol className="list-decimal space-y-1.5 pl-5 font-reading text-[15px] leading-relaxed text-[var(--world-text)]">
+                  <div className="mt-3.5 space-y-3.5">
+                    <ol className="max-w-[68ch] list-decimal space-y-2.5 pl-6 font-reading text-[17px] leading-[1.7] text-[var(--world-text)] sm:text-[18px]">
                       {item.solutionSteps.map((step) => (
                         <li key={step}>{step}</li>
                       ))}

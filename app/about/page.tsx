@@ -4,7 +4,10 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { TeamRoster } from '@/components/about/team-roster'
 import { JsonLd } from '@/components/seo/json-ld'
 import { Container, Eyebrow, Section } from '@/components/ui/section'
-import { FULL_CSE_SUBJECTS } from '@/lib/data/study-catalog'
+import {
+  FULL_CSE_SUBJECTS,
+  isSubjectCurated,
+} from '@/lib/data/study-catalog'
 import {
   breadcrumbSchema,
   buildMetadata,
@@ -37,8 +40,8 @@ export const metadata: Metadata = buildMetadata({
     'Why we built a repeat-ranked RGPV study desk with zero logins, no clutter, and a real team behind it.',
 })
 
-const PAPER_TOTAL = FULL_CSE_SUBJECTS.reduce(
-  (total, subject) => total + subject.paperCount,
+const PAPER_TOTAL = FULL_CSE_SUBJECTS.filter(isSubjectCurated).reduce(
+  (total, subject) => total + subject.papersChecked,
   0,
 )
 

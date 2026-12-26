@@ -2,12 +2,15 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { DiagramFigure } from '@/components/study/diagram-figure'
 import { PrintNotesButton } from '@/components/study/print-notes-button'
+import { SubjectStubState } from '@/components/study/subject-stub-state'
+import { StudyCockpitShell } from '@/components/study/study-cockpit-shell'
 import { JsonLd } from '@/components/seo/json-ld'
 import {
   BRANCHES,
   SEMESTERS,
   STUDY_SUBJECTS,
   getSubjectBySlug,
+  isSubjectCurated,
 } from '@/lib/data/study-catalog'
 import {
   buildBreadcrumbJsonLd,
@@ -20,6 +23,7 @@ import {
 } from '@/lib/study-navigation'
 
 export const revalidate = 86400
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return STUDY_SUBJECTS.map((subject) => ({
@@ -50,10 +54,11 @@ export default async function SubjectNotesPage({
 }: {
   params: Promise<{ branch: string; sem: string; subject: string }>
 }) {
-  const { subject: rawSubject } = await params
+  const { branch, sem, subject: rawSubject } = await params
   const subject = getSubjectBySlug(normalizeSubjectSlug(rawSubject))
-  if (!subject) notFound()
+  if (!subject || subject.branchId !== branch || subject.semId !== sem) notFound()
 
+  const curated = isSubjectCurated(subject)
   const branchShort =
     BRANCHES.find((b) => b.id === subject.branchId)?.shortLabel ??
     subject.branchId.toUpperCase()
@@ -86,48 +91,62 @@ export default async function SubjectNotesPage({
   }
 
   return (
-    <>
+    <StudyCockpitShell
+      branchId={subject.branchId}
+      semId={subject.semId}
+      subject={subject}
+      activeTab="revision"
+    >
       <JsonLd data={jsonLd} />
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--world-muted)]">
-            {subject.revisionBlocks.length} quick-revision{' '}
-            {subject.revisionBlocks.length === 1 ? 'sheet' : 'sheets'}
-          </p>
-          <PrintNotesButton />
-        </div>
+      {curated ? (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--world-muted)]">
+              {subject.revisionBlocks.length} quick-revision{' '}
+              {subject.revisionBlocks.length === 1 ? 'sheet' : 'sheets'}
+            </p>
+            <PrintNotesButton />
+          </div>
 
-        {subject.revisionBlocks.map((block) => (
-          <section
-            key={block.title}
-            className="study-surface rounded-2xl border p-5 sm:p-6"
-          >
-            <h2 className="font-display text-lg font-semibold text-[var(--world-text)]">
-              {block.title}
-            </h2>
+          {subject.revisionBlocks.map((block) => (
+            <section
+              key={block.title}
+              className="study-surface rounded-[20px] border p-6 sm:p-8"
+            >
+              <h2 className="font-display text-xl font-bold text-[var(--world-text)] sm:text-[22px]">
+                {block.title}
+              </h2>
 
-            {block.formula ? (
-              <div className="mt-3 rounded-xl border border-[var(--world-accent-border)] bg-[var(--world-accent-soft)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[var(--world-accent)] sm:text-sm">
-                {block.formula}
-              </div>
-            ) : null}
+              {block.formula ? (
+                <div className="mt-4 rounded-xl border border-[var(--world-accent-border)] bg-[var(--world-accent-soft)] px-4 py-3 font-mono text-sm font-semibold text-[var(--world-accent)]">
+                  {block.formula}
+                </div>
+              ) : null}
 
-            <ul className="mt-4 list-disc space-y-2 pl-5 font-reading text-[15.5px] leading-relaxed text-[var(--world-text)]">
-              {block.bullets.map((bullet) => (
-                <li key={bullet}>{bullet}</li>
-              ))}
-            </ul>
-
-            {block.diagrams && block.diagrams.length > 0 ? (
-              <div className="mt-4 space-y-3">
-                {block.diagrams.map((diagram) => (
-                  <DiagramFigure key={diagram.id} diagram={diagram} />
+              <ul className="mt-5 max-w-[68ch] list-disc space-y-2.5 pl-6 font-reading text-[18px] leading-[1.7] text-[var(--world-text)] sm:text-[19px]">
+                {block.bullets.map((bullet) => (
+                  <li key={bullet}>{bullet}</li>
                 ))}
-              </div>
-            ) : null}
-          </section>
-        ))}
-      </div>
-    </>
+              </ul>
+
+              {block.diagrams && block.diagrams.length > 0 ? (
+                <div className="mt-4 space-y-3">
+                  {block.diagrams.map((diagram) => (
+                    <DiagramFigure key={diagram.id} diagram={diagram} />
+                  ))}
+                </div>
+              ) : null}
+            </section>
+          ))}
+        </div>
+      ) : (
+        <SubjectStubState
+          branchId={subject.branchId}
+          semId={subject.semId}
+          subject={subject}
+          tab="revision"
+        />
+      )}
+    </StudyCockpitShell>
   )
 }

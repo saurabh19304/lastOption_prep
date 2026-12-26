@@ -16,6 +16,6 @@ export default function OpengraphImage() {
     highlight: 'They repeat.',
     subtitle:
       'PYQs ranked by repeat count, marks and study time. Important questions, syllabus and revision notes for RGPV B.Tech.',
-    chips: ['PYQs 2019–2025', 'Repeat-ranked', 'Free · No login'],
+    chips: ['PYQs 2022–2024', 'Repeat-ranked', 'Free · No login'],
   })
 }

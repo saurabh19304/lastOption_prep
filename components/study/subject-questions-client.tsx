@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
 import { QuestionCard } from '@/components/study/question-card'
+import { useUnitParam } from '@/hooks/use-unit-param'
 import type { StudyQuestion } from '@/lib/data/study-catalog'
 import { cn } from '@/lib/utils'
 
@@ -39,8 +39,7 @@ export function SubjectQuestionsClient({
   subjectCode,
   questions,
 }: SubjectQuestionsClientProps) {
-  const searchParams = useSearchParams()
-  const unitParam = searchParams.get('unit') ?? 'all'
+  const [unitParam] = useUnitParam()
 
   const [repeatOnly, setRepeatOnly] = useState(false)
   const [marksFilter, setMarksFilter] = useState<null | 7 | 14>(null)
@@ -73,15 +72,15 @@ export function SubjectQuestionsClient({
   const completedCount = questions.filter((q) => doneMap[q.id]).length
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Filter Bar */}
-      <div className="study-no-print flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--world-border)] bg-[var(--world-surface)] px-3 py-2.5">
-        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+      <div className="study-no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--world-border)] bg-[var(--world-surface)] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-[13px]">
           <button
             type="button"
             onClick={() => setRepeatOnly((prev) => !prev)}
             className={cn(
-              'rounded-lg border px-2.5 py-1 transition-colors',
+              'rounded-lg border px-3 py-1.5 transition-colors',
               repeatOnly
                 ? 'study-pill-active font-semibold'
                 : 'border-[var(--world-border)] text-[var(--world-muted)] hover:text-[var(--world-text)]',
@@ -93,7 +92,7 @@ export function SubjectQuestionsClient({
             type="button"
             onClick={() => setMarksFilter((prev) => (prev === 7 ? null : 7))}
             className={cn(
-              'rounded-lg border px-2.5 py-1 transition-colors',
+              'rounded-lg border px-3 py-1.5 transition-colors',
               marksFilter === 7
                 ? 'study-pill-active font-semibold'
                 : 'border-[var(--world-border)] text-[var(--world-muted)] hover:text-[var(--world-text)]',
@@ -105,7 +104,7 @@ export function SubjectQuestionsClient({
             type="button"
             onClick={() => setMarksFilter((prev) => (prev === 14 ? null : 14))}
             className={cn(
-              'rounded-lg border px-2.5 py-1 transition-colors',
+              'rounded-lg border px-3 py-1.5 transition-colors',
               marksFilter === 14
                 ? 'study-pill-active font-semibold'
                 : 'border-[var(--world-border)] text-[var(--world-muted)] hover:text-[var(--world-text)]',
@@ -117,38 +116,38 @@ export function SubjectQuestionsClient({
             type="button"
             onClick={() => setTestMe((prev) => !prev)}
             className={cn(
-              'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 transition-colors',
+              'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 transition-colors',
               testMe
                 ? 'study-pill-active font-semibold'
                 : 'border-[var(--world-border)] text-[var(--world-muted)] hover:text-[var(--world-text)]',
             )}
           >
             {testMe ? (
-              <EyeOff aria-hidden="true" className="h-3 w-3" />
+              <EyeOff aria-hidden="true" className="h-3.5 w-3.5" />
             ) : (
-              <Eye aria-hidden="true" className="h-3 w-3" />
+              <Eye aria-hidden="true" className="h-3.5 w-3.5" />
             )}
             Test Me
           </button>
         </div>
 
-        <span className="font-mono text-[11px] tabular-nums text-[var(--world-muted)]">
+        <span className="font-mono text-xs tabular-nums text-[var(--world-muted)] sm:text-[13px]">
           {completedCount}/{questions.length} done
         </span>
       </div>
 
       {/* Question List */}
       {filtered.length === 0 ? (
-        <div className="study-surface rounded-2xl border p-8 text-center">
-          <p className="text-sm font-medium text-[var(--world-text)]">
+        <div className="study-surface rounded-[20px] border p-10 text-center">
+          <p className="text-base font-medium text-[var(--world-text)]">
             No questions match these filters.
           </p>
-          <p className="mt-1 text-xs text-[var(--world-muted)]">
+          <p className="mt-1.5 text-sm text-[var(--world-muted)]">
             Reset the unit or marks filter to see all repeat-ranked questions.
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-5">
           {filtered.map((q, idx) => (
             <QuestionCard
               key={q.id}

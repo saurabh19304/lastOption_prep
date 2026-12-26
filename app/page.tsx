@@ -16,6 +16,10 @@ import {
 } from '@/components/ui/scroll-text-reveal'
 import { popularSubjects, subjectHref } from '@/lib/subjects'
 import {
+  STUDY_SUBJECTS,
+  getCuratedSubjects,
+} from '@/lib/data/study-catalog'
+import {
   buildMetadata,
   itemListSchema,
   jsonLdGraph,
@@ -57,7 +61,7 @@ const HOME_JSON_LD = jsonLdGraph([
     description: HOME_DESCRIPTION,
     featureList: [
       'Repeat-ranked RGPV important questions',
-      'Previous-year question papers (2019–2025)',
+      'Previous-year question papers (2022–2024)',
       'Unit-wise syllabus with repeat percentages',
       'One-page revision notes and formulas',
       'Panic Mode last-minute study planner',
@@ -72,6 +76,21 @@ const HOME_JSON_LD = jsonLdGraph([
     })),
   }),
 ])
+
+const CURATED_SUBJECTS = getCuratedSubjects()
+const REPEAT_STATS = {
+  papersChecked: CURATED_SUBJECTS.reduce(
+    (total, subject) => total + subject.papersChecked,
+    0,
+  ),
+  curatedSubjects: CURATED_SUBJECTS.length,
+  indexedSubjects: STUDY_SUBJECTS.length,
+  sessionsCovered: new Set(
+    CURATED_SUBJECTS.flatMap((subject) =>
+      subject.papers.map((paper) => `${paper.session} ${paper.year}`),
+    ),
+  ).size,
+}
 
 const MANIFESTO_SEGMENTS: readonly ScrollTextSegment[] = [
   { text: 'Stop digging through dead PDF groups. Stop guessing what to' },
@@ -106,7 +125,7 @@ export default function HomePage() {
       <UniCards />
       <InteractivePreview />
       <ScrollStory />
-      <RepeatCounts />
+      <RepeatCounts stats={REPEAT_STATS} />
       <PanicModeDemo />
       <TrustBlock />
       <FAQ />

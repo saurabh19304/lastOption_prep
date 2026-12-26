@@ -430,3 +430,25 @@ html.light .lo-logo-dark {
 html.light .lo-logo-light {
   display: block;
 }
+
+/* Study diagram surfaces (light mode) */
+html.light .lo-diagram-line-art {
+  background-color: #FCFBF8;
+}
+html.light .lo-diagram-line-art img {
+  filter: none;
+}
+html.light .lo-diagram-svg {
+  background-color: var(--world-elevated, #FCFBF8);
+  border-color: var(--world-border, rgba(35, 26, 20, 0.12));
+}
+
+/* Navbar Browse Mega-Dropdown (light override) */
+html.light .lo-nav-browse-panel {
+  background-color: #FFFFFF;
+  border-color: rgba(24, 22, 21, 0.12);
+  box-shadow: 0 24px 60px -18px rgba(24, 22, 21, 0.16);
+}
+html.light .lo-nav-browse-right {
+  background-color: #FAF8F5;
+}

@@ -92,9 +92,15 @@ export function Hero() {
                       {subject.code}
                     </span>
                     <span className="mx-2">{subject.name}</span>
-                    <span className="font-mono num-tabular text-[0.65rem] text-repeat-400">
-                      <RollingNumber value={subject.topRepeat} />/<RollingNumber value={subject.papers} />
-                    </span>
+                    {subject.papers > 0 ? (
+                      <span className="font-mono num-tabular text-[0.65rem] text-repeat-400">
+                        <RollingNumber value={subject.topRepeat} />/<RollingNumber value={subject.papers} />
+                      </span>
+                    ) : (
+                      <span className="font-mono num-tabular text-[0.65rem] text-muted-foreground">
+                        Analysis in progress
+                      </span>
+                    )}
                   </SpotlightPill>
                 </Link>
               </RevealItem>

@@ -741,3 +741,29 @@ textarea.lo-field {
 .lo-logo-light {
   display: none;
 }
+
+/* Study diagram surfaces (moved out of per-instance <style> tags) */
+.lo-diagram-line-art {
+  background-color: #181310;
+}
+.lo-diagram-line-art[data-invert="true"] img {
+  filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
+}
+.lo-diagram-paper {
+  background-color: #F7F3EC;
+  border-color: var(--world-border, rgba(243, 236, 226, 0.14));
+}
+.lo-diagram-svg {
+  background-color: var(--world-surface, #181310);
+  border-color: var(--world-border, rgba(243, 236, 226, 0.10));
+}
+
+/* Navbar Browse Mega-Dropdown (dark default) */
+.lo-nav-browse-panel {
+  background-color: #141210;
+  border-color: rgba(245, 242, 235, 0.10);
+  box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.85);
+}
+.lo-nav-browse-right {
+  background-color: rgba(255, 255, 255, 0.02);
+}

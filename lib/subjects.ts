@@ -9,6 +9,7 @@
 import {
   STUDY_SUBJECTS,
   getSubjectBySlug,
+  isSubjectCurated,
   type BranchId,
   type SemesterId,
 } from '@/lib/data/study-catalog'
@@ -19,9 +20,14 @@ export interface DemoSubject {
   name: string
   branch: string
   semester: number
-  /** How many of the last papers covered the top topic. */
+  /** How many of the last papers covered the top topic (0 for index stubs). */
   topRepeat: number
+  /** Papers analyzed; 0 until a subject is fully curated. */
   papers: number
+  /** True when the subject has fully analyzed papers rather than stub data. */
+  curated: boolean
+  /** Pre-guarded repeat label so UI never prints `0/0 papers`. */
+  subjectRepeatLabel?: string
 }
 
 const BRANCH_LABELS: Record<BranchId, string> = {
@@ -65,17 +71,28 @@ const SUBJECT_ALIASES: Record<string, string> = {
 
 const POPULAR_CODES = ['CS-701', 'CS-702', 'CS-703', 'CS-704'] as const
 
-export const demoSubjects: DemoSubject[] = STUDY_SUBJECTS.map((subject) => ({
-  code: subject.code,
-  name: subject.title,
-  branch: BRANCH_LABELS[subject.branchId],
-  semester: SEMESTER_NUMBERS[subject.semId],
-  topRepeat: Math.max(
-    1,
-    Math.min(subject.paperCount, Math.round((subject.repeatRate / 100) * subject.paperCount)),
-  ),
-  papers: subject.paperCount,
-}))
+export const demoSubjects: DemoSubject[] = STUDY_SUBJECTS.map((subject) => {
+  const curated = isSubjectCurated(subject)
+  const papers = curated && subject.paperCount > 0 ? subject.paperCount : 0
+  const topRepeat =
+    curated && papers > 0
+      ? Math.max(
+          1,
+          Math.min(papers, Math.round((subject.repeatRate / 100) * papers)),
+        )
+      : 0
+  return {
+    code: subject.code,
+    name: subject.title,
+    branch: BRANCH_LABELS[subject.branchId],
+    semester: SEMESTER_NUMBERS[subject.semId],
+    topRepeat,
+    papers,
+    curated,
+    subjectRepeatLabel:
+      papers > 0 ? `${topRepeat}/${papers} papers` : 'Analysis in progress',
+  }
+})
 
 export const popularSubjects: DemoSubject[] = POPULAR_CODES.map((code) =>
   demoSubjects.find((subject) => subject.code === code),

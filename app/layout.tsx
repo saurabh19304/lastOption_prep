@@ -1,6 +1,7 @@
 import { type Metadata, type Viewport } from 'next'
 import { ScrollProgress } from '@/components/scroll-progress'
 import { Navigation } from '@/components/navigation'
+import { SiteFooter } from '@/components/site-footer'
 import { JsonLd } from '@/components/seo/json-ld'
 import { fontVariables } from '@/lib/fonts'
 import {
@@ -130,7 +131,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var s=localStorage.getItem('lastoption-theme');var l=s==='light'||(!s&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(l){document.documentElement.classList.add('light')}}catch(e){}",
+              "try{if(localStorage.getItem('lastoption-theme')==='light'){document.documentElement.classList.add('light')}}catch(e){}",
           }}
         />
       </head>
@@ -138,6 +139,7 @@ export default function RootLayout({
         <ScrollProgress />
         <Navigation />
         {children}
+        <SiteFooter />
       </body>
     </html>
   )

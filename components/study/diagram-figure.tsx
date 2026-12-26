@@ -5,33 +5,6 @@ import { Maximize2, Printer, X } from 'lucide-react'
 import type { DiagramAsset } from '@/lib/data/study-catalog'
 import { cn } from '@/lib/utils'
 
-const DIAGRAM_CSS = `
-.lo-diagram-line-art {
-  background-color: #181310;
-}
-.lo-diagram-line-art[data-invert="true"] img {
-  filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
-}
-html.light .lo-diagram-line-art {
-  background-color: #FCFBF8;
-}
-html.light .lo-diagram-line-art img {
-  filter: none;
-}
-.lo-diagram-paper {
-  background-color: #F7F3EC;
-  border-color: var(--world-border, rgba(243, 236, 226, 0.14));
-}
-.lo-diagram-svg {
-  background-color: var(--world-surface, #181310);
-  border-color: var(--world-border, rgba(243, 236, 226, 0.10));
-}
-html.light .lo-diagram-svg {
-  background-color: var(--world-elevated, #FCFBF8);
-  border-color: var(--world-border, rgba(35, 26, 20, 0.12));
-}
-`
-
 export interface DiagramFigureProps {
   diagram: DiagramAsset
   className?: string
@@ -104,7 +77,6 @@ export function DiagramFigure({
 
   return (
     <>
-      <style>{DIAGRAM_CSS}</style>
       <figure
         className={cn(
           'group/fig relative overflow-hidden rounded-xl border border-[var(--world-border)] bg-[var(--world-elevated)] p-2.5 sm:p-3',

@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Timer } from 'lucide-react'
 import { Container, Eyebrow } from '@/components/ui/section'
-import HalftoneWordmarkFooter from '@/components/ui/halftone-wordmark-footer'
 import { buildStudyUrl, getSavedStudyPref } from '@/lib/study-navigation'
 
 const FINAL_CTA_CSS = `
@@ -45,40 +44,6 @@ html.light .fcta-secondary-btn:hover {
   border-color: rgba(232, 74, 39, 0.42);
 }
 `
-
-const footerColumns = [
-  {
-    title: 'Product',
-    links: [
-      { label: 'Search subjects', href: '/search' },
-      { label: 'Browse subjects', href: '/rgpv' },
-      { label: 'Panic Mode', href: '/panic' },
-      { label: 'CSE 7th semester', href: '/rgpv/cse/sem-7' },
-      {
-        label: 'CS-701 Compiler Design',
-        href: '/rgpv/cse/sem-7/cs-701',
-      },
-    ],
-  },
-  {
-    title: 'Trust',
-    links: [
-      { label: 'About & team', href: '/about' },
-      { label: 'Team', href: '/about#team' },
-      { label: 'Report a mistake', href: '/feedback' },
-      { label: 'Data sources', href: '/about#sources' },
-      { label: 'Changelog', href: '/about#changelog' },
-    ],
-  },
-  {
-    title: 'Legal',
-    links: [
-      { label: 'Terms', href: '/terms' },
-      { label: 'Privacy', href: '/privacy' },
-      { label: 'Contact', href: '/contact' },
-    ],
-  },
-]
 
 export function FinalCTA() {
   const [studyHref, setStudyHref] = useState('/rgpv')
@@ -140,22 +105,6 @@ export function FinalCTA() {
           </p>
         </div>
       </Container>
-
-      <HalftoneWordmarkFooter
-        wordmark="lastoption"
-        label="lastoption"
-        meta="©2026 · Bhopal, MP · Not affiliated with RGPV"
-        columns={footerColumns}
-        palette={{
-          background: '#0E0C0B',
-          ink: '#F3EDE7',
-          warm: '#FF5A36',
-        }}
-        crop={0}
-        monoFamily="var(--font-geist-mono), ui-monospace, monospace"
-        height="480px"
-        className="border-t border-border/60"
-      />
     </section>
   )
 }

@@ -10,7 +10,7 @@ const steps = [
   {
     icon: FileStack,
     title: 'Collect the papers',
-    body: 'Official RGPV papers, session by session, from 2019 onwards.',
+    body: 'Official RGPV papers, session by session, from 2022 to 2024 and growing.',
   },
   {
     icon: Tags,
@@ -24,14 +24,37 @@ const steps = [
   },
 ]
 
-const stats = [
-  { label: 'Papers tagged', value: '96', sub: '2019 – 2025' },
-  { label: 'Topics tracked', value: '340+', sub: 'across 45 subjects' },
-  { label: 'Average repeat', value: '6.2 / 8', sub: 'top topic per subject' },
-  { label: 'Sessions covered', value: '12', sub: 'RGPV exam sessions' },
-]
+export interface RepeatCountStats {
+  papersChecked: number
+  curatedSubjects: number
+  indexedSubjects: number
+  sessionsCovered: number
+}
 
-export function RepeatCounts() {
+export function RepeatCounts({ stats }: { stats: RepeatCountStats }) {
+  const statItems = [
+    {
+      label: 'Papers tagged',
+      value: String(stats.papersChecked),
+      sub: '2022 – 2024 · RGPV papers',
+    },
+    {
+      label: 'Fully analyzed subjects',
+      value: String(stats.curatedSubjects),
+      sub: `of ${stats.indexedSubjects} indexed subject pages`,
+    },
+    {
+      label: 'Indexed subjects',
+      value: String(stats.indexedSubjects),
+      sub: 'across all RGPV B.Tech branches',
+    },
+    {
+      label: 'Sessions covered',
+      value: String(stats.sessionsCovered),
+      sub: 'Dec & Jun RGPV exam sessions',
+    },
+  ]
+
   return (
     <Section id="method">
       <Container>
@@ -84,7 +107,7 @@ export function RepeatCounts() {
         </ObsidianCardGroup>
 
         <div className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat) => (
+          {statItems.map((stat) => (
             <div key={stat.label} className="bg-background p-5">
               <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
                 {stat.label}
@@ -96,11 +119,6 @@ export function RepeatCounts() {
             </div>
           ))}
         </div>
-
-        <p className="mt-4 text-xs text-muted-foreground">
-          Counts on this preview are illustrative demo data. The full paper set
-          is loaded before launch, and every count links back to its source.
-        </p>
       </Container>
     </Section>
   )

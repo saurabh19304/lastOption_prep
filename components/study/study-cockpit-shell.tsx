@@ -1,34 +1,31 @@
-'use client'
-
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import {
   BookOpen,
   ChevronRight,
   FileText,
   ListChecks,
-  Menu,
   Sparkles,
   Timer,
-  X,
 } from 'lucide-react'
 import { Logo } from '@/components/ui/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { NavbarSearch } from '@/components/navbar-search'
+import { StudyMobileMenu } from '@/components/study/study-mobile-menu'
+import { StudyScopeSwitcher } from '@/components/study/study-scope-switcher'
+import { StudyUnitFilter } from '@/components/study/study-unit-filter'
+import { StudyUnitStrip } from '@/components/study/study-unit-strip'
 import {
   BRANCHES,
   SEMESTERS,
+  getSubjectsFor,
+  isSubjectCurated,
   type BranchId,
   type SemesterId,
   type StudySubject,
   type StudyTab,
 } from '@/lib/data/study-catalog'
-import {
-  buildPanicUrl,
-  buildStudyUrl,
-  saveStudyPref,
-} from '@/lib/study-navigation'
+import { buildPanicUrl, buildStudyUrl } from '@/lib/study-navigation'
 import { cn } from '@/lib/utils'
 
 const STUDY_COCKPIT_CSS = `
@@ -82,6 +79,18 @@ html.light [data-world="study"] .study-repeat-badge {
   background-color: rgba(217, 56, 30, 0.10);
   color: #D9381E;
 }
+[data-world="study"] .study-tick-high {
+  background-color: #FF5A36;
+}
+[data-world="study"] .study-tick-high-text {
+  color: #FF5A36;
+}
+html.light [data-world="study"] .study-tick-high {
+  background-color: #C84326;
+}
+html.light [data-world="study"] .study-tick-high-text {
+  color: #C84326;
+}
 @media print {
   header, aside, nav, .study-no-print {
     display: none !important;
@@ -123,45 +132,29 @@ export interface StudyCockpitShellProps {
   branchId: BranchId
   semId: SemesterId
   subject: StudySubject
-  siblingSubjects: StudySubject[]
+  activeTab: StudyTab
   children: ReactNode
 }
 
+/**
+ * Server-rendered Study Mode cockpit. All static chrome (header, breadcrumbs,
+ * subject tabs, sidebar links, subject H1/summary/unit strip) is emitted in the
+ * initial HTML; only the interactive controls are small client islands.
+ */
 export function StudyCockpitShell({
   branchId,
   semId,
   subject,
-  siblingSubjects,
+  activeTab,
   children,
 }: StudyCockpitShellProps) {
-  const pathname = usePathname()
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
-  const activeTab: StudyTab = pathname.endsWith('/pyq')
-    ? 'pyq'
-    : pathname.endsWith('/syllabus')
-      ? 'syllabus'
-      : pathname.endsWith('/notes')
-        ? 'revision'
-        : 'questions'
-
+  const siblingSubjects = getSubjectsFor(branchId, semId)
   const activeTabMeta =
     TAB_ITEMS.find((t) => t.id === activeTab) ?? TAB_ITEMS[0]
-
-  const activeUnitParam = searchParams.get('unit') ?? 'all'
-
-  useEffect(() => {
-    saveStudyPref({ branch: branchId, sem: semId })
-  }, [branchId, semId])
+  const curated = isSubjectCurated(subject)
 
   const branchObj = BRANCHES.find((b) => b.id === branchId) ?? BRANCHES[1]
   const semObj = SEMESTERS[semId] ?? SEMESTERS['sem-7']
-  const maxMarksAsked = Math.max(
-    1,
-    ...subject.unitWeightage.map((w) => w.marksAsked),
-  )
 
   const baseSubjectPath = buildStudyUrl({
     branch: branchId,
@@ -170,71 +163,14 @@ export function StudyCockpitShell({
     tab: 'questions',
   })
 
-  const setUnitFilter = (nextUnit: string) => {
-    const params = new URLSearchParams(searchParams.toString())
-    if (nextUnit === 'all') params.delete('unit')
-    else params.set('unit', nextUnit)
-    const qs = params.toString()
-    router.replace(qs ? `${baseSubjectPath}?${qs}` : baseSubjectPath, {
-      scroll: false,
-    })
-  }
-
-  const handleBranchChange = (nextBranch: BranchId) => {
-    const targetBranch = BRANCHES.find((b) => b.id === nextBranch)
-    const nextSem = targetBranch?.semesters.includes(semId)
-      ? semId
-      : targetBranch?.semesters[0] ?? 'sem-3'
-    saveStudyPref({ branch: nextBranch, sem: nextSem })
-    router.push(`/rgpv/${nextBranch}/${nextSem}`)
-  }
-
-  const handleSemChange = (nextSem: SemesterId) => {
-    saveStudyPref({ branch: branchId, sem: nextSem })
-    router.push(`/rgpv/${branchId}/${nextSem}`)
-  }
-
-  const sidebarContent = (
+  const desktopSidebarContent = (
     <div className="flex h-full flex-col gap-6 p-4">
-      {/* Branch + Semester switcher */}
-      <div className="space-y-2.5">
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--world-muted)]">
-          RGPV Scope
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          <select
-            aria-label="Select branch"
-            value={branchId}
-            onChange={(e) => handleBranchChange(e.target.value as BranchId)}
-            className="rounded-lg border border-[var(--world-border-strong)] bg-[var(--world-elevated)] px-2.5 py-2 font-mono text-xs text-[var(--world-text)] outline-none focus:border-[var(--world-accent)]"
-          >
-            {BRANCHES.map((branch) => (
-              <option key={branch.id} value={branch.id}>
-                {branch.shortLabel}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Select semester"
-            value={semId}
-            onChange={(e) => handleSemChange(e.target.value as SemesterId)}
-            className="rounded-lg border border-[var(--world-border-strong)] bg-[var(--world-elevated)] px-2.5 py-2 font-mono text-xs text-[var(--world-text)] outline-none focus:border-[var(--world-accent)]"
-          >
-            {branchObj.semesters.map((id) => (
-              <option key={id} value={id}>
-                {SEMESTERS[id].shortLabel}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
       {/* Sibling Subjects (real crawlable <Link> items) */}
       <div>
-        <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--world-muted)]">
+        <p className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--world-muted)]">
           {branchObj.shortLabel} · {semObj.shortLabel} Subjects
         </p>
-        <ul className="space-y-1">
+        <ul className="space-y-1.5">
           {siblingSubjects.map((item) => {
             const isCurrent = item.slug === subject.slug
             const href = buildStudyUrl({
@@ -248,15 +184,15 @@ export function StudyCockpitShell({
                 <Link
                   href={href}
                   scroll={false}
-                  onClick={() => setMobileMenuOpen(false)}
+                  aria-current={isCurrent ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs transition-colors',
+                    'flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm transition-colors',
                     isCurrent
                       ? 'study-pill-active font-semibold'
                       : 'border-transparent text-[var(--world-muted)] hover:bg-[var(--world-elevated)] hover:text-[var(--world-text)]',
                   )}
                 >
-                  <span className="shrink-0 font-mono text-[11px] tabular-nums">
+                  <span className="shrink-0 font-mono text-xs tabular-nums">
                     {item.code}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{item.title}</span>
@@ -267,47 +203,17 @@ export function StudyCockpitShell({
         </ul>
       </div>
 
-      {/* Unit & MST Filter Tree */}
-      <div>
-        <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--world-muted)]">
-          Unit &amp; MST Filter
-        </p>
-        <ul className="space-y-1 font-mono text-xs">
-          {[
-            { value: 'all', label: 'All Units (1–5)' },
-            { value: 'mst1', label: 'MST-1 (Units 1–2)' },
-            { value: 'mst2', label: 'MST-2 (Units 3–4)' },
-            { value: '1', label: 'Unit 1' },
-            { value: '2', label: 'Unit 2' },
-            { value: '3', label: 'Unit 3' },
-            { value: '4', label: 'Unit 4' },
-            { value: '5', label: 'Unit 5' },
-          ].map((entry) => {
-            const isActive = activeUnitParam === entry.value
-            const href =
-              entry.value === 'all'
-                ? baseSubjectPath
-                : `${baseSubjectPath}?unit=${entry.value}`
-            return (
-              <li key={entry.value}>
-                <Link
-                  href={href}
-                  scroll={false}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    'block rounded-lg border px-2.5 py-1.5 transition-colors',
-                    isActive
-                      ? 'study-pill-active font-semibold'
-                      : 'border-transparent text-[var(--world-muted)] hover:bg-[var(--world-elevated)] hover:text-[var(--world-text)]',
-                  )}
-                >
-                  {entry.label}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
+      {/* Unit & MST Filter Tree (curated subjects only) */}
+      {curated ? (
+        <StudyUnitFilter baseSubjectPath={baseSubjectPath} />
+      ) : null}
+    </div>
+  )
+
+  const mobileSidebarContent = (
+    <div className="flex h-full flex-col gap-6 p-4">
+      <StudyScopeSwitcher branchId={branchId} semId={semId} variant="sidebar" />
+      {desktopSidebarContent}
     </div>
   )
 
@@ -316,17 +222,10 @@ export function StudyCockpitShell({
       <style>{STUDY_COCKPIT_CSS}</style>
 
       {/* Sticky Study Cockpit Top Bar */}
-      <header className="study-no-print sticky top-0 z-40 border-b border-[var(--world-border)] bg-[var(--world-surface)]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+      <header className="study-no-print sticky top-0 z-30 border-b border-[var(--world-border)] bg-[var(--world-bg)]/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="flex h-14 w-full items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open subjects menu"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--world-border)] text-[var(--world-text)] lg:hidden"
-            >
-              <Menu aria-hidden="true" className="h-4 w-4" />
-            </button>
+            <StudyMobileMenu>{mobileSidebarContent}</StudyMobileMenu>
             <Link
               href="/"
               className="flex shrink-0 items-center gap-2"
@@ -340,26 +239,18 @@ export function StudyCockpitShell({
 
             <nav
               aria-label="Breadcrumb"
-              className="hidden min-w-0 items-center gap-1 font-mono text-[11px] text-[var(--world-muted)] md:flex"
+              className="hidden min-w-0 items-center gap-1.5 font-mono text-[11px] text-[var(--world-muted)] md:flex"
             >
               <ChevronRight aria-hidden="true" className="h-3 w-3 shrink-0" />
               <Link href="/rgpv" className="hover:text-[var(--world-text)]">
                 RGPV
               </Link>
               <ChevronRight aria-hidden="true" className="h-3 w-3 shrink-0" />
-              <Link
-                href={`/rgpv/${branchId}`}
-                className="hover:text-[var(--world-text)]"
-              >
-                {branchObj.shortLabel}
-              </Link>
-              <ChevronRight aria-hidden="true" className="h-3 w-3 shrink-0" />
-              <Link
-                href={`/rgpv/${branchId}/${semId}`}
-                className="hover:text-[var(--world-text)]"
-              >
-                {semObj.shortLabel}
-              </Link>
+              <StudyScopeSwitcher
+                branchId={branchId}
+                semId={semId}
+                variant="breadcrumb"
+              />
               <ChevronRight aria-hidden="true" className="h-3 w-3 shrink-0" />
               <span className="truncate font-semibold text-[var(--world-accent)]">
                 {subject.code}
@@ -370,7 +261,7 @@ export function StudyCockpitShell({
           {/* 4 Resource Tabs as real Next.js <Link scroll={false}> */}
           <nav
             aria-label="Subject resources"
-            className="hidden h-full items-center gap-1 xl:flex"
+            className="hidden h-full items-center gap-0.5 lg:flex"
           >
             {TAB_ITEMS.map((tab) => {
               const Icon = tab.icon
@@ -420,7 +311,7 @@ export function StudyCockpitShell({
         {/* Mobile/Tablet Tab Strip */}
         <nav
           aria-label="Subject resources"
-          className="flex items-center gap-1 overflow-x-auto border-t border-[var(--world-border)] px-4 py-1.5 xl:hidden"
+          className="flex items-center gap-1 overflow-x-auto border-t border-[var(--world-border)] px-4 py-1.5 lg:hidden"
         >
           {TAB_ITEMS.map((tab) => {
             const Icon = tab.icon
@@ -452,113 +343,80 @@ export function StudyCockpitShell({
         </nav>
       </header>
 
-      {/* Main 2-column persistent shell */}
-      <div className="mx-auto flex max-w-[1440px]">
-        {/* Desktop Sidebar */}
-        <aside className="study-sidebar study-no-print sticky top-14 hidden h-[calc(100vh-3.5rem)] w-[260px] shrink-0 overflow-y-auto border-r lg:block">
-          {sidebarContent}
-        </aside>
-
-        {/* Mobile Drawer */}
-        {mobileMenuOpen ? (
-          <div
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm lg:hidden"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            <aside
-              onClick={(e) => e.stopPropagation()}
-              className="study-sidebar relative h-full w-[280px] overflow-y-auto border-r shadow-2xl"
-            >
-              <div className="flex items-center justify-between border-b border-[var(--world-border)] px-4 py-3">
-                <span className="font-mono text-xs font-semibold text-[var(--world-text)]">
-                  Subjects &amp; Filters
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Close menu"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--world-border)] text-[var(--world-text)]"
-                >
-                  <X aria-hidden="true" className="h-4 w-4" />
-                </button>
-              </div>
-              {sidebarContent}
-            </aside>
-          </div>
+      {/* Main layout: full-width centered on stub pages, sticky rail on curated subjects */}
+      <div className="flex w-full">
+        {/* Desktop Sidebar (only when curated content + unit filter justify the rail) */}
+        {curated ? (
+          <aside className="study-sidebar study-no-print sticky top-[calc(3.5rem+env(safe-area-inset-top))] hidden h-[calc(100vh-3.5rem-env(safe-area-inset-top))] w-[264px] shrink-0 overflow-y-auto border-r lg:block">
+            {desktopSidebarContent}
+          </aside>
         ) : null}
 
         {/* Center Reading Canvas */}
-        <main className="study-print-area min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
-          <div className="mx-auto max-w-4xl">
-            {/* Shared Subject Header */}
-            <div className="pb-5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--world-accent)]">
-                {subject.code} · {subject.papersChecked} papers checked ·{' '}
-                {subject.repeatRatePercent}% repeat rate · Verified{' '}
-                {formatVerified(subject.lastVerified)}
-              </p>
-              <h1 className="mt-2 text-balance font-display text-2xl font-bold tracking-[-0.025em] text-[var(--world-text)] sm:text-3xl">
-                {subject.title} ({subject.code}) — {activeTabMeta.h1Suffix}
-              </h1>
-              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--world-muted)]">
-                {subject.entitySummary}
-              </p>
-            </div>
+        <main className="study-print-area min-w-0 flex-1 px-5 py-7 sm:px-9 sm:py-10">
+          <div className="mx-auto max-w-5xl">
+            {/* Compact sibling chips when sidebar is collapsed on stub pages */}
+            {!curated && siblingSubjects.length > 1 ? (
+              <nav
+                aria-label={`${branchObj.shortLabel} ${semObj.shortLabel} subjects`}
+                className="study-no-print mb-6 flex flex-wrap items-center gap-2"
+              >
+                {siblingSubjects.map((item) => {
+                  const isCurrent = item.slug === subject.slug
+                  const href = buildStudyUrl({
+                    branch: branchId,
+                    sem: semId,
+                    subject: item.slug,
+                    tab: activeTab,
+                  })
+                  return (
+                    <Link
+                      key={item.code}
+                      href={href}
+                      scroll={false}
+                      aria-current={isCurrent ? 'page' : undefined}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors',
+                        isCurrent
+                          ? 'study-pill-active font-semibold'
+                          : 'border-[var(--world-border)] bg-[var(--world-surface)] text-[var(--world-muted)] hover:border-[var(--world-accent-border)] hover:text-[var(--world-text)]',
+                      )}
+                    >
+                      <span>{item.code}</span>
+                      <span className="hidden font-sans sm:inline">{item.title}</span>
+                    </Link>
+                  )
+                })}
+              </nav>
+            ) : null}
+            {curated ? (
+              <>
+                {/* Shared Subject Header (compact on non-questions tabs so content starts above the fold) */}
+                <div className={activeTab === 'questions' ? 'pb-7' : 'pb-5'}>
+                  <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--world-accent)] sm:text-[13px]">
+                    {subject.code} · {subject.papersChecked} papers checked ·{' '}
+                    {subject.repeatRatePercent}% repeat rate · Verified{' '}
+                    {formatVerified(subject.lastVerified)}
+                  </p>
+                  <h1 className="mt-2 text-balance font-display text-3xl font-bold tracking-[-0.03em] text-[var(--world-text)] sm:text-[2.45rem] sm:leading-[1.12]">
+                    {subject.title} ({subject.code}) — {activeTabMeta.h1Suffix}
+                  </h1>
+                  {activeTab === 'questions' ? (
+                    <p className="mt-3 max-w-3xl text-base leading-[1.65] text-[var(--world-muted)] sm:text-[17px]">
+                      {subject.entitySummary}
+                    </p>
+                  ) : null}
+                </div>
 
-            {/* Interactive Unit Weightage Strip */}
-            <section
-              aria-label="Historical marks weightage by unit"
-              className="study-no-print mb-6 grid grid-cols-2 gap-2 sm:grid-cols-5"
-            >
-              {subject.unitWeightage.map((unit) => {
-                const isActive = activeUnitParam === String(unit.unit)
-                const widthPct = Math.max(
-                  14,
-                  Math.round((unit.marksAsked / maxMarksAsked) * 100),
-                )
-                return (
-                  <button
-                    key={unit.unit}
-                    type="button"
-                    onClick={() =>
-                      setUnitFilter(isActive ? 'all' : String(unit.unit))
-                    }
-                    className={cn(
-                      'study-surface flex flex-col gap-1.5 rounded-xl border p-2.5 text-left transition-colors',
-                      isActive
-                        ? 'border-[var(--world-accent-border)] bg-[var(--world-accent-soft)]'
-                        : 'hover:border-[var(--world-border-strong)]',
-                    )}
-                  >
-                    <div className="flex items-center justify-between gap-1 font-mono text-[11px]">
-                      <span
-                        className={cn(
-                          'font-semibold',
-                          isActive
-                            ? 'text-[var(--world-accent)]'
-                            : 'text-[var(--world-text)]',
-                        )}
-                      >
-                        U{unit.unit}
-                      </span>
-                      <span className="tabular-nums text-[var(--world-muted)]">
-                        {unit.marksAsked}m
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--world-border)]">
-                      <div
-                        className="h-full rounded-full bg-[var(--world-accent)]"
-                        style={{ width: `${widthPct}%` }}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between font-mono text-[9.5px] text-[var(--world-muted)]">
-                      <span>{unit.weightPercent}%</span>
-                      <span>{unit.mstTag ?? 'End-Sem'}</span>
-                    </div>
-                  </button>
-                )
-              })}
-            </section>
+                {/* Unit Weightage Strip scoped to Important Questions so PYQ/Syllabus/Notes never eject users unexpectedly */}
+                {activeTab === 'questions' ? (
+                  <StudyUnitStrip
+                    units={subject.unitWeightage}
+                    baseSubjectPath={baseSubjectPath}
+                  />
+                ) : null}
+              </>
+            ) : null}
 
             {/* Active Tab Route Content */}
             {children}

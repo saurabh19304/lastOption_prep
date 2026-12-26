@@ -8,13 +8,14 @@ import { Home, Menu, Search as SearchIcon, Timer, X } from 'lucide-react'
 import { Logo } from '@/components/ui/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { NavbarSearch } from '@/components/navbar-search'
+import { NavBrowseMenu } from '@/components/nav-browse-menu'
 import { cn } from '@/lib/utils'
 
 const primaryLinks = [
-  { href: '/rgpv?tab=pyq', label: 'PYQs' },
-  { href: '/rgpv', label: 'Important Qs' },
-  { href: '/rgpv?tab=syllabus', label: 'Syllabus' },
-  { href: '/rgpv?tab=revision', label: 'Notes' },
+  { href: '/rgpv/previous-year-papers', label: 'PYQs' },
+  { href: '/rgpv/important-questions', label: 'Important Qs' },
+  { href: '/rgpv/syllabus', label: 'Syllabus' },
+  { href: '/rgpv/notes', label: 'Notes' },
   { href: '/about', label: 'About' },
 ]
 
@@ -63,6 +64,11 @@ export function Navigation() {
     }
   }, [isMenuOpen])
 
+  // Subject cockpit routes render their own sticky Study Mode chrome.
+  const segments = (pathname ?? '').split('/').filter(Boolean)
+  const isCockpit = segments[0] === 'rgpv' && segments.length >= 4
+  if (isCockpit) return null
+
   return (
     <>
       {/* Desktop / top navigation */}
@@ -83,6 +89,7 @@ export function Navigation() {
           </Link>
 
           <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="Primary">
+            <NavBrowseMenu />
             {primaryLinks.map((link) => {
               const isActive = pathname === link.href
               return (

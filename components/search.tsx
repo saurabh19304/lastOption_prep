@@ -337,7 +337,9 @@ export function Search({
                           {subject.name}
                         </span>
                         <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
-                          {Math.round((subject.topRepeat / subject.papers) * 100)}% repeat
+                          {subject.papers > 0
+                            ? `${Math.round((subject.topRepeat / subject.papers) * 100)}% repeat`
+                            : 'Analysis in progress'}
                         </span>
                       </button>
                     ))}
@@ -351,9 +353,10 @@ export function Search({
                   </p>
                   {popularSubjects.map((subject, idx) => {
                     const flatIdx = recentSubjects.length + idx
-                    const pct = Math.round(
-                      (subject.topRepeat / subject.papers) * 100,
-                    )
+                    const pct =
+                      subject.papers > 0
+                        ? Math.round((subject.topRepeat / subject.papers) * 100)
+                        : 0
                     return (
                       <button
                         key={`trend-${subject.code}`}
@@ -425,7 +428,7 @@ export function Search({
                           {subject.name}
                         </span>
                         <span className="hidden shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground sm:inline">
-                          {subject.topRepeat}/{subject.papers}
+                          {subject.papers > 0 ? `${subject.topRepeat}/${subject.papers}` : '—'}
                         </span>
                         <span
                           className={cn(

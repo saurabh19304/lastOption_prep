@@ -18,13 +18,15 @@ import { ThemeToggle } from '@/components/theme-toggle'
 import { ReportPopover } from '@/components/feedback/report-popover'
 import { cn } from '@/lib/utils'
 import {
-  STUDY_SUBJECTS,
+  getCuratedSubjects,
   type StudySubject,
 } from '@/lib/data/study-catalog'
 import { buildStudyUrl } from '@/lib/study-navigation'
 
 const PROGRESS_KEY = 'lastoption_progress_v1'
 const HOUR_BUDGETS = [3, 6, 8, 12] as const
+// Panic Mode only ranks fully analyzed subjects; stubs have no questions yet.
+const PANIC_SUBJECTS = getCuratedSubjects()
 
 export type PanicMode = 'panic' | 'safe-pass' | 'mst'
 
@@ -123,11 +125,11 @@ export function PanicCockpit({
 
   const subject: StudySubject = useMemo(
     () =>
-      STUDY_SUBJECTS.find(
+      PANIC_SUBJECTS.find(
         (s) =>
           s.slug === courseSlug.toLowerCase() ||
           s.code.toLowerCase() === courseSlug.toLowerCase(),
-      ) ?? STUDY_SUBJECTS[0],
+      ) ?? PANIC_SUBJECTS[0],
     [courseSlug],
   )
 
@@ -244,7 +246,7 @@ export function PanicCockpit({
               }}
               className="panic-elevated panic-border h-9 rounded-lg border px-2.5 font-mono text-xs font-medium text-foreground outline-none focus-visible:ring-1 focus-visible:ring-primary"
             >
-              {STUDY_SUBJECTS.map((s) => (
+              {PANIC_SUBJECTS.map((s) => (
                 <option key={s.code} value={s.slug}>
                   {s.code} · {s.title}
                 </option>
@@ -426,16 +428,28 @@ export function PanicCockpit({
         {/* Priority Queue */}
         <div className="mt-4 space-y-3">
           {queue.length === 0 ? (
-            <div className="panic-surface panic-border rounded-xl border p-8 text-center text-sm text-muted-foreground">
-              All units are skipped.{' '}
-              <button
-                type="button"
-                onClick={() => setSkippedUnits([])}
-                className="panic-accent-text underline underline-offset-4"
-              >
-                Restore units
-              </button>
-            </div>
+            subject.questions.length === 0 ? (
+              <div className="panic-surface panic-border rounded-xl border p-8 text-center text-sm text-muted-foreground">
+                Question analysis for {subject.code} is in progress.{' '}
+                <Link
+                  href={studyBackHref}
+                  className="panic-accent-text underline underline-offset-4"
+                >
+                  Open subject page
+                </Link>
+              </div>
+            ) : (
+              <div className="panic-surface panic-border rounded-xl border p-8 text-center text-sm text-muted-foreground">
+                All units are skipped.{' '}
+                <button
+                  type="button"
+                  onClick={() => setSkippedUnits([])}
+                  className="panic-accent-text underline underline-offset-4"
+                >
+                  Restore units
+                </button>
+              </div>
+            )
           ) : (
             queue.map((q, index) => {
               const isDone = Boolean(doneMap[q.id])

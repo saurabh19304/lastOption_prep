@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound, permanentRedirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import { JsonLd } from '@/components/seo/json-ld'
 import { Container } from '@/components/ui/section'
@@ -10,6 +10,7 @@ import {
   SEMESTERS,
   getBranchById,
   getSubjectsFor,
+  isSubjectCurated,
 } from '@/lib/data/study-catalog'
 import { buildMetadata, jsonLdGraph, webPageSchema } from '@/lib/seo'
 import { buildBreadcrumbJsonLd } from '@/lib/seo/rgpv-schema'
@@ -20,6 +21,7 @@ import {
 } from '@/lib/study-navigation'
 
 export const revalidate = 86400
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return BRANCHES.flatMap((branch) =>
@@ -43,12 +45,17 @@ export async function generateMetadata({
   if (!branch || !sem) return { title: 'Semester Not Found | LastOption' }
 
   const title = `RGPV ${branch.shortLabel} ${sem.label} — Subjects, PYQs & Important Questions`
-  const description = `All ${branch.shortLabel} ${sem.label} subjects with repeat-ranked important questions, solved PYQ papers, unit weightage syllabus, and revision notes.`
+  const subjects = getSubjectsFor(branch.id, sem.id)
+  const empty = subjects.length === 0
+  const description = empty
+    ? `RGPV ${branch.shortLabel} ${sem.label} papers are being indexed — no analyzed subjects are published for this semester yet. Request priority or send papers via feedback.`
+    : `Subject directory for RGPV ${branch.shortLabel} ${sem.label}: ${subjects.length} subject pages, with fully analyzed repeat-ranked questions, solved PYQs, syllabus weightage and revision notes where available.`
 
   return buildMetadata({
     title,
     description,
     path: `/rgpv/${branch.id}/${sem.id}`,
+    noIndex: empty,
     keywords: [
       `RGPV ${branch.shortLabel} ${sem.shortLabel}`,
       `RGPV ${branch.shortLabel} ${sem.shortLabel} PYQ`,
@@ -66,9 +73,6 @@ export default async function RgpvSemesterDirectoryPage({
   const branchId = normalizeBranchSlug(rawBranch)
   const semId = normalizeSemSlug(rawSem)
   if (!branchId || !semId) notFound()
-  if (rawBranch !== branchId || rawSem !== semId) {
-    permanentRedirect(`/rgpv/${branchId}/${semId}`)
-  }
 
   const branch = getBranchById(branchId)
   const sem = SEMESTERS[semId]
@@ -120,6 +124,8 @@ export default async function RgpvSemesterDirectoryPage({
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
           Choose a subject to open its repeat-ranked important questions, solved
           PYQ papers, unit weightage syllabus, and printable revision notes.
+          Subjects marked “Analysis in progress” are honest index entries until
+          their papers are checked.
         </p>
 
         {subjects.length === 0 ? (
@@ -141,10 +147,12 @@ export default async function RgpvSemesterDirectoryPage({
           </div>
         ) : (
           <ObsidianCardGroup className="mt-8 grid gap-4 sm:grid-cols-2">
-            {subjects.map((subject) => (
+            {subjects.map((subject) => {
+              const curated = isSubjectCurated(subject)
+              return (
               <ObsidianCard
                 key={subject.code}
-                tone="coral"
+                tone={curated ? 'coral' : 'neutral'}
                 interactive
                 innerClassName="flex h-full flex-col justify-between p-5"
               >
@@ -153,9 +161,16 @@ export default async function RgpvSemesterDirectoryPage({
                     <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
                       {subject.code}
                     </span>
-                    <span className="font-mono text-[11px] tabular-nums text-repeat-400">
-                      {subject.repeatRatePercent}% repeat ·{' '}
-                      {subject.papersChecked} papers
+                    <span
+                      className={
+                        curated
+                          ? 'font-mono text-[11px] tabular-nums text-repeat-400'
+                          : 'font-mono text-[11px] text-muted-foreground'
+                      }
+                    >
+                      {curated
+                        ? `${subject.repeatRatePercent}% repeat · ${subject.papersChecked} papers`
+                        : 'Analysis in progress'}
                     </span>
                   </div>
                   <h2 className="mt-3 text-lg font-semibold text-foreground">
@@ -214,7 +229,8 @@ export default async function RgpvSemesterDirectoryPage({
                   </Link>
                 </div>
               </ObsidianCard>
-            ))}
+              )
+            })}
           </ObsidianCardGroup>
         )}
       </Container>

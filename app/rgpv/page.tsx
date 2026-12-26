@@ -9,6 +9,7 @@ import {
   BRANCHES,
   SEMESTERS,
   STUDY_SUBJECTS,
+  getCuratedSubjects,
   getSubjectsByBranch,
 } from '@/lib/data/study-catalog'
 import {
@@ -20,10 +21,13 @@ import {
 } from '@/lib/seo'
 import { buildStudyUrl } from '@/lib/study-navigation'
 
+const CURATED_SUBJECTS = getCuratedSubjects()
+const CURATED_COUNT = CURATED_SUBJECTS.length
+
 const RGPV_TITLE =
   'RGPV B.Tech Previous Year Papers, Important Questions & Notes'
 const RGPV_DESCRIPTION =
-  'All 9 RGPV B.Tech branches plus canonical 1st year — repeat-ranked important questions, solved PYQ papers with diagrams, unit-wise syllabus weightage, and 1-page revision notes.'
+  `RGPV B.Tech directory for all 9 branches plus 1st year — ${CURATED_COUNT} fully analyzed subjects with repeat-ranked important questions, solved PYQs, syllabus weightage and revision notes.`
 
 export const revalidate = 86400
 
@@ -57,9 +61,9 @@ const DIRECTORY_JSON_LD = jsonLdGraph([
     { name: 'RGPV B.Tech Directory', path: '/rgpv' },
   ]),
   itemListSchema({
-    name: 'RGPV B.Tech subjects, PYQs and important questions',
+    name: 'Fully analyzed RGPV B.Tech subjects, PYQs and important questions',
     path: '/rgpv',
-    items: STUDY_SUBJECTS.map((subject) => {
+    items: CURATED_SUBJECTS.map((subject) => {
       const branch = BRANCHES.find((b) => b.id === subject.branchId)
       const sem = SEMESTERS[subject.semId]
       return {
@@ -75,7 +79,7 @@ const DIRECTORY_JSON_LD = jsonLdGraph([
   }),
 ])
 
-const RECENTLY_INDEXED = STUDY_SUBJECTS.filter((s) => s.isCurated).slice(0, 6)
+const FULLY_ANALYZED = CURATED_SUBJECTS.slice(0, 6)
 
 export default function RgpvDirectoryPage() {
   return (
@@ -95,8 +99,9 @@ export default function RgpvDirectoryPage() {
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           Pick a resource hub or browse all 9 B.Tech branches plus canonical 1st
-          year. Every subject page renders full answers, unit weightage, and
-          technical diagrams directly in HTML.
+          year. Fully analyzed subjects render repeat-ranked answers, unit
+          weightage, and technical diagrams directly in SSR HTML; remaining
+          subject pages are honest index entries while analysis is in progress.
         </p>
 
         {/* 4 Direct Intent Shortcut Cards */}
@@ -113,7 +118,7 @@ export default function RgpvDirectoryPage() {
                   innerClassName="flex h-full flex-col justify-between gap-4 p-5"
                 >
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
-                    <Icon aria-hidden="true" className="h-4.5 w-4.5" />
+                    <Icon aria-hidden="true" className="h-4 w-4" />
                   </span>
                   <div>
                     <h2 className="text-base font-semibold text-foreground">
@@ -139,7 +144,7 @@ export default function RgpvDirectoryPage() {
               All 9 Branches + 1st Year
             </h2>
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              {STUDY_SUBJECTS.length} subjects indexed
+              {CURATED_COUNT} analyzed · {STUDY_SUBJECTS.length} indexed
             </span>
           </div>
 
@@ -186,14 +191,14 @@ export default function RgpvDirectoryPage() {
           </ObsidianCardGroup>
         </section>
 
-        {/* Recently Indexed Papers */}
+        {/* Fully Analyzed Subjects */}
         <section className="mt-14" aria-labelledby="recent-heading">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-border/70 pb-3">
             <h2
               id="recent-heading"
               className="font-display text-2xl font-bold tracking-[-0.02em] text-foreground"
             >
-              Recently Indexed Papers
+              Fully Analyzed Subjects
             </h2>
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
               Includes diagrams &amp; solved PYQs
@@ -201,14 +206,14 @@ export default function RgpvDirectoryPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {RECENTLY_INDEXED.map((subject) => (
+            {FULLY_ANALYZED.map((subject) => (
               <Link
                 key={subject.code}
                 href={buildStudyUrl({
                   branch: subject.branchId,
                   sem: subject.semId,
                   subject: subject.slug,
-                  tab: 'pyq',
+                  tab: 'questions',
                 })}
                 className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-surface/50 p-4 transition-colors hover:border-primary/40 hover:bg-surface"
               >

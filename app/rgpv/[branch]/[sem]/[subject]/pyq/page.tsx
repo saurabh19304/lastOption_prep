@@ -1,12 +1,15 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { PyqPaperViewer } from '@/components/study/pyq-paper-viewer'
+import { SubjectStubState } from '@/components/study/subject-stub-state'
+import { StudyCockpitShell } from '@/components/study/study-cockpit-shell'
 import { JsonLd } from '@/components/seo/json-ld'
 import {
   BRANCHES,
   SEMESTERS,
   STUDY_SUBJECTS,
   getSubjectBySlug,
+  isSubjectCurated,
 } from '@/lib/data/study-catalog'
 import {
   buildBreadcrumbJsonLd,
@@ -19,6 +22,7 @@ import {
 } from '@/lib/study-navigation'
 
 export const revalidate = 86400
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return STUDY_SUBJECTS.map((subject) => ({
@@ -44,10 +48,11 @@ export default async function SubjectPyqPage({
 }: {
   params: Promise<{ branch: string; sem: string; subject: string }>
 }) {
-  const { subject: rawSubject } = await params
+  const { branch, sem, subject: rawSubject } = await params
   const subject = getSubjectBySlug(normalizeSubjectSlug(rawSubject))
-  if (!subject) notFound()
+  if (!subject || subject.branchId !== branch || subject.semId !== sem) notFound()
 
+  const curated = isSubjectCurated(subject)
   const branchShort =
     BRANCHES.find((b) => b.id === subject.branchId)?.shortLabel ??
     subject.branchId.toUpperCase()
@@ -80,13 +85,27 @@ export default async function SubjectPyqPage({
   }
 
   return (
-    <>
+    <StudyCockpitShell
+      branchId={subject.branchId}
+      semId={subject.semId}
+      subject={subject}
+      activeTab="pyq"
+    >
       <JsonLd data={jsonLd} />
-      <PyqPaperViewer
-        subjectCode={subject.code}
-        subjectTitle={subject.title}
-        papers={subject.pyqPapers}
-      />
-    </>
+      {curated ? (
+        <PyqPaperViewer
+          subjectCode={subject.code}
+          subjectTitle={subject.title}
+          papers={subject.pyqPapers}
+        />
+      ) : (
+        <SubjectStubState
+          branchId={subject.branchId}
+          semId={subject.semId}
+          subject={subject}
+          tab="pyq"
+        />
+      )}
+    </StudyCockpitShell>
   )
 }

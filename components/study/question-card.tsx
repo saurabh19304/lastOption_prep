@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Check,
   ChevronDown,
@@ -36,52 +36,62 @@ export function QuestionCard({
   defaultOpen = false,
 }: QuestionCardProps) {
   const [lang, setLang] = useState<'en' | 'hi'>('en')
+  const [open, setOpen] = useState(defaultOpen)
   const [revealed, setRevealed] = useState(false)
   const hasDiagrams = Boolean(question.diagrams && question.diagrams.length > 0)
   const isBlurred = testMe && !revealed
 
+  // Entering Test Me mode collapses every answer and re-blurs it so answers
+  // are not left visible from an earlier open drawer.
+  useEffect(() => {
+    if (testMe) {
+      setOpen(false)
+      setRevealed(false)
+    }
+  }, [testMe])
+
   return (
     <article
       className={cn(
-        'study-surface rounded-2xl border p-4 transition-colors sm:p-5',
+        'study-surface rounded-[20px] border p-6 transition-colors sm:p-8',
         done && 'opacity-80',
       )}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-4">
         <button
           type="button"
           onClick={() => onToggleDone(question.id)}
           aria-pressed={done}
           aria-label={`Mark ${question.id} as done`}
           className={cn(
-            'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors',
+            'mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-colors',
             done
               ? 'border-transparent bg-[var(--world-mastery)] text-[#100D0B]'
               : 'border-[var(--world-border-strong)] bg-transparent text-transparent hover:border-[var(--world-accent-border)]',
           )}
         >
-          <Check aria-hidden="true" className="h-3.5 w-3.5" />
+          <Check aria-hidden="true" className="h-4 w-4" />
         </button>
 
         <div className="min-w-0 flex-1">
           {/* Meta strip */}
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-            <span className="rounded border border-[var(--world-border)] bg-[var(--world-elevated)] px-1.5 py-0.5 text-[var(--world-muted)]">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-[13px]">
+            <span className="rounded-md border border-[var(--world-border)] bg-[var(--world-elevated)] px-2.5 py-1 text-[var(--world-muted)]">
               Unit {question.unit}
             </span>
-            <span className="study-repeat-badge rounded px-1.5 py-0.5 font-semibold tabular-nums">
+            <span className="study-repeat-badge rounded-md px-2.5 py-1 font-semibold tabular-nums">
               Asked {question.repeatCount}×
             </span>
-            <span className="rounded border border-[var(--world-border)] px-1.5 py-0.5 tabular-nums text-[var(--world-text)]">
+            <span className="rounded-md border border-[var(--world-border)] px-2.5 py-1 tabular-nums text-[var(--world-text)]">
               {question.marks}m
             </span>
             <span className="inline-flex items-center gap-1 tabular-nums text-[var(--world-muted)]">
-              <Clock aria-hidden="true" className="h-3 w-3" />
+              <Clock aria-hidden="true" className="h-3.5 w-3.5" />
               {question.estMinutes} min
             </span>
             {hasDiagrams ? (
-              <span className="inline-flex items-center gap-1 rounded border border-[var(--world-accent-border)] bg-[var(--world-accent-soft)] px-1.5 py-0.5 text-[var(--world-accent)]">
-                <ImageIcon aria-hidden="true" className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1 rounded-md border border-[var(--world-accent-border)] bg-[var(--world-accent-soft)] px-2.5 py-1 text-[var(--world-accent)]">
+                <ImageIcon aria-hidden="true" className="h-3.5 w-3.5" />
                 Includes diagram
               </span>
             ) : null}
@@ -90,7 +100,7 @@ export function QuestionCard({
           {/* Question heading */}
           <h3
             className={cn(
-              'mt-2.5 text-[15px] font-semibold leading-snug text-[var(--world-text)] sm:text-base',
+              'mt-3.5 text-[18px] font-semibold leading-[1.38] text-[var(--world-text)] sm:text-[21px]',
               done && 'line-through decoration-[var(--world-muted)]',
             )}
           >
@@ -98,11 +108,11 @@ export function QuestionCard({
           </h3>
 
           {/* Verbatim session chips visible in initial HTML */}
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="mt-3 flex flex-wrap gap-2">
             {question.sessions.map((session) => (
               <span
                 key={session}
-                className="rounded-md border border-[var(--world-border)] bg-[var(--world-bg)]/60 px-2 py-0.5 font-mono text-[10px] text-[var(--world-muted)]"
+                className="rounded-md border border-[var(--world-border)] bg-[var(--world-bg)]/60 px-2.5 py-0.5 font-mono text-[11px] text-[var(--world-muted)] sm:text-xs"
               >
                 {session}
               </span>
@@ -110,17 +120,21 @@ export function QuestionCard({
           </div>
 
           {/* SSR-crawlable native <details> answer drawer */}
-          <details className="group mt-4 border-t border-[var(--world-border)] pt-3" open={defaultOpen || undefined}>
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-[var(--world-accent)] transition-opacity hover:opacity-85 [&::-webkit-details-marker]:hidden">
+          <details
+            className="group mt-5 border-t border-[var(--world-border)] pt-4"
+            open={open}
+            onToggle={(event) => setOpen(event.currentTarget.open)}
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-[var(--world-accent)] transition-opacity hover:opacity-85 [&::-webkit-details-marker]:hidden">
               <span className="inline-flex items-center gap-1.5">
                 <span className="group-open:hidden">View answer</span>
                 <span className="hidden group-open:inline">Hide answer</span>
                 <ChevronDown
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180"
+                  className="h-4 w-4 transition-transform duration-150 group-open:rotate-180"
                 />
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--world-muted)]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--world-muted)]">
                 {lang === 'en' ? 'Exam English' : 'Hinglish'}
                 {hasDiagrams ? ' · Diagram' : ''}
               </span>
@@ -173,12 +187,12 @@ export function QuestionCard({
                   isBlurred && 'cursor-pointer select-none blur-[6px]',
                 )}
               >
-                <p className="font-reading text-[16px] leading-relaxed text-[var(--world-text)]">
+                <p className="max-w-[68ch] font-reading text-[18px] leading-[1.7] text-[var(--world-text)] sm:text-[19px]">
                   {lang === 'en' ? question.answerEnglish : question.answerHinglish}
                 </p>
 
                 {question.answerPoints.length > 0 ? (
-                  <ul className="list-disc space-y-1.5 pl-5 font-reading text-[15px] leading-relaxed text-[var(--world-text)]">
+                  <ul className="max-w-[68ch] list-disc space-y-2.5 pl-6 font-reading text-[17px] leading-[1.68] text-[var(--world-text)] sm:text-[18.5px]">
                     {question.answerPoints.map((point) => (
                       <li key={point}>{point}</li>
                     ))}
@@ -186,7 +200,7 @@ export function QuestionCard({
                 ) : null}
 
                 {question.examFormulaOrKey ? (
-                  <div className="rounded-lg border border-[var(--world-accent-border)] bg-[var(--world-accent-soft)] px-3 py-2 font-mono text-xs font-medium text-[var(--world-accent)]">
+                  <div className="rounded-xl border border-[var(--world-accent-border)] bg-[var(--world-accent-soft)] px-4 py-3 font-mono text-xs font-medium text-[var(--world-accent)] sm:text-sm">
                     {question.examFormulaOrKey}
                   </div>
                 ) : null}
@@ -199,10 +213,10 @@ export function QuestionCard({
                   </div>
                 ) : null}
 
-                <div className="flex items-start gap-2 rounded-lg border border-[var(--world-border)] bg-[var(--world-bg)]/60 p-3 text-xs leading-relaxed text-[var(--world-muted)]">
+                <div className="flex items-start gap-2.5 rounded-xl border border-[var(--world-border)] bg-[var(--world-bg)]/60 p-4 text-sm leading-relaxed text-[var(--world-muted)]">
                   <Lightbulb
                     aria-hidden="true"
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--world-accent)]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--world-accent)]"
                   />
                   <span>
                     <strong className="font-semibold text-[var(--world-text)]">

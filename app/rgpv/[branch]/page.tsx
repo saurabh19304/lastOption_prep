@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound, permanentRedirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import { ChevronRight } from 'lucide-react'
 import { JsonLd } from '@/components/seo/json-ld'
 import { Container } from '@/components/ui/section'
@@ -9,12 +9,14 @@ import {
   SEMESTERS,
   getBranchById,
   getSubjectsFor,
+  isSubjectCurated,
 } from '@/lib/data/study-catalog'
 import { buildMetadata, jsonLdGraph, webPageSchema } from '@/lib/seo'
 import { buildBreadcrumbJsonLd } from '@/lib/seo/rgpv-schema'
 import { buildStudyUrl, normalizeBranchSlug } from '@/lib/study-navigation'
 
 export const revalidate = 86400
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return BRANCHES.map((branch) => ({ branch: branch.id }))
@@ -52,7 +54,6 @@ export default async function RgpvBranchHubPage({
   const { branch: rawBranch } = await params
   const branchId = normalizeBranchSlug(rawBranch)
   if (!branchId) notFound()
-  if (rawBranch !== branchId) permanentRedirect(`/rgpv/${branchId}`)
 
   const branch = getBranchById(branchId)
   if (!branch) notFound()
@@ -156,7 +157,9 @@ export default async function RgpvBranchHubPage({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/70">
-                        {subjects.map((subject) => (
+                        {subjects.map((subject) => {
+                          const curated = isSubjectCurated(subject)
+                          return (
                           <tr
                             key={subject.code}
                             className="transition-colors hover:bg-surface/60"
@@ -178,10 +181,18 @@ export default async function RgpvBranchHubPage({
                               </Link>
                             </td>
                             <td className="px-4 py-3 font-mono text-xs tabular-nums text-muted-foreground">
-                              {subject.papersChecked}
+                              {curated ? subject.papersChecked : '—'}
                             </td>
-                            <td className="px-4 py-3 font-mono text-xs tabular-nums text-repeat-400">
-                              {subject.repeatRatePercent}%
+                            <td
+                              className={
+                                curated
+                                  ? 'px-4 py-3 font-mono text-xs tabular-nums text-repeat-400'
+                                  : 'px-4 py-3 font-mono text-[11px] text-muted-foreground'
+                              }
+                            >
+                              {curated
+                                ? `${subject.repeatRatePercent}%`
+                                : 'In progress'}
                             </td>
                             <td className="px-4 py-3 text-right">
                               <div className="inline-flex flex-wrap justify-end gap-1.5 font-mono text-[11px]">
@@ -232,7 +243,8 @@ export default async function RgpvBranchHubPage({
                               </div>
                             </td>
                           </tr>
-                        ))}
+                          )
+                        })}
                       </tbody>
                     </table>
                   </div>

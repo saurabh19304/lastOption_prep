@@ -6,6 +6,7 @@ import {
   BRANCHES,
   SEMESTERS,
   getSubjectsFor,
+  isSubjectCurated,
   type StudyTab,
 } from '@/lib/data/study-catalog'
 import { buildStudyUrl } from '@/lib/study-navigation'
@@ -33,7 +34,7 @@ const INTENT_META: Record<
   },
   pyq: {
     eyebrow: 'RGPV · Previous Year Papers',
-    title: 'RGPV B.Tech Previous Year Question Papers (2019–2025)',
+    title: 'RGPV B.Tech Previous Year Question Papers (2022–2024)',
     description:
       'Browse session-wise RGPV question papers with archival sheet previews and step-by-step solved answers.',
     href: '/rgpv/previous-year-papers',
@@ -135,7 +136,9 @@ export function RgpvIntentHub({ intent }: { intent: StudyTab }) {
 
                 <ObsidianCardGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {branch.semesters.map((semId) => {
-                    const subjects = getSubjectsFor(branch.id, semId)
+                    const subjects = [...getSubjectsFor(branch.id, semId)].sort(
+                      (a, b) => Number(isSubjectCurated(b)) - Number(isSubjectCurated(a)),
+                    )
                     if (!subjects.length) return null
                     const sem = SEMESTERS[semId]
 
@@ -153,32 +156,50 @@ export function RgpvIntentHub({ intent }: { intent: StudyTab }) {
                           {sem.label}
                         </Link>
                         <ul className="mt-3 space-y-1">
-                          {subjects.map((subject) => (
-                            <li key={subject.code}>
-                              <Link
-                                href={buildStudyUrl({
-                                  branch: branch.id,
-                                  sem: semId,
-                                  subject: subject.slug,
-                                  tab: intent,
-                                })}
-                                className="group flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-background"
-                              >
-                                <span className="min-w-0 flex-1 truncate">
-                                  <span className="mr-2 font-mono text-xs font-semibold tabular-nums text-primary">
-                                    {subject.code}
+                          {subjects.map((subject) => {
+                            const ready = isSubjectCurated(subject)
+                            return (
+                              <li key={subject.code}>
+                                <Link
+                                  href={buildStudyUrl({
+                                    branch: branch.id,
+                                    sem: semId,
+                                    subject: subject.slug,
+                                    tab: intent,
+                                  })}
+                                  className={cn(
+                                    'group flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-background',
+                                    !ready && 'opacity-70 hover:opacity-100',
+                                  )}
+                                >
+                                  <span className="min-w-0 flex-1 truncate">
+                                    <span className="mr-2 font-mono text-xs font-semibold tabular-nums text-primary">
+                                      {subject.code}
+                                    </span>
+                                    <span className="text-foreground">
+                                      {subject.title}
+                                    </span>
                                   </span>
-                                  <span className="text-foreground">
-                                    {subject.title}
+                                  <span className="flex shrink-0 items-center gap-1.5">
+                                    <span
+                                      className={cn(
+                                        'rounded px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em]',
+                                        ready
+                                          ? 'bg-primary/12 text-primary'
+                                          : 'border border-border text-muted-foreground',
+                                      )}
+                                    >
+                                      {ready ? 'Ready' : 'Indexing'}
+                                    </span>
+                                    <ArrowRight
+                                      aria-hidden="true"
+                                      className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                                    />
                                   </span>
-                                </span>
-                                <ArrowRight
-                                  aria-hidden="true"
-                                  className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                                />
-                              </Link>
-                            </li>
-                          ))}
+                                </Link>
+                              </li>
+                            )
+                          })}
                         </ul>
                       </ObsidianCard>
                     )

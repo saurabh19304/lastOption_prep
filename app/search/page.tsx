@@ -38,7 +38,10 @@ function pick(value: SearchParamValue): string | undefined {
 }
 
 function SubjectCard({ subject }: { subject: DemoSubject }) {
-  const pct = Math.round((subject.topRepeat / subject.papers) * 100)
+  const hasStats = subject.papers > 0
+  const pct = hasStats
+    ? Math.round((subject.topRepeat / subject.papers) * 100)
+    : 0
   return (
     <Link
       href={subjectHref(subject.code)}
@@ -55,10 +58,18 @@ function SubjectCard({ subject }: { subject: DemoSubject }) {
           {subject.branch} · Semester {subject.semester}
         </span>
         <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="font-mono tabular-nums text-repeat-400">
-            {subject.topRepeat}/{subject.papers} papers repeat
-          </span>
-          <span className="font-mono tabular-nums">{pct}%</span>
+          {hasStats ? (
+            <>
+              <span className="font-mono tabular-nums text-repeat-400">
+                {subject.topRepeat}/{subject.papers} papers repeat
+              </span>
+              <span className="font-mono tabular-nums">{pct}%</span>
+            </>
+          ) : (
+            <span className="font-mono text-[11px] text-muted-foreground">
+              Analysis in progress
+            </span>
+          )}
         </span>
       </span>
       <ArrowRight

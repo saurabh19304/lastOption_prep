@@ -174,7 +174,7 @@ export function InteractivePreview() {
                 </div>
                 <div className="mx-auto flex w-full max-w-[18rem] items-center justify-center gap-1.5 rounded-md border border-border/70 bg-background/60 px-2 py-1 font-mono text-[0.6rem] text-muted-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-repeat-400" />
-                  lastoption.in/study/rgpv/cse/sem-7/cs-701
+                  lastoption.in/rgpv/cse/sem-7/cs-701
                 </div>
                 <span className="w-10" aria-hidden />
               </div>
@@ -199,7 +199,7 @@ export function InteractivePreview() {
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full border border-repeat-500/30 bg-repeat-500/10 px-2.5 py-1 font-mono text-[0.65rem] text-repeat-400">
                     <Check className="h-3 w-3" />
-                    46 questions
+                    4 questions
                   </span>
                 </div>
 
@@ -304,7 +304,7 @@ export function InteractivePreview() {
                 </div>
 
                 <div className="mt-3 flex items-center justify-between text-[0.65rem] text-muted-foreground">
-                  <span>Showing 4 of 46</span>
+                  <span>Showing 4 of 4</span>
                   <span className="font-mono">{active.label}</span>
                 </div>
               </div>

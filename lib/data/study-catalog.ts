@@ -164,7 +164,7 @@ export const BRANCHES: readonly Branch[] = [
     label: '1st Year (Common)',
     shortLabel: '1st Yr',
     description:
-      'Canonical Physics (Group A) and Chemistry (Group B) cycle papers shared across all RGPV B.Tech branches.',
+      'Canonical first-year cycle papers shared across all RGPV B.Tech branches: Chemistry, Mathematics and English in Group A (Sem 1), Physics and Basic Computer Engineering in Group B (Sem 2).',
     semesters: ['sem-1', 'sem-2'],
   },
   {
@@ -277,7 +277,7 @@ const STANDARD_PAPERS: StudyPaper[] = [
    Roasted Espresso (dark) and Warm Vellum (light) render sharply.
    ========================================= */
 
-const COMPILER_PHASES_SVG = `<svg viewBox="0 0 760 220" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" fill="none" role="img" aria-label="Phases of a Compiler Pipeline">
+const COMPILER_PHASES_SVG = `<svg viewBox="0 0 760 220" width="100%" style="height:auto;display:block" xmlns="http://www.w3.org/2000/svg" fill="none" role="img" aria-label="Phases of a Compiler Pipeline">
   <defs>
     <marker id="lo-arr-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--world-accent, #E0A96D)"/>
@@ -328,7 +328,7 @@ const COMPILER_PHASES_SVG = `<svg viewBox="0 0 760 220" width="100%" height="aut
   </g>
 </svg>`
 
-const LL1_PARSER_SVG = `<svg viewBox="0 0 680 185" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" fill="none" role="img" aria-label="Table-Driven LL(1) Predictive Parser Architecture">
+const LL1_PARSER_SVG = `<svg viewBox="0 0 680 185" width="100%" style="height:auto;display:block" xmlns="http://www.w3.org/2000/svg" fill="none" role="img" aria-label="Table-Driven LL(1) Predictive Parser Architecture">
   <defs>
     <marker id="lo-arr-ll" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--world-accent, #E0A96D)"/>
@@ -361,7 +361,7 @@ const LL1_PARSER_SVG = `<svg viewBox="0 0 680 185" width="100%" height="auto" xm
   </g>
 </svg>`
 
-const OSI_MODEL_SVG = `<svg viewBox="0 0 680 250" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" fill="none" role="img" aria-label="OSI 7-Layer Reference Model">
+const OSI_MODEL_SVG = `<svg viewBox="0 0 680 250" width="100%" style="height:auto;display:block" xmlns="http://www.w3.org/2000/svg" fill="none" role="img" aria-label="OSI 7-Layer Reference Model">
   <g font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="var(--world-text, #F3ECE2)">
     <g transform="translate(24,14)">
       <rect width="260" height="28" rx="6" fill="var(--world-accent-soft, rgba(224,169,109,0.14))" stroke="var(--world-accent, #E0A96D)"/>
@@ -411,7 +411,7 @@ const OSI_MODEL_SVG = `<svg viewBox="0 0 680 250" width="100%" height="auto" xml
   </g>
 </svg>`
 
-const MATRIX_TRANSFORM_SVG = `<svg viewBox="0 0 680 170" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" fill="none" role="img" aria-label="Cayley-Hamilton and Eigenvalue Workflow Diagram">
+const MATRIX_TRANSFORM_SVG = `<svg viewBox="0 0 680 170" width="100%" style="height:auto;display:block" xmlns="http://www.w3.org/2000/svg" fill="none" role="img" aria-label="Cayley-Hamilton and Eigenvalue Workflow Diagram">
   <defs>
     <marker id="lo-arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--world-accent, #E0A96D)"/>
@@ -558,6 +558,36 @@ function makeStubSubject(
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
+  const branchLabel =
+    BRANCHES.find((b) => b.id === branchId)?.shortLabel ?? branchId.toUpperCase()
+  const semLabel = SEMESTERS[semId]?.shortLabel ?? semId
+  const curated = custom?.isCurated ?? false
+
+  // Non-curated subjects are index stubs only: no fabricated paper counts,
+  // repeat rates, units, questions, or solved papers until real analysis lands.
+  if (!curated) {
+    return {
+      code,
+      slug,
+      title,
+      branchId,
+      semId,
+      paperCount: 0,
+      papersChecked: 0,
+      repeatRate: 0,
+      repeatRatePercent: 0,
+      lastVerified: '',
+      entitySummary: `${code} ${title} is an RGPV B.Tech ${branchLabel} ${semLabel} subject. Full repeat-ranked analysis, solved PYQs, and revision notes are in progress.`,
+      units: [],
+      unitWeightage: [],
+      questions: [],
+      papers: [],
+      pyqPapers: [],
+      revisionBlocks: [],
+      isCurated: false,
+    }
+  }
+
   const units: StudyUnit[] = [
     { order: 1, title: 'Foundations & Core Models', topics: ['Definitions', 'Architecture', 'Key properties'], repeatPercentage: 88, estMinutes: 45 },
     { order: 2, title: 'Primary Algorithms & Analysis', topics: ['Step-by-step derivations', 'Comparisons', 'Examples'], repeatPercentage: 80, estMinutes: 55 },
@@ -565,10 +595,6 @@ function makeStubSubject(
     { order: 4, title: 'System Applications', topics: ['Protocols', 'Implementation notes', 'Edge cases'], repeatPercentage: 64, estMinutes: 40 },
     { order: 5, title: 'Advanced Topics & Trends', topics: ['Optimization', 'Security', 'Short notes'], repeatPercentage: 55, estMinutes: 35 },
   ]
-
-  const branchLabel =
-    BRANCHES.find((b) => b.id === branchId)?.shortLabel ?? branchId.toUpperCase()
-  const semLabel = SEMESTERS[semId]?.shortLabel ?? semId
 
   return {
     code,
@@ -1008,7 +1034,75 @@ export const FULL_CSE_SUBJECTS: StudySubject[] = [
       },
     ],
     papers: STANDARD_PAPERS,
-    pyqPapers: buildDefaultPyqPapers('CS-702', 'Distributed Systems', 'cs-702'),
+    pyqPapers: [
+      {
+        id: 'dec-2024',
+        sessionLabel: 'Dec 2024',
+        year: 2024,
+        paperCode: 'CS-702 (GS)',
+        pageImages: [
+          {
+            pageNumber: 1,
+            alt: 'CS-702 Distributed Systems RGPV Dec 2024 question paper page 1',
+            caption: 'CS-702 (GS) Dec 2024 — Page 1',
+          },
+        ],
+        solvedQuestions: [
+          {
+            id: 'cs702-dec24-q1a',
+            qNo: 'Q1 (a)',
+            unit: 3,
+            marks: 14,
+            questionText: 'Explain Lamport logical clocks and vector timestamps with a space-time diagram.',
+            solutionSteps: [
+              'Define the happened-before relation (a → b) and state the three clock update rules (local, send, receive).',
+              'Draw 3 timelines (P1, P2, P3) with diagonal message arrows and show updated scalar timestamps.',
+              'Extend each timestamp to an N-element vector V[i] and show how concurrent events satisfy V(a) ∥ V(b).',
+            ],
+            examTip: 'Explicitly prove a → b ⇒ C(a) < C(b) (and why the converse fails for scalar clocks).',
+          },
+          {
+            id: 'cs702-dec24-q3b',
+            qNo: 'Q3 (b)',
+            unit: 3,
+            marks: 7,
+            questionText: 'Compare Bully and Ring coordinator election algorithms.',
+            solutionSteps: [
+              'Trace ELECTION, OK, and COORDINATOR messages for Bully when a middle node detects coordinator failure.',
+              'Trace the active-ID list around the unidirectional logical ring in Ring algorithm.',
+              'Tabulate topology, worst-case message complexity (O(n²) vs O(n)), and recovery behavior.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'jun-2024',
+        sessionLabel: 'Jun 2024',
+        year: 2024,
+        paperCode: 'CS-702 (GS)',
+        pageImages: [
+          {
+            pageNumber: 1,
+            alt: 'CS-702 Distributed Systems RGPV Jun 2024 question paper page 1',
+            caption: 'CS-702 (GS) Jun 2024 — Page 1',
+          },
+        ],
+        solvedQuestions: [
+          {
+            id: 'cs702-jun24-q2a',
+            qNo: 'Q2 (a)',
+            unit: 4,
+            marks: 7,
+            questionText: 'Explain Two-Phase Commit (2PC) protocol and its coordinator-crash blocking problem.',
+            solutionSteps: [
+              'Phase 1 (Voting): coordinator sends VOTE_REQUEST; cohorts persist READY/ABORT vote.',
+              'Phase 2 (Decision): unanimous commit triggers GLOBAL_COMMIT, else GLOBAL_ABORT.',
+              'Explain the blocking window when the coordinator fails after cohorts vote READY.',
+            ],
+          },
+        ],
+      },
+    ],
     revisionBlocks: [
       {
         title: 'Clock Synchronization Formulas',
@@ -1086,7 +1180,75 @@ export const FULL_CSE_SUBJECTS: StudySubject[] = [
       },
     ],
     papers: STANDARD_PAPERS,
-    pyqPapers: buildDefaultPyqPapers('CS-703', 'Software Engineering', 'cs-703'),
+    pyqPapers: [
+      {
+        id: 'dec-2024',
+        sessionLabel: 'Dec 2024',
+        year: 2024,
+        paperCode: 'CS-703 (GS)',
+        pageImages: [
+          {
+            pageNumber: 1,
+            alt: 'CS-703 Software Engineering RGPV Dec 2024 question paper page 1',
+            caption: 'CS-703 (GS) Dec 2024 — Page 1',
+          },
+        ],
+        solvedQuestions: [
+          {
+            id: 'cs703-dec24-q1a',
+            qNo: 'Q1 (a)',
+            unit: 4,
+            marks: 14,
+            questionText: 'Differentiate Black-Box and White-Box testing and calculate Cyclomatic Complexity for a sample control-flow graph.',
+            solutionSteps: [
+              'Tabulate Black-Box vs White-Box by knowledge required, goal, techniques (BVA/Equivalence vs Path/Branch), and tester role.',
+              'Draw a 6-node, 8-edge control-flow graph and compute V(G) = E − N + 2P = 8 − 6 + 2 = 4.',
+              'List all 4 linearly independent basis paths.',
+            ],
+            examTip: 'Always verify V(G) equals (number of predicate nodes + 1).',
+          },
+          {
+            id: 'cs703-dec24-q3a',
+            qNo: 'Q3 (a)',
+            unit: 3,
+            marks: 7,
+            questionText: 'Explain Cohesion and Coupling. Why is high cohesion and low coupling preferred?',
+            solutionSteps: [
+              'Define cohesion (intra-module focus) and coupling (inter-module dependency).',
+              'Order cohesion types from worst (Coincidental) to best (Functional) and coupling from Content to Data.',
+              'Explain maintenance, testing, and reuse gains of high cohesion + low coupling.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'jun-2024',
+        sessionLabel: 'Jun 2024',
+        year: 2024,
+        paperCode: 'CS-703 (GS)',
+        pageImages: [
+          {
+            pageNumber: 1,
+            alt: 'CS-703 Software Engineering RGPV Jun 2024 question paper page 1',
+            caption: 'CS-703 (GS) Jun 2024 — Page 1',
+          },
+        ],
+        solvedQuestions: [
+          {
+            id: 'cs703-jun24-q2a',
+            qNo: 'Q2 (a)',
+            unit: 5,
+            marks: 7,
+            questionText: 'Explain the Basic COCOMO cost estimation model across Organic, Semi-detached, and Embedded projects.',
+            solutionSteps: [
+              'State E = a × (KLOC)^b person-months and D = c × E^d months.',
+              'List parameter table for Organic (2.4, 1.05), Semi-detached (3.0, 1.12), and Embedded (3.6, 1.20).',
+              'Show one quick numerical substituting KLOC = 32 for an Organic project.',
+            ],
+          },
+        ],
+      },
+    ],
     revisionBlocks: [
       {
         title: 'Must-Know SE Formulas',
@@ -1097,6 +1259,7 @@ export const FULL_CSE_SUBJECTS: StudySubject[] = [
         formula: 'V(G) = E − N + 2P',
       },
     ],
+    isCurated: true,
   },
   {
     code: 'CS-704',
@@ -1166,7 +1329,74 @@ export const FULL_CSE_SUBJECTS: StudySubject[] = [
       },
     ],
     papers: STANDARD_PAPERS,
-    pyqPapers: buildDefaultPyqPapers('CS-704', 'Operating Systems', 'cs-704'),
+    pyqPapers: [
+      {
+        id: 'dec-2024',
+        sessionLabel: 'Dec 2024',
+        year: 2024,
+        paperCode: 'CS-704 (GS)',
+        pageImages: [
+          {
+            pageNumber: 1,
+            alt: 'CS-704 Operating Systems RGPV Dec 2024 question paper page 1',
+            caption: 'CS-704 (GS) Dec 2024 — Page 1',
+          },
+        ],
+        solvedQuestions: [
+          {
+            id: 'cs704-dec24-q1a',
+            qNo: 'Q1 (a)',
+            unit: 3,
+            marks: 14,
+            questionText: 'Explain Banker’s Algorithm for deadlock avoidance and compute a safe sequence.',
+            solutionSteps: [
+              'State the 4 required data structures: Available, Max, Allocation, and Need = Max − Allocation.',
+              'Compute the Need matrix row by row for every process.',
+              'Repeatedly pick an unfinished process with Need[i] ≤ Work, update Work += Allocation[i], and record the safe sequence.',
+            ],
+            examTip: 'Always double-check Need arithmetic before running the safety loop.',
+          },
+          {
+            id: 'cs704-dec24-q4a',
+            qNo: 'Q4 (a)',
+            unit: 4,
+            marks: 7,
+            questionText: 'Compare FIFO, LRU, and Optimal page replacement algorithms with a reference string.',
+            solutionSteps: [
+              'Simulate a 3-frame table on a sample reference string (e.g. 7,0,1,2,0,3,0,4,2,3,0,3,2).',
+              'Count total page hits and page faults for FIFO, LRU, and Optimal.',
+              'Mention Belady’s anomaly in FIFO and why LRU avoids it (stack property).',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'jun-2024',
+        sessionLabel: 'Jun 2024',
+        year: 2024,
+        paperCode: 'CS-704 (GS)',
+        pageImages: [
+          {
+            pageNumber: 1,
+            alt: 'CS-704 Operating Systems RGPV Jun 2024 question paper page 1',
+            caption: 'CS-704 (GS) Jun 2024 — Page 1',
+          },
+        ],
+        solvedQuestions: [
+          {
+            id: 'cs704-jun24-q2a',
+            qNo: 'Q2 (a)',
+            unit: 2,
+            marks: 7,
+            questionText: 'Compare FCFS, SJF, and Round Robin CPU scheduling algorithms.',
+            solutionSteps: [
+              'Draw criteria table: Preemption, Convoy Effect, Starvation, Average Waiting Time, Fairness.',
+              'Explain how time quantum (q) affects context-switch overhead vs response time in Round Robin.',
+            ],
+          },
+        ],
+      },
+    ],
     revisionBlocks: [
       {
         title: 'OS Quick Formulas',
@@ -1178,6 +1408,7 @@ export const FULL_CSE_SUBJECTS: StudySubject[] = [
         formula: 'TAT = CT − AT  |  WT = TAT − BT',
       },
     ],
+    isCurated: true,
   },
 ]
 
@@ -1402,4 +1633,14 @@ export function getBranchById(id: BranchId): Branch | undefined {
 
 export function getSubjectsByBranch(branchId: BranchId): StudySubject[] {
   return STUDY_SUBJECTS.filter((s) => s.branchId === branchId)
+}
+
+/** True only when a subject has fully analyzed papers, questions, and notes. */
+export function isSubjectCurated(subject: StudySubject): boolean {
+  return subject.isCurated === true
+}
+
+/** Fully analyzed, indexable subjects (excludes index-only stubs). */
+export function getCuratedSubjects(): StudySubject[] {
+  return STUDY_SUBJECTS.filter(isSubjectCurated)
 }

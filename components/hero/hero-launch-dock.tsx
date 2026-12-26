@@ -20,28 +20,28 @@ const RESOURCE_DOORS: readonly {
 }[] = [
   {
     tab: 'questions',
-    href: '/rgpv',
+    href: '/rgpv/important-questions',
     title: 'Important Qs',
     subtitle: 'Repeat-ranked',
     icon: Sparkles,
   },
   {
     tab: 'pyq',
-    href: '/rgpv?tab=pyq',
+    href: '/rgpv/previous-year-papers',
     title: 'PYQ Papers',
-    subtitle: '2019–2025 PDFs',
+    subtitle: '2022–2024 PDFs',
     icon: FileText,
   },
   {
     tab: 'syllabus',
-    href: '/rgpv?tab=syllabus',
+    href: '/rgpv/syllabus',
     title: 'Syllabus',
     subtitle: '5 units · % tag',
     icon: ListChecks,
   },
   {
     tab: 'revision',
-    href: '/rgpv?tab=revision',
+    href: '/rgpv/notes',
     title: 'Revision Notes',
     subtitle: '1-page sheets',
     icon: BookOpen,

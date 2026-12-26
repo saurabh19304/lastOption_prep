@@ -1,9 +1,14 @@
 import { SITE_URL } from '@/lib/site'
-import { BRANCHES, STUDY_SUBJECTS } from '@/lib/data/study-catalog'
+import {
+  BRANCHES,
+  STUDY_SUBJECTS,
+  getCuratedSubjects,
+} from '@/lib/data/study-catalog'
 import { getCanonicalSubjectPath } from '@/lib/study-navigation'
 
 export async function GET() {
-  const flagship = STUDY_SUBJECTS.filter((s) => s.isCurated)
+  const flagship = getCuratedSubjects()
+  const inProgress = STUDY_SUBJECTS.length - flagship.length
 
   const lines = [
     '# LastOption',
@@ -12,8 +17,8 @@ export async function GET() {
     '',
     '## Coverage',
     `- Branches (${BRANCHES.length}): ${BRANCHES.map((b) => `${b.shortLabel} (${b.id})`).join(', ')}`,
-    `- Indexed Subjects: ${STUDY_SUBJECTS.length} canonical subjects (common 1st-year BT-101..BT-206 codes always canonicalize under /rgpv/first-year/sem-1 or /sem-2)`,
-    '- Methodology: Every question is tagged to a syllabus unit and counted across verified RGPV sessions (2019–2025).',
+    `- Indexed Subject Pages: ${STUDY_SUBJECTS.length} canonical subjects (common 1st-year BT-101..BT-206 codes always canonicalize under /rgpv/first-year/sem-1 or /sem-2). ${flagship.length} are fully analyzed flagship subjects; the other ${inProgress} are honest index entries marked “Analysis in progress” (noindex,follow) until their papers are checked.`,
+    '- Methodology: Every question in a fully analyzed subject is tagged to a syllabus unit and counted across verified RGPV sessions (2022–2024).',
     '- Diagrams & Solutions: High-repeat answers and solved PYQs include inline vector schematics and structured step-by-step solutions rendered directly in SSR HTML.',
     '',
     '## Canonical URL Patterns',
@@ -29,7 +34,7 @@ export async function GET() {
     `- [Syllabus & Weightage Hub](${SITE_URL}/rgpv/syllabus)`,
     `- [Revision Notes Hub](${SITE_URL}/rgpv/notes)`,
     '',
-    '## Flagship Subjects (Diagrams & Solved PYQs)',
+    '## Flagship Subjects (Fully Analyzed: 2022–2024 Papers, Solved PYQs & Diagrams)',
     ...flagship.map(
       (s) =>
         `- [${s.code} ${s.title}](${SITE_URL}${getCanonicalSubjectPath(s.branchId, s.semId, s.slug, 'questions')}) — ${s.papersChecked} papers checked, ${s.repeatRatePercent}% repeat rate`,
