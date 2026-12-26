@@ -72,14 +72,6 @@ export function HeroBackdrop({
         </div>
       )}
 
-      {/* Subtle radial vignette at edges */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.35) 100%)',
-        }}
-      />
     </div>
   )
 }

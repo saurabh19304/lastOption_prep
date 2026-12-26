@@ -10,7 +10,6 @@ import { HeroLaunchDock } from '@/components/hero/hero-launch-dock'
 const trustPoints = [
   'From official RGPV papers',
   'Free · no login',
-  'No ads, ever',
 ]
 
 export function Hero() {
@@ -29,6 +28,17 @@ export function Hero() {
       </div>
 
       <Container className="relative z-10 flex min-h-[100svh] flex-col items-center justify-center pb-16 pt-20 text-center sm:pt-24 lg:pb-10">
+        <motion.p
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="text-kicker mb-5 text-muted-foreground"
+        >
+          <span className="text-primary">RGPV B.Tech</span>
+          <span className="mx-2 opacity-40">·</span>
+          10 Branches · 2022–2024 Papers
+        </motion.p>
+
         <h1 className="max-w-5xl font-display text-[clamp(2rem,5.8vw,4.8rem)] font-bold leading-[1.04] tracking-[-0.04em] text-foreground">
           <span className="block">
             <RevealHeadline>Exams aren&apos;t random.</RevealHeadline>
