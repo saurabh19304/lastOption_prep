@@ -18,13 +18,13 @@ import { StudyUnitStrip } from '@/components/study/study-unit-strip'
 import {
   BRANCHES,
   SEMESTERS,
-  getSubjectsFor,
   isSubjectCurated,
   type BranchId,
   type SemesterId,
   type StudySubject,
   type StudyTab,
 } from '@/lib/data/study-catalog'
+import { getLiveSemesterDetail } from '@/lib/api/catalog-adapter'
 import { buildPanicUrl, buildStudyUrl } from '@/lib/study-navigation'
 import { cn } from '@/lib/utils'
 
@@ -141,14 +141,21 @@ export interface StudyCockpitShellProps {
  * subject tabs, sidebar links, subject H1/summary/unit strip) is emitted in the
  * initial HTML; only the interactive controls are small client islands.
  */
-export function StudyCockpitShell({
+export async function StudyCockpitShell({
   branchId,
   semId,
   subject,
   activeTab,
   children,
 }: StudyCockpitShellProps) {
-  const siblingSubjects = getSubjectsFor(branchId, semId)
+  const semDetail = await getLiveSemesterDetail(branchId, semId)
+  const siblingSubjects = semDetail?.subjects ?? [
+    {
+      slug: subject.slug,
+      code: subject.code,
+      title: subject.title,
+    },
+  ]
   const activeTabMeta =
     TAB_ITEMS.find((t) => t.id === activeTab) ?? TAB_ITEMS[0]
   const curated = isSubjectCurated(subject)

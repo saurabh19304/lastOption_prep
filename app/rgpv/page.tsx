@@ -8,10 +8,10 @@ import { INTENT_NAV_ITEMS } from '@/components/study/rgpv-intent-hub'
 import {
   BRANCHES,
   SEMESTERS,
-  STUDY_SUBJECTS,
-  getCuratedSubjects,
-  getSubjectsByBranch,
+  type BranchId,
+  type SemesterId,
 } from '@/lib/data/study-catalog'
+import { getLiveAllBranchDetails } from '@/lib/api/catalog-adapter'
 import {
   breadcrumbSchema,
   buildMetadata,
@@ -21,19 +21,15 @@ import {
 } from '@/lib/seo'
 import { buildStudyUrl } from '@/lib/study-navigation'
 
-const CURATED_SUBJECTS = getCuratedSubjects()
-const CURATED_COUNT = CURATED_SUBJECTS.length
-
 const RGPV_TITLE =
   'RGPV B.Tech Previous Year Papers, Important Questions & Notes'
-const RGPV_DESCRIPTION =
-  `RGPV B.Tech directory for all 9 branches plus 1st year — ${CURATED_COUNT} fully analyzed subjects with repeat-ranked important questions, solved PYQs, syllabus weightage and revision notes.`
 
-export const revalidate = 86400
+export const revalidate = 300
 
 export const metadata: Metadata = buildMetadata({
   title: RGPV_TITLE,
-  description: RGPV_DESCRIPTION,
+  description:
+    'RGPV B.Tech directory for all 9 branches plus 1st year — repeat-ranked important questions, solved PYQs, syllabus weightage and revision notes.',
   path: '/rgpv',
   keywords: [
     'RGPV B.Tech PYQ',
@@ -46,45 +42,81 @@ export const metadata: Metadata = buildMetadata({
     'lastoption',
   ],
   socialTitle: `${RGPV_TITLE} | LastOption`,
-  socialDescription: RGPV_DESCRIPTION,
+  socialDescription:
+    'RGPV B.Tech directory for all 9 branches plus 1st year — repeat-ranked important questions, solved PYQs, syllabus weightage and revision notes.',
 })
 
-const DIRECTORY_JSON_LD = jsonLdGraph([
-  webPageSchema({
-    path: '/rgpv',
-    name: RGPV_TITLE,
-    description: RGPV_DESCRIPTION,
-    type: 'CollectionPage',
-  }),
-  breadcrumbSchema([
-    { name: 'Home', path: '/' },
-    { name: 'RGPV B.Tech Directory', path: '/rgpv' },
-  ]),
-  itemListSchema({
-    name: 'Fully analyzed RGPV B.Tech subjects, PYQs and important questions',
-    path: '/rgpv',
-    items: CURATED_SUBJECTS.map((subject) => {
-      const branch = BRANCHES.find((b) => b.id === subject.branchId)
-      const sem = SEMESTERS[subject.semId]
-      return {
-        name: `${subject.code} ${subject.title} — RGPV ${branch?.shortLabel ?? subject.branchId} ${sem.shortLabel}`,
-        path: buildStudyUrl({
-          branch: subject.branchId,
-          sem: subject.semId,
-          subject: subject.slug,
-          tab: 'questions',
-        }),
+export default async function RgpvDirectoryPage() {
+  const liveBranchDetails = await getLiveAllBranchDetails()
+  const branchCountMap = new Map<string, number>()
+  const allSubjects: Array<{
+    slug: string
+    code: string
+    title: string
+    branchId: BranchId
+    semId: SemesterId
+    papersChecked: number
+    repeatRatePercent: number
+  }> = []
+
+  for (const detail of liveBranchDetails) {
+    let count = 0
+    for (const sem of detail.semesters) {
+      count += sem.subjects.length
+      for (const s of sem.subjects) {
+        allSubjects.push({
+          slug: s.slug,
+          code: s.code,
+          title: s.title,
+          branchId: s.canonicalBranchSlug as BranchId,
+          semId: `sem-${s.canonicalSemester}` as SemesterId,
+          papersChecked: s.papersChecked,
+          repeatRatePercent: s.repeatRatePercent,
+        })
       }
+    }
+    branchCountMap.set(detail.branch.slug, count)
+  }
+
+  const curatedSubjects = allSubjects.filter((s) => s.papersChecked > 0 || s.repeatRatePercent > 0)
+  const curatedCount = curatedSubjects.length
+  const totalCount = allSubjects.length
+  const fullyAnalyzed = (curatedSubjects.length > 0 ? curatedSubjects : allSubjects).slice(0, 6)
+  const description = `RGPV B.Tech directory for all 9 branches plus 1st year — ${totalCount} published subjects with repeat-ranked important questions, solved PYQs, syllabus weightage and revision notes.`
+
+  const directoryJsonLd = jsonLdGraph([
+    webPageSchema({
+      path: '/rgpv',
+      name: RGPV_TITLE,
+      description,
+      type: 'CollectionPage',
     }),
-  }),
-])
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'RGPV B.Tech Directory', path: '/rgpv' },
+    ]),
+    itemListSchema({
+      name: 'Published RGPV B.Tech subjects, PYQs and important questions',
+      path: '/rgpv',
+      items: allSubjects.slice(0, 30).map((subject) => {
+        const branch = BRANCHES.find((b) => b.id === subject.branchId)
+        const sem = SEMESTERS[subject.semId]
+        return {
+          name: `${subject.code} ${subject.title} — RGPV ${branch?.shortLabel ?? subject.branchId} ${sem?.shortLabel ?? subject.semId}`,
+          path: buildStudyUrl({
+            branch: subject.branchId,
+            sem: subject.semId,
+            subject: subject.slug,
+            tab: 'questions',
+          }),
+        }
+      }),
+    }),
+  ])
 
-const FULLY_ANALYZED = CURATED_SUBJECTS.slice(0, 6)
-
-export default function RgpvDirectoryPage() {
   return (
     <main className="min-h-screen bg-background pb-20 pt-24">
-      <JsonLd data={DIRECTORY_JSON_LD} />
+      <JsonLd data={directoryJsonLd} />
       <Container className="max-w-6xl">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-kicker text-primary">RGPV · B.Tech Directory</p>
@@ -144,13 +176,13 @@ export default function RgpvDirectoryPage() {
               All 9 Branches + 1st Year
             </h2>
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              {CURATED_COUNT} analyzed · {STUDY_SUBJECTS.length} indexed
+              {curatedCount} analyzed · {totalCount} published
             </span>
           </div>
 
           <ObsidianCardGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {BRANCHES.map((branch) => {
-              const count = getSubjectsByBranch(branch.id).length
+              const count = branchCountMap.get(branch.id) ?? 0
               return (
                 <Link
                   key={branch.id}
@@ -206,7 +238,7 @@ export default function RgpvDirectoryPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {FULLY_ANALYZED.map((subject) => (
+            {fullyAnalyzed.map((subject) => (
               <Link
                 key={subject.code}
                 href={buildStudyUrl({
@@ -234,7 +266,7 @@ export default function RgpvDirectoryPage() {
                     {subject.title}
                   </p>
                   <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                    {subject.pyqPapers.map((p) => p.sessionLabel).join(' · ')}
+                    {subject.papersChecked} {subject.papersChecked === 1 ? 'paper' : 'papers'} checked
                   </p>
                 </div>
                 <ArrowRight

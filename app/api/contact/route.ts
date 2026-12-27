@@ -39,6 +39,32 @@ export async function POST(request: Request) {
   }
 
   const reference = createReference('C')
+  const backendUrl = process.env.BACKEND_API_URL?.trim().replace(/\/+$/, '')
+
+  if (backendUrl) {
+    try {
+      const res = await fetch(`${backendUrl}/v1/public/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name: parsed.data.name,
+          email: parsed.data.email,
+          subject: parsed.data.intent,
+          message: parsed.data.message,
+          website: '',
+        }),
+        signal: AbortSignal.timeout(4000),
+      })
+      if (res.ok) {
+        const data = (await res.json()) as { id?: string }
+        return NextResponse.json({ ok: true, reference: data.id || reference })
+      }
+      console.warn(`[api/contact] backend returned HTTP ${res.status}, falling back`)
+    } catch (error) {
+      console.warn('[api/contact] backend unreachable, falling back:', error)
+    }
+  }
+
   try {
     await deliverSubmission({
       kind: 'contact',

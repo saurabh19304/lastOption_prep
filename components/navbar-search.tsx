@@ -25,6 +25,8 @@ import {
   subjectHref,
   type DemoSubject,
 } from '@/lib/subjects'
+import { searchSubjectsLive } from '@/lib/api/public-client'
+import type { ApiSubjectListItem } from '@/lib/api/backend-types'
 
 const RECENT_KEY = 'lastoption_recent_subjects'
 
@@ -124,10 +126,31 @@ export function NavbarSearch() {
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [recentCodes, setRecentCodes] = useState<string[]>([])
+  const [liveSubjects, setLiveSubjects] = useState<ApiSubjectListItem[] | null>(null)
 
   useEffect(() => {
     setRecentCodes(readRecentCodes())
   }, [])
+
+  // Debounced live backend search (gracefully falls back to local catalog when offline)
+  useEffect(() => {
+    const trimmed = query.trim()
+    if (!trimmed) {
+      setLiveSubjects(null)
+      return
+    }
+    let cancelled = false
+    const timer = window.setTimeout(async () => {
+      const res = await searchSubjectsLive(trimmed)
+      if (!cancelled) {
+        setLiveSubjects(res ? res.results : null)
+      }
+    }, 200)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [query])
 
   // Global keyboard shortcuts: `/` and `⌘K` / `Ctrl+K`
   useEffect(() => {
@@ -211,14 +234,24 @@ export function NavbarSearch() {
       return [...recent, ...popular]
     }
 
-    const subjectMatches: ResultRow[] = searchSubjects(trimmed, 5).map((s) => ({
-      key: `sub-${s.code}`,
-      href: subjectHref(s.code),
-      subjectCode: s.code,
-      primary: s.name,
-      meta: `${s.branch} · Sem ${s.semester}`,
-      group: 'subjects' as const,
-    }))
+    const subjectMatches: ResultRow[] =
+      liveSubjects && liveSubjects.length > 0
+        ? liveSubjects.slice(0, 5).map((s) => ({
+            key: `live-${s.slug}`,
+            href: `/rgpv/${s.canonicalBranchSlug}/sem-${s.canonicalSemester}/${s.slug}`,
+            subjectCode: s.code,
+            primary: s.title,
+            meta: `${s.canonicalBranchSlug.toUpperCase()} · Sem ${s.canonicalSemester}`,
+            group: 'subjects' as const,
+          }))
+        : searchSubjects(trimmed, 5).map((s) => ({
+            key: `sub-${s.code}`,
+            href: subjectHref(s.code),
+            subjectCode: s.code,
+            primary: s.name,
+            meta: `${s.branch} · Sem ${s.semester}`,
+            group: 'subjects' as const,
+          }))
 
     const questionMatches: ResultRow[] = searchQuestions(trimmed, 3).map((q) => ({
       key: `q-${q.id}`,
@@ -230,7 +263,7 @@ export function NavbarSearch() {
     }))
 
     return [...subjectMatches, ...questionMatches]
-  }, [query, recentCodes])
+  }, [query, recentCodes, liveSubjects])
 
   useEffect(() => {
     setActiveIndex(0)

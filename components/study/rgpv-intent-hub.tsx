@@ -5,10 +5,10 @@ import { ObsidianCard, ObsidianCardGroup } from '@/components/ui/obsidian-surfac
 import {
   BRANCHES,
   SEMESTERS,
-  getSubjectsFor,
-  isSubjectCurated,
+  type SemesterId,
   type StudyTab,
 } from '@/lib/data/study-catalog'
+import { getLiveAllBranchDetails } from '@/lib/api/catalog-adapter'
 import { buildStudyUrl } from '@/lib/study-navigation'
 import { cn } from '@/lib/utils'
 
@@ -69,8 +69,10 @@ export function getIntentMeta(intent: StudyTab) {
   return INTENT_META[intent]
 }
 
-export function RgpvIntentHub({ intent }: { intent: StudyTab }) {
+export async function RgpvIntentHub({ intent }: { intent: StudyTab }) {
   const meta = INTENT_META[intent]
+  const liveBranchDetails = await getLiveAllBranchDetails()
+  const detailBySlug = new Map(liveBranchDetails.map((d) => [d.branch.slug, d]))
 
   return (
     <main className="min-h-screen bg-background pb-20 pt-24">
@@ -112,10 +114,9 @@ export function RgpvIntentHub({ intent }: { intent: StudyTab }) {
         {/* Branch -> Semester -> Subject index */}
         <div className="mt-10 space-y-12">
           {BRANCHES.map((branch) => {
-            const hasAny = branch.semesters.some(
-              (semId) => getSubjectsFor(branch.id, semId).length > 0,
-            )
-            if (!hasAny) return null
+            const branchDetail = detailBySlug.get(branch.id)
+            const hasAny = branchDetail?.semesters.some((sem) => sem.subjects.length > 0) ?? false
+            if (!hasAny || !branchDetail) return null
 
             return (
               <section key={branch.id} id={branch.id}>
@@ -135,11 +136,12 @@ export function RgpvIntentHub({ intent }: { intent: StudyTab }) {
                 </div>
 
                 <ObsidianCardGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {branch.semesters.map((semId) => {
-                    const subjects = [...getSubjectsFor(branch.id, semId)].sort(
-                      (a, b) => Number(isSubjectCurated(b)) - Number(isSubjectCurated(a)),
+                  {branchDetail.semesters.map((semRow) => {
+                    const subjects = [...semRow.subjects].sort(
+                      (a, b) => Number(b.papersChecked > 0) - Number(a.papersChecked > 0),
                     )
                     if (!subjects.length) return null
+                    const semId = `sem-${semRow.semester}` as SemesterId
                     const sem = SEMESTERS[semId]
 
                     return (
@@ -153,11 +155,11 @@ export function RgpvIntentHub({ intent }: { intent: StudyTab }) {
                           href={`/rgpv/${branch.id}/${semId}`}
                           className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground hover:text-primary"
                         >
-                          {sem.label}
+                          {sem?.label ?? `Semester ${semRow.semester}`}
                         </Link>
                         <ul className="mt-3 space-y-1">
                           {subjects.map((subject) => {
-                            const ready = isSubjectCurated(subject)
+                            const ready = subject.papersChecked > 0 || subject.repeatRatePercent > 0
                             return (
                               <li key={subject.code}>
                                 <Link

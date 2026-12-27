@@ -431,4 +431,26 @@ export async function getLiveTimetable(
   return { entries: [] }
 }
 
+export async function getLivePanicSubjects(): Promise<StudySubject[]> {
+  const manifest = await getLiveSitemapManifest()
+  if (manifest.subjects.length === 0) {
+    return []
+  }
+  const results = await Promise.all(
+    manifest.subjects.map((item) => getLiveSubject(item.slug)),
+  )
+  return results.filter(
+    (subject): subject is StudySubject =>
+      subject !== null && subject.questions.length > 0,
+  )
+}
+
+export async function getLiveAllBranchDetails(): Promise<ApiBranchDetail[]> {
+  const branches = await getLiveBranches()
+  const details = await Promise.all(
+    branches.map((branch) => getLiveBranchDetail(branch.slug)),
+  )
+  return details.filter((d): d is ApiBranchDetail => d !== null)
+}
+
 export { STUDY_SUBJECTS }

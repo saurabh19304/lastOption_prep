@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Maximize2, Printer, X } from 'lucide-react'
+import { Maximize2, Printer, X, ZoomIn, ZoomOut } from 'lucide-react'
 import type { DiagramAsset } from '@/lib/data/study-catalog'
 import { cn } from '@/lib/utils'
 
@@ -9,18 +9,26 @@ export interface DiagramFigureProps {
   diagram: DiagramAsset
   className?: string
   compact?: boolean
+  fullWidth?: boolean
 }
+
+const ZOOM_STEPS = [1, 1.5, 2, 2.5] as const
 
 export function DiagramFigure({
   diagram,
   className,
   compact = false,
+  fullWidth = false,
 }: DiagramFigureProps) {
   const [open, setOpen] = useState(false)
   const [rawPaperView, setRawPaperView] = useState(false)
+  const [zoom, setZoom] = useState<number>(0) // 0 = Fit to screen, otherwise scale multiplier
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      setZoom(0)
+      return
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false)
     }
@@ -48,14 +56,22 @@ export function DiagramFigure({
     }
 
     if (diagram.src) {
+      const isZoomed = inModal && zoom > 0
       return (
         <img
           src={diagram.src}
           alt={diagram.alt}
           loading={inModal ? 'eager' : 'lazy'}
+          style={isZoomed ? { width: `${zoom * 100}%`, maxWidth: 'none' } : undefined}
           className={cn(
-            'mx-auto h-auto w-full object-contain',
-            inModal ? 'max-h-[74vh]' : 'max-h-[26rem]',
+            'mx-auto h-auto object-contain',
+            isZoomed
+              ? 'block'
+              : inModal
+                ? 'w-full max-h-[74vh]'
+                : fullWidth
+                  ? 'w-full'
+                  : 'w-full max-h-[26rem]',
           )}
         />
       )
@@ -155,7 +171,48 @@ export function DiagramFigure({
                   {diagram.caption}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                {diagram.src ? (
+                  <div className="flex items-center gap-1 rounded-lg border border-[var(--world-border)] bg-[var(--world-elevated)] p-0.5 font-mono text-[11px] text-[var(--world-text)]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setZoom((prev) => {
+                          if (prev === 0) return 0
+                          const idx = ZOOM_STEPS.findIndex((s) => s >= prev)
+                          return idx <= 0 ? 0 : (ZOOM_STEPS[idx - 1] ?? 0)
+                        })
+                      }}
+                      disabled={zoom === 0}
+                      aria-label="Zoom out"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-[var(--world-surface)] disabled:opacity-40"
+                    >
+                      <ZoomOut aria-hidden="true" className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setZoom((prev) => (prev === 0 ? 1.5 : 0))}
+                      className="min-w-[46px] rounded-md px-1.5 py-1 text-center transition-colors hover:bg-[var(--world-surface)]"
+                      title="Toggle Fit / 150%"
+                    >
+                      {zoom === 0 ? 'Fit' : `${Math.round(zoom * 100)}%`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setZoom((prev) => {
+                          const next = ZOOM_STEPS.find((s) => s > prev)
+                          return next ?? ZOOM_STEPS[ZOOM_STEPS.length - 1]
+                        })
+                      }}
+                      disabled={zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]}
+                      aria-label="Zoom in"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors hover:bg-[var(--world-surface)] disabled:opacity-40"
+                    >
+                      <ZoomIn aria-hidden="true" className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : null}
                 {diagram.renderMode === 'line-art' && diagram.src ? (
                   <button
                     type="button"
@@ -184,14 +241,14 @@ export function DiagramFigure({
               </div>
             </div>
 
-            <div className="p-4 sm:p-6">
+            <div className="max-h-[78vh] overflow-auto p-4 sm:p-6">
               <div
                 data-invert={
                   diagram.renderMode === 'line-art' && !rawPaperView
                     ? 'true'
                     : 'false'
                 }
-                className={cn(surfaceClass, 'mx-auto')}
+                className={cn(surfaceClass, 'mx-auto', zoom > 0 && 'overflow-x-auto')}
               >
                 {renderGraphic(true)}
               </div>

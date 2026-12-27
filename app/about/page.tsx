@@ -14,7 +14,8 @@ import {
   jsonLdGraph,
   webPageSchema,
 } from '@/lib/seo'
-import { TEAM, getMemberLinks } from '@/lib/team'
+import { getLiveTeam, type LiveTeamMember } from '@/lib/api/team-adapter'
+import { getMemberLinks } from '@/lib/team'
 import { REPO_URL, SITE_URL } from '@/lib/site'
 
 const ABOUT_TITLE =
@@ -63,7 +64,7 @@ const PROOF = [
   },
 ]
 
-function buildJsonLd() {
+function buildJsonLd(members: LiveTeamMember[]) {
   return jsonLdGraph([
     webPageSchema({
       path: '/about',
@@ -75,16 +76,21 @@ function buildJsonLd() {
       { name: 'Home', path: '/' },
       { name: 'About LastOption', path: '/about' },
     ]),
-    ...TEAM.map((member) => {
+    ...members.map((member) => {
       const sameAs = getMemberLinks(member)
         .filter((link) => link.label !== 'Portfolio')
         .map((link) => link.href)
+      const imageUrl = member.photo
+        ? member.photo.startsWith('http')
+          ? member.photo
+          : `${SITE_URL}${member.photo}`
+        : undefined
       return {
         '@type': 'Person',
         name: member.name,
         jobTitle: member.role,
         description: `${member.ownership} ${member.bio}`,
-        ...(member.photo ? { image: `${SITE_URL}${member.photo}` } : {}),
+        ...(imageUrl ? { image: imageUrl } : {}),
         ...(member.links.website ? { url: member.links.website } : {}),
         ...(sameAs.length > 0 ? { sameAs } : {}),
         worksFor: { '@id': `${SITE_URL}/#organization` },
@@ -93,12 +99,15 @@ function buildJsonLd() {
   ])
 }
 
-const ABOUT_JSON_LD = buildJsonLd()
+export const revalidate = 300
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const liveTeam = await getLiveTeam()
+  const jsonLd = buildJsonLd(liveTeam)
+
   return (
     <main className="page-enter w-full overflow-x-clip pb-24 lg:pb-0">
-      <JsonLd data={ABOUT_JSON_LD} />
+      <JsonLd data={jsonLd} />
 
       {/* ── Editorial hero ─────────────────────────────────────────────── */}
       <section className="relative border-b border-border/60">
@@ -294,7 +303,7 @@ export default function AboutPage() {
         id="team"
         className="relative scroll-mt-24 border-b border-border/60"
       >
-        <TeamRoster />
+        <TeamRoster members={liveTeam} />
       </section>
 
       {/* ── Quiet closing strip ────────────────────────────────────────── */}

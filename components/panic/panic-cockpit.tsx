@@ -17,16 +17,11 @@ import {
 import { ThemeToggle } from '@/components/theme-toggle'
 import { ReportPopover } from '@/components/feedback/report-popover'
 import { cn } from '@/lib/utils'
-import {
-  getCuratedSubjects,
-  type StudySubject,
-} from '@/lib/data/study-catalog'
+import { type StudySubject } from '@/lib/data/study-catalog'
 import { buildStudyUrl } from '@/lib/study-navigation'
 
 const PROGRESS_KEY = 'lastoption_progress_v1'
 const HOUR_BUDGETS = [3, 6, 8, 12] as const
-// Panic Mode only ranks fully analyzed subjects; stubs have no questions yet.
-const PANIC_SUBJECTS = getCuratedSubjects()
 
 export type PanicMode = 'panic' | 'safe-pass' | 'mst'
 
@@ -92,6 +87,7 @@ function formatMins(total: number) {
 }
 
 interface PanicCockpitProps {
+  subjects: StudySubject[]
   initialCourse: string
   initialMode: PanicMode
   initialHours: number
@@ -99,11 +95,13 @@ interface PanicCockpitProps {
 }
 
 export function PanicCockpit({
+  subjects,
   initialCourse,
   initialMode,
   initialHours,
   initialSkipUnits,
 }: PanicCockpitProps) {
+  const PANIC_SUBJECTS = subjects
   const router = useRouter()
   const [courseSlug, setCourseSlug] = useState(initialCourse)
   const [mode, setMode] = useState<PanicMode>(initialMode)
@@ -130,7 +128,7 @@ export function PanicCockpit({
           s.slug === courseSlug.toLowerCase() ||
           s.code.toLowerCase() === courseSlug.toLowerCase(),
       ) ?? PANIC_SUBJECTS[0],
-    [courseSlug],
+    [PANIC_SUBJECTS, courseSlug],
   )
 
   const toggleSkipUnit = (u: number) => {

@@ -48,26 +48,33 @@ const RESOURCE_DOORS: readonly {
  */
 export function HeroLaunchDock({ className }: { className?: string }) {
   return (
-    <nav
-      aria-label="Study resources"
-      className={cn('w-full border-y border-border text-left', className)}
-    >
-      <ul className="divide-y divide-border">
+    <nav aria-label="Study resources" className={cn('w-full text-left', className)}>
+      <div className="mb-2.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+        <span>Study Desk</span>
+        <span>4 Sections</span>
+      </div>
+
+      <ul className="divide-y divide-border border-y border-border">
         {RESOURCE_DOORS.map((door) => (
           <li key={door.tab}>
             <Link
               href={door.href}
-              className="group flex items-center justify-between gap-4 py-4 transition-colors duration-150 sm:py-5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+              className="group relative flex items-center justify-between gap-4 py-4 pl-3 pr-1 transition-colors duration-150 hover:bg-surface/35 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary sm:py-5"
             >
-              <span className="flex min-w-0 items-baseline gap-4 sm:gap-5">
-                <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground transition-colors duration-150 group-hover:text-primary">
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-2 left-0 w-[2px] origin-center scale-y-0 rounded-full bg-primary transition-transform duration-150 group-hover:scale-y-100"
+              />
+
+              <span className="flex min-w-0 items-center gap-4 sm:gap-5">
+                <span className="w-10 shrink-0 font-editorial text-3xl italic leading-none text-muted-foreground/60 transition-colors duration-150 group-hover:text-primary sm:w-11 sm:text-[34px]">
                   {door.index}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[17px] font-semibold tracking-[-0.015em] text-foreground transition-colors duration-150 group-hover:text-primary sm:text-[18px]">
+                  <span className="block text-[17.5px] font-semibold tracking-[-0.015em] text-foreground transition-colors duration-150 group-hover:text-primary sm:text-[19px]">
                     {door.title}
                   </span>
-                  <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+                  <span className="mt-0.5 block truncate text-[13px] text-muted-foreground sm:text-[13.5px]">
                     {door.subtitle}
                   </span>
                 </span>

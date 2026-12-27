@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { PanicCockpit, type PanicMode } from '@/components/panic/panic-cockpit'
 import { JsonLd } from '@/components/seo/json-ld'
+import { getLivePanicSubjects } from '@/lib/api/catalog-adapter'
 import {
   breadcrumbSchema,
   buildMetadata,
@@ -59,6 +60,8 @@ const PANIC_JSON_LD = jsonLdGraph([
   ]),
 ])
 
+export const revalidate = 300
+
 export default async function PanicPage({
   searchParams,
 }: {
@@ -70,8 +73,11 @@ export default async function PanicPage({
     skip?: string
   }>
 }) {
-  const sp = await searchParams
-  const initialCourse = sp.course ?? 'cs-701'
+  const [sp, liveSubjects] = await Promise.all([
+    searchParams,
+    getLivePanicSubjects(),
+  ])
+  const initialCourse = sp.course ?? liveSubjects[0]?.slug ?? 'cs-701'
   const initialMode: PanicMode = VALID_MODES.includes(sp.mode as PanicMode)
     ? (sp.mode as PanicMode)
     : 'panic'
@@ -88,6 +94,7 @@ export default async function PanicPage({
     <>
       <JsonLd data={PANIC_JSON_LD} />
       <PanicCockpit
+        subjects={liveSubjects}
         initialCourse={initialCourse}
         initialMode={initialMode}
         initialHours={initialHours}

@@ -6,10 +6,13 @@ import { JsonLd } from '@/components/seo/json-ld'
 import { Container } from '@/components/ui/section'
 import { ObsidianCard, ObsidianCardGroup } from '@/components/ui/obsidian-surface'
 import {
+  getLiveSemesterDetail,
+  mapApiSubjectListItemToStub,
+} from '@/lib/api/catalog-adapter'
+import {
   BRANCHES,
   SEMESTERS,
   getBranchById,
-  getSubjectsFor,
   isSubjectCurated,
 } from '@/lib/data/study-catalog'
 import { buildMetadata, jsonLdGraph, webPageSchema } from '@/lib/seo'
@@ -20,8 +23,8 @@ import {
   normalizeSemSlug,
 } from '@/lib/study-navigation'
 
-export const revalidate = 86400
-export const dynamicParams = false
+export const revalidate = 300
+export const dynamicParams = true
 
 export function generateStaticParams() {
   return BRANCHES.flatMap((branch) =>
@@ -45,7 +48,8 @@ export async function generateMetadata({
   if (!branch || !sem) return { title: 'Semester Not Found | LastOption' }
 
   const title = `RGPV ${branch.shortLabel} ${sem.label} — Subjects, PYQs & Important Questions`
-  const subjects = getSubjectsFor(branch.id, sem.id)
+  const liveSem = await getLiveSemesterDetail(branch.id, sem.id)
+  const subjects = liveSem ? liveSem.subjects.map(mapApiSubjectListItemToStub) : []
   const empty = subjects.length === 0
   const description = empty
     ? `RGPV ${branch.shortLabel} ${sem.label} papers are being indexed — no analyzed subjects are published for this semester yet. Request priority or send papers via feedback.`
@@ -78,7 +82,8 @@ export default async function RgpvSemesterDirectoryPage({
   const sem = SEMESTERS[semId]
   if (!branch || !sem || !branch.semesters.includes(semId)) notFound()
 
-  const subjects = getSubjectsFor(branchId, semId)
+  const liveSem = await getLiveSemesterDetail(branchId, semId)
+  const subjects = liveSem ? liveSem.subjects.map(mapApiSubjectListItemToStub) : []
 
   const jsonLd = jsonLdGraph([
     webPageSchema({

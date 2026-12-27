@@ -39,6 +39,37 @@ export async function POST(request: Request) {
   }
 
   const reference = createReference('F')
+  const backendUrl = process.env.BACKEND_API_URL?.trim().replace(/\/+$/, '')
+
+  if (backendUrl) {
+    try {
+      const semMatch = parsed.data.semester.match(/([1-8])/)
+      const semester = semMatch ? Number(semMatch[1]) : undefined
+      const res = await fetch(`${backendUrl}/v1/public/feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          category: parsed.data.category,
+          subjectCode: parsed.data.subjectCode || undefined,
+          branchSlug: parsed.data.branch || undefined,
+          semester,
+          message: parsed.data.message,
+          reporterEmail: parsed.data.email || undefined,
+          pageUrl: parsed.data.source,
+          website: '',
+        }),
+        signal: AbortSignal.timeout(4000),
+      })
+      if (res.ok) {
+        const data = (await res.json()) as { id?: string }
+        return NextResponse.json({ ok: true, reference: data.id || reference })
+      }
+      console.warn(`[api/feedback] backend returned HTTP ${res.status}, falling back`)
+    } catch (error) {
+      console.warn('[api/feedback] backend unreachable, falling back:', error)
+    }
+  }
+
   try {
     await deliverSubmission({
       kind: 'feedback',

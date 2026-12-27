@@ -5,18 +5,22 @@ import { ChevronRight } from 'lucide-react'
 import { JsonLd } from '@/components/seo/json-ld'
 import { Container } from '@/components/ui/section'
 import {
+  getLiveBranchDetail,
+  mapApiSubjectListItemToStub,
+} from '@/lib/api/catalog-adapter'
+import {
   BRANCHES,
   SEMESTERS,
   getBranchById,
-  getSubjectsFor,
   isSubjectCurated,
+  type SemesterId,
 } from '@/lib/data/study-catalog'
 import { buildMetadata, jsonLdGraph, webPageSchema } from '@/lib/seo'
 import { buildBreadcrumbJsonLd } from '@/lib/seo/rgpv-schema'
 import { buildStudyUrl, normalizeBranchSlug } from '@/lib/study-navigation'
 
-export const revalidate = 86400
-export const dynamicParams = false
+export const revalidate = 300
+export const dynamicParams = true
 
 export function generateStaticParams() {
   return BRANCHES.map((branch) => ({ branch: branch.id }))
@@ -57,6 +61,17 @@ export default async function RgpvBranchHubPage({
 
   const branch = getBranchById(branchId)
   if (!branch) notFound()
+
+  const liveBranch = await getLiveBranchDetail(branchId)
+  const subjectsBySem = new Map<SemesterId, ReturnType<typeof mapApiSubjectListItemToStub>[]>()
+  if (liveBranch) {
+    for (const semGroup of liveBranch.semesters) {
+      subjectsBySem.set(
+        `sem-${semGroup.semester}` as SemesterId,
+        semGroup.subjects.map(mapApiSubjectListItemToStub),
+      )
+    }
+  }
 
   const jsonLd = jsonLdGraph([
     webPageSchema({
@@ -115,7 +130,7 @@ export default async function RgpvBranchHubPage({
         <div className="mt-10 space-y-10">
           {branch.semesters.map((semId) => {
             const sem = SEMESTERS[semId]
-            const subjects = getSubjectsFor(branch.id, semId)
+            const subjects = subjectsBySem.get(semId) ?? []
 
             return (
               <section key={semId} id={semId}>

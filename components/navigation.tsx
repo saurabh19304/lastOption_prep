@@ -80,15 +80,15 @@ export function Navigation() {
             : 'border-b border-transparent bg-transparent',
         )}
       >
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2" aria-label="lastoption home">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:justify-center lg:gap-8">
+          <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="lastoption home">
             <Logo variant="auto" width={32} height={32} />
             <span className="text-base font-semibold tracking-tight text-foreground">
               lastoption
             </span>
           </Link>
 
-          <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="Primary">
+          <nav className="hidden h-full items-center justify-center gap-1 lg:flex" aria-label="Primary">
             <NavBrowseMenu />
             {primaryLinks.map((link) => {
               const isActive = pathname === link.href
@@ -136,15 +136,9 @@ export function Navigation() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center justify-end gap-2">
             <NavbarSearch />
             <ThemeToggle />
-            <Link
-              href="/rgpv"
-              className="nav-study-btn hidden h-9 items-center whitespace-nowrap rounded-lg border border-[#E0A96D]/35 bg-[#211A16] px-3 text-sm font-medium text-[#E0A96D] transition-colors hover:border-[#E0A96D]/55 hover:bg-[#2A211B] sm:inline-flex"
-            >
-              Study Mode
-            </Link>
             <Link
               href="/panic"
               className="group relative hidden items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:inline-flex"
