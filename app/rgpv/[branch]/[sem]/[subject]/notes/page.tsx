@@ -10,7 +10,6 @@ import {
   BRANCHES,
   SEMESTERS,
   STUDY_SUBJECTS,
-  isSubjectCurated,
 } from '@/lib/data/study-catalog'
 import {
   buildBreadcrumbJsonLd,
@@ -58,7 +57,7 @@ export default async function SubjectNotesPage({
   const subject = await getLiveSubject(normalizeSubjectSlug(rawSubject))
   if (!subject || subject.branchId !== branch || subject.semId !== sem) notFound()
 
-  const curated = isSubjectCurated(subject)
+  const curated = subject.revisionBlocks.length > 0
   const branchShort =
     BRANCHES.find((b) => b.id === subject.branchId)?.shortLabel ??
     subject.branchId.toUpperCase()

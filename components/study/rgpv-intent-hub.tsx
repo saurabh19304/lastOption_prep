@@ -1,7 +1,10 @@
 import Link from 'next/link'
-import { ArrowRight, BookOpen, FileText, ListChecks, Sparkles } from 'lucide-react'
+import { BookOpen, FileText, ListChecks, Sparkles } from 'lucide-react'
 import { Container } from '@/components/ui/section'
-import { ObsidianCard, ObsidianCardGroup } from '@/components/ui/obsidian-surface'
+import {
+  RgpvIntentFilter,
+  type HubBranchGroup,
+} from '@/components/study/rgpv-intent-filter'
 import {
   BRANCHES,
   SEMESTERS,
@@ -9,7 +12,6 @@ import {
   type StudyTab,
 } from '@/lib/data/study-catalog'
 import { getLiveAllBranchDetails } from '@/lib/api/catalog-adapter'
-import { buildStudyUrl } from '@/lib/study-navigation'
 import { cn } from '@/lib/utils'
 
 const INTENT_META: Record<
@@ -74,6 +76,41 @@ export async function RgpvIntentHub({ intent }: { intent: StudyTab }) {
   const liveBranchDetails = await getLiveAllBranchDetails()
   const detailBySlug = new Map(liveBranchDetails.map((d) => [d.branch.slug, d]))
 
+  const hubBranches: HubBranchGroup[] = []
+  for (const branch of BRANCHES) {
+    const branchDetail = detailBySlug.get(branch.id)
+    if (!branchDetail) continue
+    const semesters = branchDetail.semesters
+      .filter((semRow) => semRow.subjects.length > 0)
+      .map((semRow) => {
+        const semId = `sem-${semRow.semester}` as SemesterId
+        const sem = SEMESTERS[semId]
+        return {
+          semId,
+          semester: semRow.semester,
+          label: sem?.label ?? `Semester ${semRow.semester}`,
+          subjects: [...semRow.subjects]
+            .sort((a, b) => Number(b.papersChecked > 0) - Number(a.papersChecked > 0))
+            .map((s) => ({
+              slug: s.slug,
+              code: s.code,
+              title: s.title,
+              papersChecked: s.papersChecked,
+              repeatRatePercent: s.repeatRatePercent,
+            })),
+        }
+      })
+
+    if (semesters.length > 0) {
+      hubBranches.push({
+        id: branch.id,
+        shortLabel: branch.shortLabel,
+        label: branch.label,
+        semesters,
+      })
+    }
+  }
+
   return (
     <main className="min-h-screen bg-background pb-20 pt-24">
       <Container className="max-w-6xl">
@@ -111,106 +148,7 @@ export async function RgpvIntentHub({ intent }: { intent: StudyTab }) {
           })}
         </nav>
 
-        {/* Branch -> Semester -> Subject index */}
-        <div className="mt-10 space-y-12">
-          {BRANCHES.map((branch) => {
-            const branchDetail = detailBySlug.get(branch.id)
-            const hasAny = branchDetail?.semesters.some((sem) => sem.subjects.length > 0) ?? false
-            if (!hasAny || !branchDetail) return null
-
-            return (
-              <section key={branch.id} id={branch.id}>
-                <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-border/60 pb-2">
-                  <Link
-                    href={`/rgpv/${branch.id}`}
-                    className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground hover:text-primary"
-                  >
-                    {branch.label}
-                  </Link>
-                  <Link
-                    href={`/rgpv/${branch.id}`}
-                    className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-primary"
-                  >
-                    View branch hub →
-                  </Link>
-                </div>
-
-                <ObsidianCardGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {branchDetail.semesters.map((semRow) => {
-                    const subjects = [...semRow.subjects].sort(
-                      (a, b) => Number(b.papersChecked > 0) - Number(a.papersChecked > 0),
-                    )
-                    if (!subjects.length) return null
-                    const semId = `sem-${semRow.semester}` as SemesterId
-                    const sem = SEMESTERS[semId]
-
-                    return (
-                      <ObsidianCard
-                        key={semId}
-                        tone="neutral"
-                        showGridTexture={false}
-                        innerClassName="p-4"
-                      >
-                        <Link
-                          href={`/rgpv/${branch.id}/${semId}`}
-                          className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground hover:text-primary"
-                        >
-                          {sem?.label ?? `Semester ${semRow.semester}`}
-                        </Link>
-                        <ul className="mt-3 space-y-1">
-                          {subjects.map((subject) => {
-                            const ready = subject.papersChecked > 0 || subject.repeatRatePercent > 0
-                            return (
-                              <li key={subject.code}>
-                                <Link
-                                  href={buildStudyUrl({
-                                    branch: branch.id,
-                                    sem: semId,
-                                    subject: subject.slug,
-                                    tab: intent,
-                                  })}
-                                  className={cn(
-                                    'group flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-background',
-                                    !ready && 'opacity-70 hover:opacity-100',
-                                  )}
-                                >
-                                  <span className="min-w-0 flex-1 truncate">
-                                    <span className="mr-2 font-mono text-xs font-semibold tabular-nums text-primary">
-                                      {subject.code}
-                                    </span>
-                                    <span className="text-foreground">
-                                      {subject.title}
-                                    </span>
-                                  </span>
-                                  <span className="flex shrink-0 items-center gap-1.5">
-                                    <span
-                                      className={cn(
-                                        'rounded px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em]',
-                                        ready
-                                          ? 'bg-primary/12 text-primary'
-                                          : 'border border-border text-muted-foreground',
-                                      )}
-                                    >
-                                      {ready ? 'Ready' : 'Indexing'}
-                                    </span>
-                                    <ArrowRight
-                                      aria-hidden="true"
-                                      className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                                    />
-                                  </span>
-                                </Link>
-                              </li>
-                            )
-                          })}
-                        </ul>
-                      </ObsidianCard>
-                    )
-                  })}
-                </ObsidianCardGroup>
-              </section>
-            )
-          })}
-        </div>
+        <RgpvIntentFilter branches={hubBranches} intent={intent} />
       </Container>
     </main>
   )
