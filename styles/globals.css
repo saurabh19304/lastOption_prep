@@ -1,0 +1,769 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================
+   Ember Dark Tokens (B) — [DECIDED]
+   ========================================= */
+
+/* =========================================
+   Hover Effects Animations
+   ========================================= */
+
+/* Border Beam animation - constant-speed perimeter travel via offset-path */
+@keyframes border-beam-travel {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* Slow rotation for watch-dial backdrop */
+@keyframes rotateSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   Hero Backdrop Animations
+   ========================================= */
+@keyframes gridPulse {
+  0%, 100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes grid-beam-x {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  15%, 70% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(100vw);
+    opacity: 0;
+  }
+}
+
+@keyframes grid-beam-y {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15%, 70% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+
+.border-beam-ring {
+  padding: var(--beam-thickness, 1.5px);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.border-beam-comet {
+  offset-path: rect(0 auto auto 0 round var(--beam-radius, 0.75rem));
+  offset-rotate: auto;
+  animation: border-beam-travel var(--beam-duration, 7s) linear infinite;
+}
+:root {
+  --radius: 0.5rem;
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* Ember surface tokens
+     NOTE: these are bare HSL channels (H S% L%), which is what
+     `hsl(var(--token))` and `hsl(var(--token) / <alpha>)` expect. */
+  --background: 20 12% 5%;             /* #0E0C0B */
+  --surface: 23 18% 9%;                /* #1A1512 */
+  --foreground: 30 33% 93%;            /* #F3EDE7 */
+  --muted-foreground: 30 12% 59%;      /* #A39689 */
+  --border: 26 19% 14%;                /* #2B231D */
+  --input: 26 19% 14%;
+  --ring: 17 100% 64%;                 /* #FF7A45 */
+
+  /* Primary — Ember orange */
+  --primary: 17 100% 64%;              /* #FF7A45 */
+  --primary-foreground: 20 12% 5%;     /* #0E0C0B */
+
+  --card: 23 18% 9%;                   /* #1A1512 */
+  --card-foreground: 30 33% 93%;
+  --popover: 23 18% 9%;
+  --popover-foreground: 30 33% 93%;
+
+  /* Secondary */
+  --secondary: 26 19% 14%;
+  --secondary-foreground: 30 33% 93%;
+
+  /* Muted */
+  --muted: 26 19% 14%;
+  --muted-foreground: 30 12% 59%;
+
+  /* Destructive */
+  --destructive: 0 84% 60%;            /* #ef4444 */
+  --destructive-foreground: 30 33% 93%;
+
+  /* Accent (repeat badge yellow) */
+  --accent: 42 100% 70%;               /* #FFD166 */
+  --accent-foreground: 20 12% 5%;
+
+  /* Focus ring width */
+  --ring-offset-width: 2px;
+  --ring-offset-color: var(--background);
+}
+
+/* Legacy font aliases.
+   IMPORTANT: --font-display / --font-editorial / --font-ui / --font-mono are
+   owned by next/font (lib/fonts.ts) and applied on <html>. Do not redeclare
+   them here — doing so overrides next/font's metric-matched fallback and
+   causes layout shift while the webfont swaps in. */
+:root {
+  --font-geist: var(--font-ui);
+  --font-geist-mono: var(--font-mono);
+}
+
+/* =========================================
+   Base styles
+   ========================================= */
+*, *::before, *::after {
+  border-width: 0;
+  border-style: solid;
+  border-color: hsl(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  line-height: 1.5;
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: hsl(var(--foreground));
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+code, pre, kbd, .font-mono {
+  font-family: var(--font-mono);
+}
+
+/* =========================================
+   Reduced motion — respect user preference
+   ========================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =========================================
+   Scrollbar
+   ========================================= */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: var(--radius-md);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
+
+/* =========================================
+   Focus styles
+   ========================================= */
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* =========================================
+   Selection
+   ========================================= */
+::selection {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* =========================================
+   Top-Down Horizon Wipe — View Transitions API
+   ========================================= */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Freeze CSS transitions during snapshot capture so colors never muddy mid-wipe */
+html[data-theme-switching="true"] *,
+html[data-theme-switching="true"] *::before,
+html[data-theme-switching="true"] *::after {
+  transition: none !important;
+}
+
+/* =========================================
+   Scoped 3-World Theme Tokens (Additive Only)
+   Landing tokens above remain untouched.
+   ========================================= */
+[data-world="study"] {
+  --world-bg: #100D0B;
+  --world-surface: #181310;
+  --world-elevated: #211A16;
+  --world-text: #F3ECE2;
+  --world-muted: #A89B8C;
+  --world-accent: #E0A96D;
+  --world-accent-soft: rgba(224, 169, 109, 0.13);
+  --world-accent-border: rgba(224, 169, 109, 0.30);
+  --world-mastery: #7FB685;
+  --world-border: rgba(243, 236, 226, 0.09);
+  --world-border-strong: rgba(243, 236, 226, 0.16);
+}
+
+html.light [data-world="study"] {
+  --world-bg: #F7F3EC;
+  --world-surface: #EFE9DF;
+  --world-elevated: #FCFBF8;
+  --world-text: #231A14;
+  --world-muted: #6E5D50;
+  --world-accent: #9A5B25;
+  --world-accent-soft: rgba(154, 91, 37, 0.10);
+  --world-accent-border: rgba(154, 91, 37, 0.25);
+  --world-mastery: #2F6F4E;
+  --world-border: rgba(35, 26, 20, 0.10);
+  --world-border-strong: rgba(35, 26, 20, 0.18);
+}
+
+[data-world="panic"] {
+  --world-bg: #080707;
+  --world-surface: #141110;
+  --world-elevated: #1B1715;
+  --world-accent: #FF5A36;
+  --world-amber: #F59E0B;
+  --world-done: #22C55E;
+  --world-border: rgba(245, 242, 235, 0.10);
+}
+
+html.light [data-world="panic"] {
+  --world-bg: #F5F3EF;
+  --world-surface: #ECE8E1;
+  --world-elevated: #FFFFFF;
+  --world-accent: #D9381E;
+  --world-amber: #B45309;
+  --world-done: #15803D;
+  --world-border: rgba(28, 25, 23, 0.12);
+}
+
+/* =========================================
+   Typography Utilities
+   Declared in the components layer so Tailwind utilities
+   (text-[0.65rem], tracking-[0.2em], …) can still override them.
+   ========================================= */
+@layer components {
+  /* Text kicker - uppercase mono ticker */
+  .text-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* Numbers with consistent tabular lining */
+  .num-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* =========================================
+   Utility Pages — Material Tokens, Forms & Legal Prose
+   (Dark defaults only; light overrides live in light-theme.css)
+   ========================================= */
+
+@keyframes lo-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: lo-page-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Top-lit obsidian panel ------------------------------------------------ */
+.lo-panel {
+  background: linear-gradient(180deg, #211D1A 0%, #151210 100%);
+  border: 1px solid rgba(245, 242, 235, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 50px -30px rgba(0, 0, 0, 0.9);
+}
+
+/* Coral border glow — interactive cards only ---------------------------- */
+.lo-panel-glow {
+  transition:
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lo-panel-glow:hover,
+.lo-panel-glow:focus-within {
+  border-color: rgba(255, 90, 54, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 90, 54, 0.16),
+    0 24px 60px -28px rgba(255, 90, 54, 0.36),
+    0 24px 50px -30px rgba(0, 0, 0, 0.9);
+}
+.lo-panel-glow[data-selected='true'] {
+  border-color: rgba(255, 90, 54, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 90, 54, 0.26),
+    0 20px 50px -26px rgba(255, 90, 54, 0.42);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(255, 90, 54, 0.15) 0%, transparent 55%),
+    linear-gradient(180deg, #241f1b 0%, #17130f 100%);
+}
+
+/* Desk-lamp top rim ----------------------------------------------------- */
+.lo-lamp {
+  position: relative;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 122, 69, 0.13) 0%, rgba(255, 122, 69, 0.03) 42%, transparent 70%),
+    linear-gradient(180deg, #211D1A 0%, #151210 100%);
+  border: 1px solid rgba(245, 242, 235, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 24px 60px -32px rgba(0, 0, 0, 0.95);
+}
+.lo-lamp::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 138, 92, 0.85) 35%,
+    rgba(255, 206, 164, 0.98) 50%,
+    rgba(255, 138, 92, 0.85) 65%,
+    transparent 100%
+  );
+  box-shadow: 0 0 18px 2px rgba(255, 122, 69, 0.45);
+}
+
+/* Form fields ----------------------------------------------------------- */
+.lo-field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(245, 242, 235, 0.12);
+  background-color: rgba(10, 9, 8, 0.55);
+  color: #f5f2eb;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+.lo-field::placeholder {
+  color: rgba(245, 242, 235, 0.34);
+}
+.lo-field:hover {
+  border-color: rgba(245, 242, 235, 0.2);
+}
+.lo-field:focus,
+.lo-field:focus-visible {
+  outline: none;
+  border-color: rgba(255, 90, 54, 0.72);
+  background-color: rgba(12, 10, 9, 0.78);
+  box-shadow: 0 0 0 3px rgba(255, 90, 54, 0.16);
+}
+.lo-field[aria-invalid='true'] {
+  border-color: rgba(255, 90, 54, 0.78);
+  box-shadow: 0 0 0 3px rgba(255, 90, 54, 0.1);
+}
+.lo-field:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.lo-field-sm {
+  padding: 0.55rem 0.7rem;
+  font-size: 0.8125rem;
+  border-radius: 0.65rem;
+}
+select.lo-field option {
+  background-color: #1a1512;
+  color: #f5f2eb;
+}
+textarea.lo-field {
+  resize: vertical;
+}
+
+/* Accessible focus ring for label-wrapped radio choices ----------------- */
+.lo-choice:has(input:focus-visible) {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.lo-choice input:focus-visible {
+  outline: none;
+}
+
+/* Copy button & secondary chips ---------------------------------------- */
+.lo-copy-btn {
+  border: 1px solid rgba(245, 242, 235, 0.13);
+  background-color: rgba(245, 242, 235, 0.04);
+  color: rgba(245, 242, 235, 0.78);
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.lo-copy-btn:hover {
+  border-color: rgba(255, 90, 54, 0.45);
+  background-color: rgba(255, 90, 54, 0.1);
+  color: #f5f2eb;
+}
+.lo-copy-btn[data-state='copied'] {
+  border-color: rgba(127, 182, 133, 0.55);
+  background-color: rgba(127, 182, 133, 0.12);
+  color: #a8d8ae;
+}
+.lo-copy-btn[data-state='error'] {
+  border-color: rgba(255, 90, 54, 0.55);
+  color: #ff8a6b;
+}
+
+.lo-receipt-ref {
+  border-color: rgba(245, 242, 235, 0.16);
+  background-color: rgba(10, 9, 8, 0.45);
+}
+
+.lo-error-text {
+  color: #ff9a80;
+}
+.lo-error-box {
+  border-color: rgba(255, 90, 54, 0.35);
+  background-color: rgba(255, 90, 54, 0.09);
+  color: #ffb4a2;
+}
+.lo-love-text {
+  color: #9bd9a9;
+}
+
+/* Compact obsidian popover (Study / Panic report error) ----------------- */
+.lo-report-popover {
+  background: linear-gradient(180deg, #221e1b 0%, #141110 100%);
+  border: 1px solid rgba(245, 242, 235, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 28px 70px -18px rgba(0, 0, 0, 0.9),
+    0 0 44px -18px rgba(255, 90, 54, 0.4);
+}
+
+/* Legal editorial prose (Newsreader, leading 1.7) ----------------------- */
+.legal-prose {
+  font-family: var(--font-reading), ui-serif, Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: hsl(var(--foreground) / 0.86);
+}
+.legal-prose > * + * {
+  margin-top: 1rem;
+}
+/* Sections wrap each legal block, so paragraphs and lists inside them need
+   their own rhythm (the prose grid only sets spacing between sections). */
+.legal-prose section > * + * {
+  margin-top: 1rem;
+}
+.legal-prose section > * + h3 {
+  margin-top: 1.75rem;
+}
+.legal-prose h3 {
+  margin-top: 1.75rem;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: hsl(var(--foreground));
+}
+.legal-prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.legal-prose li {
+  margin-top: 0.45rem;
+  padding-left: 0.15rem;
+}
+.legal-prose li::marker {
+  color: hsl(var(--primary));
+}
+.legal-prose a {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.legal-prose strong {
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+/* Print / Save PDF ----------------------------------------------------- */
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  main {
+    padding-top: 0 !important;
+  }
+  .legal-prose {
+    color: #111111 !important;
+    font-size: 12pt;
+  }
+  .legal-prose h3,
+  .legal-prose strong,
+  h1,
+  h2 {
+    color: #111111 !important;
+  }
+  .legal-prose a {
+    color: #111111 !important;
+  }
+  .lo-panel,
+  .lo-lamp {
+    background: #ffffff !important;
+    border-color: #dddddd !important;
+    box-shadow: none !important;
+    color: #111111 !important;
+  }
+  .lo-print-section {
+    break-inside: avoid;
+  }
+}
+
+/* =========================================
+   Living Obsidian Surface System
+   Reusable flat double-bezel showcases & proximity-lit cards.
+   No 3D tilt; cursor light driven by --glow-x / --glow-y CSS vars.
+   ========================================= */
+[data-os-tone="coral"] {
+  --os-glow-core: rgba(255, 90, 54, 0.82);
+  --os-glow-mid: rgba(245, 158, 11, 0.24);
+  --os-backlight: radial-gradient(
+    75% 75% at 50% 50%,
+    rgba(255, 90, 54, 0.14) 0%,
+    rgba(245, 158, 11, 0.06) 45%,
+    transparent 76%
+  );
+  --os-sheen: rgba(255, 244, 235, 0.06);
+}
+
+[data-os-tone="gold"] {
+  --os-glow-core: rgba(224, 169, 109, 0.78);
+  --os-glow-mid: rgba(154, 91, 37, 0.22);
+  --os-backlight: radial-gradient(
+    75% 75% at 50% 50%,
+    rgba(224, 169, 109, 0.12) 0%,
+    rgba(154, 91, 37, 0.05) 45%,
+    transparent 76%
+  );
+  --os-sheen: rgba(255, 240, 220, 0.055);
+}
+
+[data-os-tone="neutral"] {
+  --os-glow-core: rgba(245, 242, 235, 0.34);
+  --os-glow-mid: rgba(245, 242, 235, 0.08);
+  --os-backlight: none;
+  --os-sheen: rgba(255, 255, 255, 0.04);
+}
+
+.os-backlight {
+  background: var(--os-backlight);
+}
+
+.os-bezel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+}
+
+.os-bezel-glow {
+  background: radial-gradient(
+    320px circle at var(--glow-x, -300px) var(--glow-y, -300px),
+    var(--os-glow-core),
+    var(--os-glow-mid) 42%,
+    transparent 72%
+  );
+}
+
+.os-bezel-well {
+  background: rgba(18, 15, 13, 0.90);
+}
+
+.os-specimen-inner {
+  background: linear-gradient(180deg, #1E1A17 0%, #120F0D 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 60px -18px rgba(0, 0, 0, 0.92);
+}
+
+.os-specimen-sheen {
+  background: radial-gradient(
+    280px circle at var(--glow-x, -300px) var(--glow-y, -300px),
+    var(--os-sheen),
+    transparent 70%
+  );
+}
+
+.os-card-shell {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+}
+
+.os-card-glow {
+  background: radial-gradient(
+    260px circle at var(--glow-x, -300px) var(--glow-y, -300px),
+    var(--os-glow-core),
+    var(--os-glow-mid) 44%,
+    transparent 72%
+  );
+}
+
+.os-card-inner {
+  background: linear-gradient(180deg, #1F1B18 0%, #14110F 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 14px 36px -18px rgba(0, 0, 0, 0.85);
+}
+
+.os-card-grid {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(245, 242, 235, 0.075) 1px,
+    transparent 0
+  );
+  background-size: 16px 16px;
+  mask-image: radial-gradient(140px circle at 92% 10%, black, transparent 78%);
+  -webkit-mask-image: radial-gradient(140px circle at 92% 10%, black, transparent 78%);
+}
+
+.os-scan-row-active {
+  background-color: #241E1A;
+  border-color: rgba(255, 90, 54, 0.28);
+}
+
+/* Auto dual-theme brand mark (dark default) */
+.lo-logo-dark {
+  display: block;
+}
+.lo-logo-light {
+  display: none;
+}
+
+/* Study diagram surfaces (moved out of per-instance <style> tags) */
+.lo-diagram-line-art {
+  background-color: #181310;
+}
+.lo-diagram-line-art[data-invert="true"] img {
+  filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
+}
+.lo-diagram-paper {
+  background-color: #F7F3EC;
+  border-color: var(--world-border, rgba(243, 236, 226, 0.14));
+}
+.lo-diagram-svg {
+  background-color: var(--world-surface, #181310);
+  border-color: var(--world-border, rgba(243, 236, 226, 0.10));
+}
+
+/* Navbar Browse Mega-Dropdown (dark default) */
+.lo-nav-browse-panel {
+  background-color: #141210;
+  border-color: rgba(245, 242, 235, 0.10);
+  box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.85);
+}
+.lo-nav-browse-right {
+  background-color: rgba(255, 255, 255, 0.02);
+}

@@ -1,0 +1,454 @@
+/* =========================================
+   Light Mode — "7 AM Warm Paper"
+   Strictly additive overrides behind `html.light`.
+   Default dark mode values are completely untouched.
+   ========================================= */
+
+html.light {
+  /* Explicit Light Mode design tokens */
+  --lo-canvas: #FAF8F5;
+  --lo-surface: #F2EDE6;
+  --lo-surface-hover: #EAE3DA;
+  --lo-elevated: #FFFFFF;
+  --lo-border: rgba(24, 22, 21, 0.09);
+  --lo-border-strong: rgba(24, 22, 21, 0.16);
+  --lo-ink: #181615;
+  --lo-body: #57524D;
+  --lo-muted: #6B645D;
+  --lo-coral: #E84A27;
+  --lo-coral-btn: #D13D1C;
+  --lo-coral-code: #B83214;
+  --lo-orange: #EA580C;
+  --lo-lamp-glow: rgba(232, 74, 39, 0.11);
+  --lo-spot-fill: rgba(232, 74, 39, 0.09);
+  --lo-spot-border: rgba(232, 74, 39, 0.38);
+  --lo-shadow-paper: 0 10px 30px -10px rgba(24, 22, 21, 0.10);
+  --lo-halftone-rest: #D6CFC7;
+  --lo-halftone-active: #E84A27;
+
+  /* Tailwind v3 bare-HSL semantic token overrides (only when .light is set) */
+  --background: 36 33% 97%;            /* #FAF8F5 */
+  --surface: 35 29% 93%;               /* #F2EDE6 */
+  --foreground: 20 7% 9%;              /* #181615 */
+  --muted-foreground: 30 6% 32%;       /* #57524D */
+  --border: 30 14% 87%;                /* ~rgba(24,22,21,0.09) on #FAF8F5 */
+  --input: 30 12% 82%;                 /* ~rgba(24,22,21,0.16) on #FAF8F5 */
+  --ring: 11 81% 53%;                  /* #E84A27 */
+
+  --primary: 11 81% 53%;               /* #E84A27 display coral */
+  --primary-foreground: 0 0% 100%;     /* #FFFFFF */
+
+  --card: 0 0% 100%;                   /* #FFFFFF elevated */
+  --card-foreground: 20 7% 9%;         /* #181615 */
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 7% 9%;
+
+  --secondary: 35 29% 93%;             /* #F2EDE6 */
+  --secondary-foreground: 20 7% 9%;
+  --muted: 33 25% 89%;                 /* #EAE3DA */
+
+  --accent: 11 76% 46%;                /* #D13D1C deep accessible coral */
+  --accent-foreground: 0 0% 100%;
+}
+
+/* Crisp warm alabaster body */
+html.light body {
+  background-color: var(--lo-canvas);
+  color: var(--lo-ink);
+}
+
+/* Navbar theme toggle */
+html.light .theme-toggle-btn {
+  background-color: var(--lo-surface);
+  border-color: var(--lo-border);
+  color: var(--lo-body);
+}
+html.light .theme-toggle-btn:hover {
+  background-color: var(--lo-surface-hover);
+  color: var(--lo-ink);
+}
+
+/* Navbar Study Mode pill — Warm Vellum & Cognac matching Study Mode world */
+html.light .nav-study-btn {
+  background-color: #EFE9DF;
+  border-color: rgba(154, 91, 37, 0.35);
+  color: #9A5B25;
+}
+html.light .nav-study-btn:hover {
+  background-color: #E7DFD2;
+  border-color: rgba(154, 91, 37, 0.55);
+}
+
+/* Primary coral buttons hit ~4.8:1 contrast with #FFFFFF label */
+html.light a[href='/panic'].bg-primary,
+html.light button[type='submit'].bg-primary,
+html.light a[href='/search'].bg-primary {
+  background-color: var(--lo-coral-btn);
+  color: #FFFFFF;
+}
+html.light a[href='/panic'].bg-primary:hover,
+html.light button[type='submit'].bg-primary:hover,
+html.light a[href='/search'].bg-primary:hover {
+  background-color: #B83214;
+}
+
+/* Search Bar (Border Beam) — crisp white paper sheet + warm shadow */
+html.light form[role='search'] > div {
+  background-color: var(--lo-elevated);
+  border-color: var(--lo-border-strong);
+  box-shadow: var(--lo-shadow-paper);
+}
+html.light form[role='search'] input {
+  color: var(--lo-ink);
+}
+html.light form[role='search'] input::placeholder {
+  color: var(--lo-muted);
+}
+
+/* Soften Border Beam ring & halo on warm paper */
+html.light .border-beam-ring {
+  opacity: 0.9;
+}
+
+/* Subject Spotlight Pills — warm stone surface + vermilion mono code */
+html.light .group\/pill {
+  background-color: var(--lo-surface);
+  border-color: var(--lo-border);
+}
+html.light .group\/pill:hover {
+  background-color: var(--lo-surface-hover);
+}
+html.light .group\/pill .font-mono.text-primary {
+  color: var(--lo-coral-code);
+}
+html.light .group\/pill .font-mono.text-repeat-400 {
+  color: var(--lo-muted);
+}
+
+/* Small eyebrows / kickers stay crisp AA */
+html.light .text-kicker {
+  color: var(--lo-muted);
+}
+
+/* Subtle warm paper vignette & ink dots instead of faint white dots */
+html.light [aria-hidden='true'] > div[style*='rgba(255, 255, 255, 0.06)'] {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(24, 22, 21, 0.08) 1px,
+    transparent 0
+  ) !important;
+}
+html.light [aria-hidden='true'] > div[style*='rgba(0, 0, 0, 0.35)'] {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 50%,
+    rgba(24, 22, 21, 0.04) 100%
+  ) !important;
+}
+
+/* Halftone Wordmark Footer text & divider in light mode */
+html.light .hwf-root {
+  border-top-color: var(--lo-border);
+}
+html.light .hwf-brand strong {
+  color: var(--lo-ink);
+}
+html.light .hwf-brand span,
+html.light .hwf-col h3 {
+  color: var(--lo-muted);
+  opacity: 1;
+}
+html.light .hwf-col a,
+html.light .hwf-up {
+  color: var(--lo-body);
+  opacity: 1;
+}
+html.light .hwf-col a:hover,
+html.light .hwf-up:hover {
+  color: var(--lo-ink);
+}
+html.light .hwf-rule {
+  border-top-color: var(--lo-border);
+}
+
+/* =========================================
+   Utility Pages — Light Overrides
+   (Mirrors the material classes appended to globals.css)
+   ========================================= */
+
+html.light .lo-panel {
+  background: #ffffff;
+  border-color: var(--lo-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    var(--lo-shadow-paper);
+}
+html.light .lo-panel-glow:hover,
+html.light .lo-panel-glow:focus-within {
+  border-color: rgba(232, 74, 39, 0.42);
+  box-shadow:
+    0 0 0 1px rgba(232, 74, 39, 0.14),
+    0 18px 44px -20px rgba(232, 74, 39, 0.28),
+    var(--lo-shadow-paper);
+}
+html.light .lo-panel-glow[data-selected='true'] {
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(232, 74, 39, 0.09) 0%, transparent 55%),
+    #ffffff;
+  border-color: rgba(232, 74, 39, 0.62);
+  box-shadow:
+    0 0 0 1px rgba(232, 74, 39, 0.22),
+    0 18px 44px -20px rgba(232, 74, 39, 0.26),
+    var(--lo-shadow-paper);
+}
+
+html.light .lo-lamp {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(232, 74, 39, 0.09) 0%, rgba(232, 74, 39, 0.02) 45%, transparent 72%),
+    #ffffff;
+  border-color: var(--lo-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    var(--lo-shadow-paper);
+}
+html.light .lo-lamp::before {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(232, 74, 39, 0.75) 35%,
+    rgba(255, 138, 92, 0.95) 50%,
+    rgba(232, 74, 39, 0.75) 65%,
+    transparent 100%
+  );
+  box-shadow: 0 0 16px 2px rgba(232, 74, 39, 0.22);
+}
+
+html.light .lo-field {
+  background-color: #ffffff;
+  border-color: var(--lo-border-strong);
+  color: var(--lo-ink);
+}
+html.light .lo-field::placeholder {
+  color: var(--lo-muted);
+  opacity: 0.85;
+}
+html.light .lo-field:hover {
+  border-color: rgba(24, 22, 21, 0.28);
+}
+html.light .lo-field:focus,
+html.light .lo-field:focus-visible {
+  background-color: #ffffff;
+  border-color: var(--lo-coral);
+  box-shadow: 0 0 0 3px rgba(232, 74, 39, 0.16);
+}
+html.light .lo-field[aria-invalid='true'] {
+  border-color: var(--lo-coral);
+  box-shadow: 0 0 0 3px rgba(232, 74, 39, 0.12);
+}
+html.light select.lo-field option {
+  background-color: #ffffff;
+  color: var(--lo-ink);
+}
+
+html.light .lo-copy-btn {
+  border-color: var(--lo-border-strong);
+  background-color: var(--lo-surface);
+  color: var(--lo-body);
+}
+html.light .lo-copy-btn:hover {
+  border-color: rgba(232, 74, 39, 0.45);
+  background-color: rgba(232, 74, 39, 0.08);
+  color: var(--lo-ink);
+}
+html.light .lo-copy-btn[data-state='copied'] {
+  border-color: rgba(47, 111, 78, 0.45);
+  background-color: rgba(47, 111, 78, 0.1);
+  color: #2f6f4e;
+}
+html.light .lo-copy-btn[data-state='error'] {
+  border-color: var(--lo-coral);
+  color: var(--lo-coral-code);
+}
+
+html.light .lo-receipt-ref {
+  border-color: var(--lo-border-strong);
+  background-color: var(--lo-surface);
+}
+
+html.light .lo-error-text {
+  color: var(--lo-coral-code);
+}
+html.light .lo-error-box {
+  border-color: rgba(184, 50, 20, 0.3);
+  background-color: rgba(232, 74, 39, 0.07);
+  color: var(--lo-coral-code);
+}
+
+html.light .lo-love-text {
+  color: #2f6f4e;
+}
+
+html.light .lo-report-popover {
+  background: #ffffff;
+  border-color: var(--lo-border-strong);
+  box-shadow:
+    0 0 0 1px rgba(24, 22, 21, 0.04),
+    0 24px 60px -20px rgba(24, 22, 21, 0.28),
+    0 10px 30px -10px rgba(24, 22, 21, 0.12);
+}
+
+html.light .legal-prose {
+  color: rgba(24, 22, 21, 0.84);
+}
+html.light .legal-prose h3,
+html.light .legal-prose strong {
+  color: var(--lo-ink);
+}
+html.light .legal-prose li::marker,
+html.light .legal-prose a {
+  color: var(--lo-coral-code);
+}
+
+/* Sage "online" dot used on the response-time pill stays readable on paper */
+html.light .lo-status-dot {
+  background-color: #3f8a5c;
+}
+
+/* Duotone team roster — "7 AM warm paper" field -------------------------
+   The roster paints its palette through inline custom properties, so the
+   paper theme overrides them with !important. Portraits keep their warm
+   coral tritone and read like prints pinned to the page. */
+html.light .lo-roster {
+  --dtr-ground: #f3ece4 !important;
+  --dtr-deep: #f7e7da !important;
+  --dtr-hot: #f5a17e !important;
+  --dtr-glow: #fff1e6 !important;
+  --dtr-ink: #181615 !important;
+  color: var(--lo-ink);
+}
+html.light .lo-roster .dtr-grain {
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+}
+html.light .lo-roster .dtr-card::after {
+  box-shadow:
+    0 2px 6px rgba(24, 22, 21, 0.16),
+    0 18px 44px -12px rgba(24, 22, 21, 0.32);
+}
+html.light .lo-roster .dtr-cta {
+  color: #ffffff;
+}
+html.light .lo-roster .dtr-cta::before {
+  background: var(--lo-coral-btn);
+}
+
+/* =========================================
+   Living Obsidian Surface System — Light Mode Overrides
+   Warm alabaster paper, ink hairlines & archival shadows.
+   ========================================= */
+html.light [data-os-tone="coral"] {
+  --os-glow-core: rgba(232, 74, 39, 0.55);
+  --os-glow-mid: rgba(180, 83, 9, 0.16);
+  --os-backlight: radial-gradient(
+    75% 75% at 50% 50%,
+    rgba(232, 74, 39, 0.08) 0%,
+    rgba(180, 83, 9, 0.03) 45%,
+    transparent 76%
+  );
+  --os-sheen: rgba(232, 74, 39, 0.04);
+}
+
+html.light [data-os-tone="gold"] {
+  --os-glow-core: rgba(154, 91, 37, 0.50);
+  --os-glow-mid: rgba(110, 93, 80, 0.14);
+  --os-backlight: radial-gradient(
+    75% 75% at 50% 50%,
+    rgba(154, 91, 37, 0.07) 0%,
+    rgba(110, 93, 80, 0.03) 45%,
+    transparent 76%
+  );
+  --os-sheen: rgba(154, 91, 37, 0.035);
+}
+
+html.light [data-os-tone="neutral"] {
+  --os-glow-core: rgba(28, 25, 23, 0.24);
+  --os-glow-mid: rgba(28, 25, 23, 0.06);
+  --os-backlight: none;
+  --os-sheen: rgba(28, 25, 23, 0.025);
+}
+
+html.light .os-bezel {
+  background: linear-gradient(
+    180deg,
+    rgba(28, 25, 23, 0.14) 0%,
+    rgba(28, 25, 23, 0.06) 100%
+  );
+}
+
+html.light .os-bezel-well {
+  background: rgba(243, 239, 232, 0.92);
+}
+
+html.light .os-specimen-inner {
+  background: #FFFFFF;
+  border-color: rgba(28, 25, 23, 0.10);
+  box-shadow: 0 18px 40px -16px rgba(28, 25, 23, 0.14);
+}
+
+html.light .os-card-shell {
+  background: linear-gradient(
+    180deg,
+    rgba(28, 25, 23, 0.12) 0%,
+    rgba(28, 25, 23, 0.06) 100%
+  );
+}
+
+html.light .os-card-inner {
+  background: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 28px -14px rgba(28, 25, 23, 0.10);
+}
+
+html.light .os-card-grid {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(28, 25, 23, 0.07) 1px,
+    transparent 0
+  );
+}
+
+html.light .os-scan-row-active {
+  background-color: #FAF6F0;
+  border-color: rgba(232, 74, 39, 0.30);
+}
+
+/* Auto dual-theme brand mark (light override) */
+html.light .lo-logo-dark {
+  display: none;
+}
+html.light .lo-logo-light {
+  display: block;
+}
+
+/* Study diagram surfaces (light mode) */
+html.light .lo-diagram-line-art {
+  background-color: #FCFBF8;
+}
+html.light .lo-diagram-line-art img {
+  filter: none;
+}
+html.light .lo-diagram-svg {
+  background-color: var(--world-elevated, #FCFBF8);
+  border-color: var(--world-border, rgba(35, 26, 20, 0.12));
+}
+
+/* Navbar Browse Mega-Dropdown (light override) */
+html.light .lo-nav-browse-panel {
+  background-color: #FFFFFF;
+  border-color: rgba(24, 22, 21, 0.12);
+  box-shadow: 0 24px 60px -18px rgba(24, 22, 21, 0.16);
+}
+html.light .lo-nav-browse-right {
+  background-color: #FAF8F5;
+}

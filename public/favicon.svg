@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#FF5A36"/>
+  <g stroke-linecap="round" stroke-width="1.6">
+    <line x1="20" y1="7.3" x2="20" y2="5" stroke="#FFFFFF"/>
+    <line x1="26.35" y1="9" x2="27.5" y2="7" stroke="#FFFFFF"/>
+    <line x1="31" y1="13.65" x2="33" y2="12.5" stroke="#181615" stroke-opacity="0.72"/>
+    <line x1="32.7" y1="20" x2="35" y2="20" stroke="#181615" stroke-opacity="0.72"/>
+    <line x1="31" y1="26.35" x2="33" y2="27.5" stroke="#181615" stroke-opacity="0.72"/>
+    <line x1="26.35" y1="31" x2="27.5" y2="33" stroke="#181615" stroke-opacity="0.72"/>
+    <line x1="20" y1="32.7" x2="20" y2="35" stroke="#181615" stroke-opacity="0.72"/>
+    <line x1="13.65" y1="31" x2="12.5" y2="33" stroke="#181615" stroke-opacity="0.72"/>
+    <line x1="9" y1="26.35" x2="7" y2="27.5" stroke="#181615" stroke-opacity="0.72"/>
+    <line x1="7.3" y1="20" x2="5" y2="20" stroke="#FFFFFF"/>
+    <line x1="9" y1="13.65" x2="7" y2="12.5" stroke="#FFFFFF"/>
+    <line x1="13.65" y1="9" x2="12.5" y2="7" stroke="#FFFFFF"/>
+  </g>
+  <g stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="20" y1="20" x2="20" y2="7.6" stroke-width="2.6"/>
+    <line x1="20" y1="20" x2="30.4" y2="9.6" stroke-width="2"/>
+    <line x1="20" y1="20" x2="33.2" y2="15.8" stroke-width="1.8"/>
+    <line x1="20" y1="20" x2="33.8" y2="20" stroke-width="1.8"/>
+  </g>
+</svg>
