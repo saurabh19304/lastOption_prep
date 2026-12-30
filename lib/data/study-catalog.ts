@@ -104,7 +104,7 @@ export interface StudyQuestion {
   unit: 1 | 2 | 3 | 4 | 5
   question: string
   repeatCount: number
-  marks: 7 | 14
+  marks: number
   estMinutes: number
   appearances: string[]
   sessions: string[]

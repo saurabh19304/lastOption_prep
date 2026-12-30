@@ -169,6 +169,9 @@ export async function StudyCockpitShell({
     subject: subject.slug,
     tab: 'questions',
   })
+  const questionCountByUnit = [1, 2, 3, 4, 5].map(
+    (unit) => subject.questions.filter((q) => q.unit === unit).length,
+  )
 
   const desktopSidebarContent = (
     <div className="flex h-full flex-col gap-6 p-4">
@@ -191,6 +194,7 @@ export async function StudyCockpitShell({
                 <Link
                   href={href}
                   scroll={false}
+                  title={`${item.code} — ${item.title}`}
                   aria-current={isCurrent ? 'page' : undefined}
                   className={cn(
                     'flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm transition-colors',
@@ -210,9 +214,12 @@ export async function StudyCockpitShell({
         </ul>
       </div>
 
-      {/* Unit & MST Filter Tree (curated subjects only) */}
-      {curated ? (
-        <StudyUnitFilter baseSubjectPath={baseSubjectPath} />
+      {/* Unit & MST Filter Tree (Important Questions view only) */}
+      {curated && activeTab === 'questions' ? (
+        <StudyUnitFilter
+          baseSubjectPath={baseSubjectPath}
+          questionCountByUnit={questionCountByUnit}
+        />
       ) : null}
     </div>
   )
@@ -402,13 +409,15 @@ export async function StudyCockpitShell({
                 <div className={activeTab === 'questions' ? 'pb-7' : 'pb-5'}>
                   <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--world-accent)] sm:text-[13px]">
                     {subject.code} · {subject.papersChecked} papers checked ·{' '}
-                    {subject.repeatRatePercent}% repeat rate · Verified{' '}
-                    {formatVerified(subject.lastVerified)}
+                    {subject.repeatRatePercent}% repeat rate
+                    {subject.lastVerified
+                      ? ` · Verified ${formatVerified(subject.lastVerified)}`
+                      : ''}
                   </p>
                   <h1 className="mt-2 text-balance font-display text-3xl font-bold tracking-[-0.03em] text-[var(--world-text)] sm:text-[2.45rem] sm:leading-[1.12]">
                     {subject.title} ({subject.code}) — {activeTabMeta.h1Suffix}
                   </h1>
-                  {activeTab === 'questions' ? (
+                  {activeTab === 'questions' && subject.entitySummary.trim() ? (
                     <p className="mt-3 max-w-3xl text-base leading-[1.65] text-[var(--world-muted)] sm:text-[17px]">
                       {subject.entitySummary}
                     </p>
@@ -420,6 +429,7 @@ export async function StudyCockpitShell({
                   <StudyUnitStrip
                     units={subject.unitWeightage}
                     baseSubjectPath={baseSubjectPath}
+                    questionCount={subject.questions.length}
                   />
                 ) : null}
               </>

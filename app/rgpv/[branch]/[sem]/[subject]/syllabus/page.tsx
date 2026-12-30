@@ -110,7 +110,10 @@ export default async function SubjectSyllabusPage({
             const weight = subject.unitWeightage.find(
               (w) => w.unit === unit.order,
             )
-            const mstLabel = (weight?.mstTag ?? 'End-Sem').toUpperCase()
+            const mstLabel =
+              weight?.mstTag && weight.mstTag !== 'End-Sem'
+                ? weight.mstTag.toUpperCase()
+                : null
             const numeral = String(unit.order).padStart(2, '0')
             return (
               <div
@@ -122,9 +125,11 @@ export default async function SubjectSyllabusPage({
                   <span className="font-editorial text-3xl italic leading-none text-[var(--world-muted)]/60 transition-colors group-hover:text-[var(--world-accent)]">
                     {numeral}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--world-muted)]">
-                    {mstLabel}
-                  </span>
+                  {mstLabel ? (
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--world-muted)]">
+                      {mstLabel}
+                    </span>
+                  ) : null}
                 </div>
 
                 {/* Center Editorial Column */}
@@ -179,6 +184,11 @@ export default async function SubjectSyllabusPage({
               </div>
             )
           })}
+          <div className="flex flex-wrap gap-x-4 gap-y-1 px-5 py-2.5 font-mono text-[10px] text-[var(--world-muted)] sm:px-6">
+            <span>MST-1: Units 1–2</span>
+            <span>MST-2: Units 3–4</span>
+            <span>End-Sem: all 5 units</span>
+          </div>
         </section>
       ) : (
         <SubjectStubState

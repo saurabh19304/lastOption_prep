@@ -18,14 +18,30 @@ const UNIT_FILTER_ENTRIES = [
 
 export interface StudyUnitFilterProps {
   baseSubjectPath: string
+  questionCountByUnit?: readonly number[]
+}
+
+function countForEntry(
+  value: string,
+  counts: readonly number[] | undefined,
+): number | null {
+  if (!counts) return null
+  if (value === 'all') return counts.reduce((sum, n) => sum + n, 0)
+  if (value === 'mst1') return (counts[0] ?? 0) + (counts[1] ?? 0)
+  if (value === 'mst2') return (counts[2] ?? 0) + (counts[3] ?? 0)
+  const idx = Number(value) - 1
+  return Number.isInteger(idx) && idx >= 0 ? (counts[idx] ?? 0) : 0
 }
 
 /**
- * Unit & MST filter tree. On the base Important Questions route it updates the
- * `?unit=` query in place (no RSC round-trip); from other tabs each item is a
- * real crawlable <Link> back to the filtered questions view.
+ * Unit & MST filter tree for the Important Questions view. Updates `?unit=`
+ * in place (no RSC round-trip) and shows the number of mapped questions per
+ * filter so empty units are obvious before clicking.
  */
-export function StudyUnitFilter({ baseSubjectPath }: StudyUnitFilterProps) {
+export function StudyUnitFilter({
+  baseSubjectPath,
+  questionCountByUnit,
+}: StudyUnitFilterProps) {
   const pathname = usePathname()
   const [activeUnitParam, setUnitParam] = useUnitParam()
   const onBaseQuestionsPath = pathname === baseSubjectPath
@@ -33,17 +49,24 @@ export function StudyUnitFilter({ baseSubjectPath }: StudyUnitFilterProps) {
   return (
     <div>
       <p className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--world-muted)]">
-        {onBaseQuestionsPath ? 'Unit & MST Filter' : 'Jump to Questions'}
+        Unit &amp; MST Filter
       </p>
       <ul className="space-y-1 font-mono text-[13px]">
         {UNIT_FILTER_ENTRIES.map((entry) => {
           const isActive = onBaseQuestionsPath && activeUnitParam === entry.value
+          const count = countForEntry(entry.value, questionCountByUnit)
           const href =
             entry.value === 'all'
               ? baseSubjectPath
               : `${baseSubjectPath}?unit=${entry.value}`
           return (
-            <li key={entry.value}>
+            <li
+              key={entry.value}
+              className={cn(
+                entry.value === '1' &&
+                  'mt-2 border-t border-[var(--world-border)] pt-3',
+              )}
+            >
               <Link
                 href={href}
                 scroll={false}
@@ -54,13 +77,23 @@ export function StudyUnitFilter({ baseSubjectPath }: StudyUnitFilterProps) {
                   setUnitParam(entry.value)
                 }}
                 className={cn(
-                  'block rounded-xl border px-3 py-2 transition-colors',
+                  'flex items-center justify-between gap-2 rounded-xl border px-3 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--world-accent)]',
                   isActive
                     ? 'study-pill-active font-semibold'
                     : 'border-transparent text-[var(--world-muted)] hover:bg-[var(--world-elevated)] hover:text-[var(--world-text)]',
                 )}
               >
-                {entry.label}
+                <span className="truncate">{entry.label}</span>
+                {count !== null ? (
+                  <span
+                    className={cn(
+                      'shrink-0 text-[11px] tabular-nums',
+                      count === 0 && !isActive && 'opacity-40',
+                    )}
+                  >
+                    {count}
+                  </span>
+                ) : null}
               </Link>
             </li>
           )

@@ -201,7 +201,7 @@ function formatSubjectForFrontend(adminSubject: AdminSubject): FrontendSubject {
     unit: (q.unit ?? 1) as 1 | 2 | 3 | 4 | 5,
     question: q.questionText ?? 'Question text not available',
     repeatCount: q.repeatCount ?? 4,
-    marks: (q.marks ?? 7) as 7 | 14,
+    marks: (q.marks ?? 7) as number,
     estMinutes: q.estMinutes ?? 15,
     appearances: q.appearances || ['Dec 2024', 'Jun 2024'],
     sessions: q.sessions || ['Dec 2024', 'Jun 2024'],
