@@ -86,6 +86,24 @@ function formatMins(total: number) {
   return m ? `${h}h ${m}m` : `${h}h`
 }
 
+function estimateCappedMarks(
+  items: ReadonlyArray<{ unit: number; marks: number }>,
+  mode: PanicMode,
+): number {
+  const perUnitCap = mode === 'mst' ? 10 : 14
+  const maxTotal = mode === 'mst' ? 20 : 70
+  const byUnit = new Map<number, number>()
+  for (const item of items) {
+    const prev = byUnit.get(item.unit) ?? 0
+    byUnit.set(item.unit, Math.min(perUnitCap, prev + item.marks))
+  }
+  let total = 0
+  for (const val of byUnit.values()) {
+    total += val
+  }
+  return Math.min(maxTotal, total)
+}
+
 interface PanicCockpitProps {
   subjects: StudySubject[]
   initialCourse: string
@@ -121,7 +139,7 @@ export function PanicCockpit({
     setDoneMap(readProgress())
   }, [])
 
-  const subject: StudySubject = useMemo(
+  const subject: StudySubject | undefined = useMemo(
     () =>
       PANIC_SUBJECTS.find(
         (s) =>
@@ -130,6 +148,21 @@ export function PanicCockpit({
       ) ?? PANIC_SUBJECTS[0],
     [PANIC_SUBJECTS, courseSlug],
   )
+
+  useEffect(() => {
+    if (!subject || typeof window === 'undefined') return
+    const params = new URLSearchParams()
+    params.set('course', subject.slug)
+    params.set('mode', mode)
+    params.set('h', String(hours))
+    if (skippedUnits.length > 0) {
+      params.set('skip', [...skippedUnits].sort((a, b) => a - b).join(','))
+    }
+    const nextUrl = `/panic?${params.toString()}`
+    if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+      window.history.replaceState(null, '', nextUrl)
+    }
+  }, [hours, mode, skippedUnits, subject])
 
   const toggleSkipUnit = (u: number) => {
     setSkippedUnits((prev) =>
@@ -147,6 +180,7 @@ export function PanicCockpit({
 
   // Deterministic ROI sort: (repeatCount * marks) / estMinutes
   const queue = useMemo(() => {
+    if (!subject) return []
     const allowed = subject.questions
       .filter((q) => {
         if (skippedUnits.includes(q.unit)) return false
@@ -162,12 +196,27 @@ export function PanicCockpit({
       .sort((a, b) => b.score - a.score)
 
     if (mode === 'safe-pass') {
+      // Spread across units first so capped marks reflect real RGPV paper structure.
       const picked: typeof allowed = []
-      let marks = 0
+      const deferred: typeof allowed = []
+      const unitMarks = new Map<number, number>()
+      let covered = 0
       for (const q of allowed) {
-        picked.push(q)
-        marks += q.marks
-        if (marks >= 42) break
+        const current = unitMarks.get(q.unit) ?? 0
+        if (current < 14) {
+          picked.push(q)
+          const added = Math.min(14 - current, q.marks)
+          unitMarks.set(q.unit, current + added)
+          covered += added
+          if (covered >= 42) break
+        } else {
+          deferred.push(q)
+        }
+      }
+      if (covered < 42) {
+        for (const q of deferred) {
+          picked.push(q)
+        }
       }
       return picked
     }
@@ -182,12 +231,35 @@ export function PanicCockpit({
       }
     }
     return picked
-  }, [hours, mode, mstPart, skippedUnits, subject.questions])
+  }, [hours, mode, mstPart, skippedUnits, subject])
 
-  const estMarks = Math.min(
-    70,
-    queue.reduce((sum, q) => sum + q.marks, 0),
-  )
+  if (!subject) {
+    return (
+      <div
+        data-world="panic"
+        className="flex min-h-screen w-full items-center justify-center px-4"
+      >
+        <style>{PANIC_CSS}</style>
+        <div className="panic-surface panic-border max-w-md rounded-2xl border p-8 text-center">
+          <h1 className="text-lg font-semibold text-foreground">
+            No analyzed subjects available yet
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Add and publish questions in a subject to unlock Panic Mode ranking.
+          </p>
+          <Link
+            href="/rgpv"
+            className="panic-accent-bg mt-5 inline-flex h-9 items-center rounded-lg px-4 font-mono text-xs font-semibold text-white"
+          >
+            Browse RGPV Directory
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  const maxMarks = mode === 'mst' ? 20 : 70
+  const estMarks = estimateCappedMarks(queue, mode)
   const totalQueueMins = queue.reduce((sum, q) => sum + q.estMinutes, 0)
   const remainingMins = queue
     .filter((q) => !doneMap[q.id])
@@ -312,20 +384,25 @@ export function PanicCockpit({
               <div className="hidden w-28 overflow-hidden rounded-full bg-foreground/10 sm:block">
                 <div
                   className="panic-accent-bg h-1.5 rounded-full transition-[width] duration-200"
-                  style={{ width: `${Math.round((estMarks / 70) * 100)}%` }}
+                  style={{ width: `${Math.round((estMarks / maxMarks) * 100)}%` }}
                 />
               </div>
               <span>
                 <span className="panic-accent-text font-semibold">
                   ~{estMarks}
                 </span>
-                <span className="text-muted-foreground"> / 70 marks</span>
+                <span className="text-muted-foreground"> / {maxMarks} marks</span>
               </span>
               <span className="text-muted-foreground">·</span>
               <span className="panic-amber-text inline-flex items-center gap-1">
                 <Clock className="h-3 w-3" />
                 {formatMins(remainingMins)} left
               </span>
+              {mode === 'panic' && totalQueueMins < hours * 60 ? (
+                <span className="hidden text-muted-foreground md:inline">
+                  ({formatMins(totalQueueMins)} of {hours}h)
+                </span>
+              ) : null}
             </div>
           </div>
         </div>

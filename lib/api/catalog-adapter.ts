@@ -17,6 +17,7 @@ import {
   getSubjectsFor,
 } from '@/lib/data/study-catalog'
 import { normalizeSubjectSlug } from '@/lib/study-navigation'
+import { deriveUnitWeightages } from '@/lib/study-weightage'
 import { fetchBackend } from './backend-client'
 import type {
   ApiBranchDetail,
@@ -72,13 +73,20 @@ export function mapApiSubjectDetailToStudySubject(payload: ApiSubjectDetail): St
   const branchId = toBranchId(s.canonicalBranchSlug)
   const semId = toSemesterId(s.canonicalSemester)
 
-  const unitWeightage: UnitWeightage[] = payload.unitWeightages.map((u) => ({
-    unit: toUnitNumber(u.unitNumber),
-    title: u.title,
-    marksAsked: u.marksAsked,
-    weightPercent: u.weightPercent,
-    mstTag: u.mstTag,
-  }))
+  const unitWeightage: UnitWeightage[] = deriveUnitWeightages(
+    payload.unitWeightages.map((u) => ({
+      unit: toUnitNumber(u.unitNumber),
+      title: u.title,
+      marksAsked: u.marksAsked,
+      weightPercent: u.weightPercent,
+      mstTag: u.mstTag,
+    })),
+    payload.questions.map((q) => ({
+      unit: toUnitNumber(q.unitNumber),
+      marks: q.marks,
+      repeatCount: q.askedCount,
+    })),
+  )
 
   const units: StudyUnit[] = payload.unitWeightages.map((u) => ({
     order: toUnitNumber(u.unitNumber),
@@ -93,7 +101,7 @@ export function mapApiSubjectDetailToStudySubject(payload: ApiSubjectDetail): St
     unit: toUnitNumber(q.unitNumber),
     question: q.questionText,
     repeatCount: q.askedCount,
-    marks: q.marks >= 10 ? 14 : 7,
+    marks: q.marks,
     estMinutes: q.estMinutes,
     appearances: q.sessions,
     sessions: q.sessions,
@@ -135,9 +143,7 @@ export function mapApiSubjectDetailToStudySubject(payload: ApiSubjectDetail): St
     formula: r.formulas.length > 0 ? r.formulas.join(' · ') : undefined,
   }))
 
-  const lastVerified = s.lastVerifiedAt
-    ? s.lastVerifiedAt.slice(0, 10)
-    : s.updatedAt.slice(0, 10)
+  const lastVerified = s.lastVerifiedAt ? s.lastVerifiedAt.slice(0, 10) : ''
 
   const hasContent =
     questions.length > 0 || pyqPapers.length > 0 || revisionBlocks.length > 0
