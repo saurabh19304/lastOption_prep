@@ -83,7 +83,7 @@ export function StudyScopeSwitcher({
             aria-label="Select branch"
             value={branchId}
             onChange={(e) => handleBranchChange(e.target.value as BranchId)}
-            className="rounded-lg border border-[var(--world-border-strong)] bg-[var(--world-elevated)] px-2.5 py-2 font-mono text-xs text-[var(--world-text)] outline-none focus:border-[var(--world-accent)]"
+            className="min-w-0 rounded-lg border border-[var(--world-border-strong)] bg-[var(--world-elevated)] px-2.5 py-2 font-mono text-sm text-[var(--world-text)] outline-none focus:border-[var(--world-accent)] sm:text-xs"
           >
             {BRANCHES.map((branch) => (
               <option key={branch.id} value={branch.id}>
@@ -95,7 +95,7 @@ export function StudyScopeSwitcher({
             aria-label="Select semester"
             value={semId}
             onChange={(e) => handleSemChange(e.target.value as SemesterId)}
-            className="rounded-lg border border-[var(--world-border-strong)] bg-[var(--world-elevated)] px-2.5 py-2 font-mono text-xs text-[var(--world-text)] outline-none focus:border-[var(--world-accent)]"
+            className="min-w-0 rounded-lg border border-[var(--world-border-strong)] bg-[var(--world-elevated)] px-2.5 py-2 font-mono text-sm text-[var(--world-text)] outline-none focus:border-[var(--world-accent)] sm:text-xs"
           >
             {branchObj.semesters.map((id) => (
               <option key={id} value={id}>

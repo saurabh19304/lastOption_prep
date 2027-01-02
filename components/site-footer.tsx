@@ -11,7 +11,7 @@ const HalftoneWordmarkFooter = dynamic(
     loading: () => (
       <div
         aria-hidden="true"
-        className="h-[380px] w-full border-t border-border/60 bg-background sm:h-[430px] lg:h-[480px]"
+        className="min-h-[420px] w-full border-t border-border/60 bg-background sm:min-h-[440px] lg:h-[480px]"
       />
     ),
   },
@@ -86,7 +86,7 @@ export function SiteFooter() {
   if (hidden) return null
 
   return (
-    <div ref={sentinelRef} className="h-[380px] w-full sm:h-[430px] lg:h-[480px]">
+    <div ref={sentinelRef} className="min-h-[420px] w-full sm:min-h-[440px] lg:h-[480px]">
       {shouldLoad ? (
         <HalftoneWordmarkFooter
           wordmark="lastoption"
@@ -100,13 +100,13 @@ export function SiteFooter() {
           }}
           crop={0}
           monoFamily="var(--font-geist-mono), ui-monospace, monospace"
-          height="100%"
-          className="border-t border-border/60"
+          height="auto"
+          className="min-h-[420px] border-t border-border/60 sm:min-h-[440px] lg:h-[480px]"
         />
       ) : (
         <div
           aria-hidden="true"
-          className="h-full w-full border-t border-border/60 bg-background"
+          className="min-h-[420px] w-full border-t border-border/60 bg-background sm:min-h-[440px] lg:h-[480px]"
         />
       )}
     </div>

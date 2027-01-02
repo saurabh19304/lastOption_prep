@@ -171,6 +171,8 @@ const HWF_CSS = `
 @media (max-width: 720px) {
   .hwf-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 16px; gap: 16px; padding-top: 22px; }
   .hwf-brand { grid-column: 1 / -1; }
+  .hwf-col:last-child:nth-child(even) { grid-column: 1 / -1; }
+  .hwf-col:last-child:nth-child(even) ul { display: flex; flex-wrap: wrap; gap: 4px 18px; }
   .hwf-rule { margin-top: 16px; padding-top: 10px; }
 }
 @media (max-width: 1023px) {
@@ -252,10 +254,8 @@ export default function HalftoneWordmarkFooter({
       const o = opts.current
       const rect = root.getBoundingClientRect()
       w = Math.max(1, Math.round(rect.width))
-      h = Math.max(1, Math.round(rect.height))
+      let hNext = Math.max(1, Math.round(rect.height))
       dpr = Math.min(window.devicePixelRatio || 1, 2)
-      canvas.width = Math.round(w * dpr)
-      canvas.height = Math.round(h * dpr)
 
       const isNarrow = w < 640
       const isTabletOrPhone = w < 1024
@@ -263,22 +263,46 @@ export default function HalftoneWordmarkFooter({
       const gap = Math.max(3, isNarrow ? Math.min(o.dotGap, 4) : o.dotGap)
       const bottomClear = isTabletOrPhone ? 72 : Math.max(8, gap * 2)
 
-      // Set the word once, at a size that fills the width, on a 1x mask.
+      // Measure wordmark dimensions first so we can guarantee zero overlap with links/rule
       const mask = document.createElement("canvas")
+      const m0 = mask.getContext("2d", { willReadFrequently: true })
+      if (!m0) return
+      const word = o.wordmark || " "
+      m0.font = o.fontWeight + " 100px " + o.fontFamily
+      const fit = hwfFitSize(m0.measureText(word).width, w * (isNarrow ? 0.94 : 1.02))
+      m0.font = o.fontWeight + " " + fit + "px " + o.fontFamily
+      const box = m0.measureText(word)
+      const cap = box.actualBoundingBoxAscent || fit * 0.72
+      const desc = box.actualBoundingBoxDescent || 0
+
+      // Guarantee the wordmark always starts strictly below the hairline / back-to-top bar
+      const ruleEl = root.querySelector(".hwf-rule") as HTMLElement | null
+      const topFloor = ruleEl
+        ? Math.ceil(ruleEl.getBoundingClientRect().bottom - rect.top) + (isNarrow ? 24 : 16)
+        : 0
+      const c = Math.max(0, Math.min(0.6, o.crop))
+      const minNeededH =
+        c === 0
+          ? topFloor + Math.ceil(cap + desc) + bottomClear
+          : topFloor + Math.ceil(cap * (1 - c)) + 8
+
+      if (minNeededH > hNext + 1) {
+        hNext = minNeededH
+        root.style.minHeight = hNext + "px"
+      } else if (root.style.minHeight && !isTabletOrPhone) {
+        root.style.minHeight = ""
+      }
+
+      h = hNext
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(h * dpr)
       mask.width = w
       mask.height = h
       const m = mask.getContext("2d", { willReadFrequently: true })
       if (!m) return
-      const face = o.fontWeight + " 100px " + o.fontFamily
-      m.font = face
-      const word = o.wordmark || " "
-      const fit = hwfFitSize(m.measureText(word).width, w * (isNarrow ? 0.94 : 1.02))
       m.font = o.fontWeight + " " + fit + "px " + o.fontFamily
-      const box = m.measureText(word)
-      const cap = box.actualBoundingBoxAscent || fit * 0.72
-      const desc = box.actualBoundingBoxDescent || 0
-      const c = Math.max(0, Math.min(0.6, o.crop))
-      const baselineY = c === 0 ? h - desc - bottomClear : h + cap * c
+      const rawBaselineY = c === 0 ? h - desc - bottomClear : h + cap * c
+      const baselineY = Math.max(topFloor + cap, rawBaselineY)
       m.fillStyle = "#000"
       m.textBaseline = "alphabetic"
       m.fillText(word, (w - box.width) / 2, baselineY)
@@ -468,10 +492,14 @@ export default function HalftoneWordmarkFooter({
     root.addEventListener("pointermove", onMove)
     root.addEventListener("pointerleave", onLeave)
     root.addEventListener("pointerdown", onDown)
-    const ro = new ResizeObserver(() => {
-      // Re-layout clears the backing store, so draw immediately instead of
-      // leaving the footer blank until an intersection/pointer event wakes it.
-      repaint()
+    let lastObservedW = 0
+    const ro = new ResizeObserver((entries) => {
+      const nextW = Math.round(entries[0]?.contentRect.width ?? root.getBoundingClientRect().width)
+      // Avoid looping when layout() itself grows root.style.minHeight
+      if (nextW !== lastObservedW) {
+        lastObservedW = nextW
+        repaint()
+      }
     })
     ro.observe(root)
     let touchPulseFired = false
@@ -522,7 +550,7 @@ export default function HalftoneWordmarkFooter({
       className={"hwf-root " + className}
       style={
         {
-          height,
+          ...(height && height !== "auto" ? { height } : {}),
           "--hwf-bg": colors.background,
           "--hwf-ink": colors.ink,
           "--hwf-mono": monoFamily,
