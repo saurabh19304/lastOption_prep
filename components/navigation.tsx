@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, BookOpen, Home, Search as SearchIcon, Timer } from 'lucide-react'
 import { Logo } from '@/components/ui/logo'
@@ -20,15 +20,15 @@ const primaryLinks = [
 ]
 
 const mobileLinks = [
-  { href: '/', label: 'Home' },
-  { href: '/rgpv', label: 'Study Mode' },
-  { href: '/panic', label: 'Panic Mode' },
-  { href: '/#method', label: 'How it works' },
-  { href: '/#branches', label: 'Branches' },
-  { href: '/#faq', label: 'FAQ' },
-  { href: '/about', label: 'About & Team' },
-  { href: '/feedback', label: 'Feedback & Requests' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/', label: 'Home', tag: 'Start' },
+  { href: '/rgpv', label: 'Study Mode', tag: 'Browse' },
+  { href: '/panic', label: 'Panic Mode', tag: 'Urgent' },
+  { href: '/#method', label: 'How it works', tag: 'Method' },
+  { href: '/#branches', label: 'Branches', tag: 'Catalog' },
+  { href: '/#faq', label: 'FAQ', tag: 'Answers' },
+  { href: '/about', label: 'About & Team', tag: 'Team' },
+  { href: '/feedback', label: 'Feedback & Requests', tag: 'Report' },
+  { href: '/contact', label: 'Contact', tag: 'Talk' },
 ]
 
 const DRAWER_CSS = `
@@ -40,47 +40,55 @@ html.light .lo-drawer-layer-1 { background-color: #F2DFD6; }
 html.light .lo-drawer-layer-2 { background-color: #E84A27; }
 html.light .lo-drawer-layer-3 { background-color: #F4B99B; }
 html.light .lo-drawer-surface { background-color: #FAF8F5; }
+.lo-burger-bar-top,
+.lo-burger-bar-bot,
+.lo-burger-bar-mid { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
 .lo-burger-bar-mid { transform-origin: right center; transform: scaleX(0.68); }
+.group\\/burger:hover .lo-burger-bar-top { transform: translateY(-1px); }
+.group\\/burger:hover .lo-burger-bar-bot { transform: translateY(1px); }
 .group\\/burger:hover .lo-burger-bar-mid { transform: scaleX(1); }
 `
 
 const LAYER_EASE = [0.76, 0, 0.24, 1] as const
 
 const DRAWER_LAYERS = [
-  { key: 'layer-1', className: 'lo-drawer-layer-1', openDelay: 0, closeDelay: 0.14 },
-  { key: 'layer-2', className: 'lo-drawer-layer-2', openDelay: 0.055, closeDelay: 0.09 },
-  { key: 'layer-3', className: 'lo-drawer-layer-3', openDelay: 0.11, closeDelay: 0.045 },
+  { key: 'layer-1', className: 'lo-drawer-layer-1', openDelay: 0, closeDelay: 0.12, peek: 'lg:-left-3' },
+  { key: 'layer-2', className: 'lo-drawer-layer-2', openDelay: 0.04, closeDelay: 0.08, peek: 'lg:-left-1.5' },
+  { key: 'layer-3', className: 'lo-drawer-layer-3', openDelay: 0.08, closeDelay: 0.04, peek: 'lg:-left-0.5' },
 ] as const
 
 function HamburgerIcon({ open }: { open: boolean }) {
   const reducedMotion = useReducedMotion()
   const t = reducedMotion
     ? { duration: 0 }
-    : { type: 'spring' as const, stiffness: 460, damping: 30, mass: 0.7 }
+    : { type: 'spring' as const, stiffness: 480, damping: 32, mass: 0.7 }
 
   return (
     <span aria-hidden="true" className="relative block h-4 w-[18px]">
-      <motion.span
-        initial={false}
-        animate={open ? { y: 7, rotate: 45 } : { y: 1, rotate: 0 }}
-        transition={t}
-        className="absolute inset-x-0 top-0 h-[1.75px] origin-center rounded-full bg-current transition-transform duration-200 group-hover/burger:-translate-y-[0.5px]"
-      />
-      <motion.span
-        initial={false}
-        animate={open ? { opacity: 0, x: 6 } : { opacity: 1, x: 0 }}
-        transition={reducedMotion ? { duration: 0 } : { duration: 0.18, ease: 'easeOut' }}
-        className={cn(
-          'absolute inset-x-0 top-[7px] h-[1.75px] rounded-full bg-current transition-transform duration-200 ease-out',
-          !open && 'lo-burger-bar-mid',
-        )}
-      />
-      <motion.span
-        initial={false}
-        animate={open ? { y: -7, rotate: -45 } : { y: -1, rotate: 0 }}
-        transition={t}
-        className="absolute inset-x-0 bottom-0 h-[1.75px] origin-center rounded-full bg-current transition-transform duration-200 group-hover/burger:translate-y-[0.5px]"
-      />
+      <span className={cn('absolute inset-x-0 top-0', !open && 'lo-burger-bar-top')}>
+        <motion.span
+          initial={false}
+          animate={open ? { y: 7, rotate: 45 } : { y: 1, rotate: 0 }}
+          transition={t}
+          className="block h-[1.75px] w-full origin-center rounded-full bg-current"
+        />
+      </span>
+      <span className={cn('absolute inset-x-0 top-[7px]', !open && 'lo-burger-bar-mid')}>
+        <motion.span
+          initial={false}
+          animate={open ? { opacity: 0, x: 6 } : { opacity: 1, x: 0 }}
+          transition={reducedMotion ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' }}
+          className="block h-[1.75px] w-full rounded-full bg-current"
+        />
+      </span>
+      <span className={cn('absolute inset-x-0 bottom-0', !open && 'lo-burger-bar-bot')}>
+        <motion.span
+          initial={false}
+          animate={open ? { y: -7, rotate: -45 } : { y: -1, rotate: 0 }}
+          transition={t}
+          className="block h-[1.75px] w-full origin-center rounded-full bg-current"
+        />
+      </span>
     </span>
   )
 }
@@ -90,6 +98,9 @@ export function Navigation() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const reducedMotion = useReducedMotion()
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const wasOpenRef = useRef(false)
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 24)
@@ -111,11 +122,19 @@ export function Navigation() {
   }, [])
 
   useEffect(() => {
-    if (!isMenuOpen) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previous
+    if (isMenuOpen) {
+      wasOpenRef.current = true
+      const previous = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      const id = window.setTimeout(() => closeBtnRef.current?.focus(), 140)
+      return () => {
+        window.clearTimeout(id)
+        document.body.style.overflow = previous
+      }
+    }
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false
+      triggerRef.current?.focus()
     }
   }, [isMenuOpen])
 
@@ -205,12 +224,13 @@ export function Navigation() {
               <div className="pointer-events-none absolute inset-0 z-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
             </Link>
             <button
+              ref={triggerRef}
               type="button"
               onClick={() => setIsMenuOpen((prev) => !prev)}
               aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMenuOpen}
               className={cn(
-                'group/burger relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border text-foreground transition-all duration-200 active:scale-95 lg:hidden',
+                'group/burger relative inline-flex h-10 w-10 items-center justify-center gap-2 overflow-hidden rounded-xl border text-foreground transition-all duration-200 active:scale-95 lg:w-auto lg:px-3.5',
                 isMenuOpen
                   ? 'border-primary/55 bg-primary/15 text-primary shadow-[0_0_24px_rgba(255,90,54,0.28)]'
                   : 'border-border bg-surface/65 hover:border-primary/45 hover:bg-primary/10 hover:text-primary hover:shadow-[0_0_18px_rgba(255,90,54,0.18)]',
@@ -220,6 +240,17 @@ export function Navigation() {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-primary/20 to-transparent transition-transform duration-500 group-hover/burger:translate-x-full"
               />
+              <span className="relative z-10 hidden h-4 overflow-hidden font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] lg:block">
+                <span
+                  className={cn(
+                    'flex flex-col transition-transform duration-200',
+                    isMenuOpen && '-translate-y-4',
+                  )}
+                >
+                  <span className="flex h-4 items-center">Menu</span>
+                  <span className="flex h-4 items-center">Close</span>
+                </span>
+              </span>
               <span className="relative z-10">
                 <HamburgerIcon open={isMenuOpen} />
               </span>
@@ -286,27 +317,27 @@ export function Navigation() {
         </div>
       </nav>
 
-      {/* Colored Layered Drawer (21st.dev / Staggered Curtain Style) */}
+      {/* Colored Layered Drawer — Mobile + Desktop (Staggered Curtain Style) */}
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div
-            key="lo-mobile-menu-backdrop"
+            key="lo-layered-menu-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{
               opacity: 0,
-              transition: { duration: reducedMotion ? 0 : 0.24, delay: reducedMotion ? 0 : 0.16 },
+              transition: { duration: reducedMotion ? 0 : 0.22, delay: reducedMotion ? 0 : 0.14 },
             }}
-            transition={{ duration: reducedMotion ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[70] bg-black/55 backdrop-blur-md lg:hidden"
+            transition={{ duration: reducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[70] overflow-hidden bg-black/55 backdrop-blur-sm sm:backdrop-blur-md"
             onClick={() => setIsMenuOpen(false)}
           >
             {/* Right-aligned layered stage container */}
             <div
               onClick={(event) => event.stopPropagation()}
-              className="absolute inset-y-0 right-0 w-[90%] max-w-[400px]"
+              className="absolute inset-y-0 right-0 w-[90%] max-w-[400px] lg:w-[500px] lg:max-w-[44vw]"
             >
-              {/* 3 Staggered Colored Curtain Pre-Layers */}
+              {/* 3 Staggered Colored Curtain Pre-Layers (subtle edge peek on desktop) */}
               {!reducedMotion
                 ? DRAWER_LAYERS.map((layer) => (
                     <motion.span
@@ -316,7 +347,7 @@ export function Navigation() {
                       animate={{
                         x: '0%',
                         transition: {
-                          duration: 0.44,
+                          duration: 0.38,
                           delay: layer.openDelay,
                           ease: LAYER_EASE,
                         },
@@ -324,13 +355,14 @@ export function Navigation() {
                       exit={{
                         x: '100%',
                         transition: {
-                          duration: 0.32,
+                          duration: 0.28,
                           delay: layer.closeDelay,
                           ease: LAYER_EASE,
                         },
                       }}
                       className={cn(
-                        'pointer-events-none absolute inset-0 rounded-l-[28px]',
+                        'pointer-events-none absolute inset-0 rounded-l-[28px] will-change-transform lg:rounded-l-[34px]',
+                        layer.peek,
                         layer.className,
                       )}
                     />
@@ -339,14 +371,14 @@ export function Navigation() {
 
               {/* Top Menu Surface Panel (grows slightly as it lands) */}
               <motion.div
-                key="lo-mobile-menu-sheet"
+                key="lo-layered-menu-sheet"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Site navigation"
                 initial={
                   reducedMotion
                     ? { opacity: 0 }
-                    : { x: '100%', scale: 0.96 }
+                    : { x: '100%', scale: 0.965 }
                 }
                 animate={
                   reducedMotion
@@ -355,8 +387,8 @@ export function Navigation() {
                         x: '0%',
                         scale: 1,
                         transition: {
-                          x: { duration: 0.46, delay: 0.165, ease: LAYER_EASE },
-                          scale: { duration: 0.42, delay: 0.24, ease: [0.22, 1, 0.36, 1] },
+                          x: { duration: 0.4, delay: 0.12, ease: LAYER_EASE },
+                          scale: { duration: 0.38, delay: 0.19, ease: [0.22, 1, 0.36, 1] },
                         },
                       }
                 }
@@ -365,11 +397,11 @@ export function Navigation() {
                     ? { opacity: 0 }
                     : {
                         x: '100%',
-                        scale: 0.97,
-                        transition: { duration: 0.28, delay: 0, ease: LAYER_EASE },
+                        scale: 0.975,
+                        transition: { duration: 0.24, delay: 0, ease: LAYER_EASE },
                       }
                 }
-                className="lo-drawer-surface relative flex h-full w-full origin-right flex-col overflow-hidden rounded-l-[28px] border-l border-border/80 shadow-[-18px_0_60px_-14px_rgba(0,0,0,0.72)]"
+                className="lo-drawer-surface relative flex h-full w-full origin-right flex-col overflow-hidden rounded-l-[28px] border-l border-border/80 shadow-[-18px_0_60px_-14px_rgba(0,0,0,0.72)] will-change-transform lg:rounded-l-[34px]"
               >
                 {/* Soft top ember rim & corner bloom */}
                 <span
@@ -378,11 +410,11 @@ export function Navigation() {
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-[radial-gradient(circle,rgba(255,90,54,0.22),transparent_70%)] blur-2xl"
+                  className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(255,90,54,0.22),transparent_70%)] blur-2xl"
                 />
 
                 {/* Drawer Header */}
-                <div className="relative flex items-center justify-between border-b border-border/60 px-6 pb-4 pt-[max(1.15rem,env(safe-area-inset-top))]">
+                <div className="relative flex items-center justify-between border-b border-border/60 px-6 pb-4 pt-[max(1.15rem,env(safe-area-inset-top))] lg:px-8 lg:py-5">
                   <Link
                     href="/"
                     onClick={() => setIsMenuOpen(false)}
@@ -394,6 +426,7 @@ export function Navigation() {
                     </span>
                   </Link>
                   <button
+                    ref={closeBtnRef}
                     type="button"
                     onClick={() => setIsMenuOpen(false)}
                     aria-label="Close menu"
@@ -405,7 +438,7 @@ export function Navigation() {
 
                 {/* Staggered Mask-Reveal Nav Links */}
                 <nav
-                  className="relative flex-1 overflow-y-auto px-5 py-4"
+                  className="relative flex-1 overflow-y-auto px-5 py-4 lg:px-8 lg:py-6"
                   aria-label="Menu"
                 >
                   <ul className="divide-y divide-border/35">
@@ -413,19 +446,23 @@ export function Navigation() {
                       const isActive =
                         link.href === '/'
                           ? pathname === '/'
-                          : pathname === link.href
+                          : link.href === '/rgpv'
+                            ? pathname === '/rgpv' || Boolean(pathname?.startsWith('/rgpv/'))
+                            : link.href === '/panic'
+                              ? pathname === '/panic' || Boolean(pathname?.startsWith('/panic/'))
+                              : pathname === link.href
                       return (
                         <li key={link.href} className="overflow-hidden">
                           <motion.div
-                            initial={reducedMotion ? false : { y: 26, opacity: 0 }}
+                            initial={reducedMotion ? false : { y: 24, opacity: 0 }}
                             animate={{
                               y: 0,
                               opacity: 1,
                               transition: reducedMotion
                                 ? { duration: 0 }
                                 : {
-                                    duration: 0.36,
-                                    delay: 0.28 + idx * 0.032,
+                                    duration: 0.32,
+                                    delay: 0.18 + idx * 0.024,
                                     ease: [0.22, 1, 0.36, 1],
                                   },
                             }}
@@ -433,9 +470,9 @@ export function Navigation() {
                               reducedMotion
                                 ? undefined
                                 : {
-                                    y: -12,
+                                    y: -10,
                                     opacity: 0,
-                                    transition: { duration: 0.12 },
+                                    transition: { duration: 0.1 },
                                   }
                             }
                           >
@@ -443,13 +480,13 @@ export function Navigation() {
                               href={link.href}
                               onClick={() => setIsMenuOpen(false)}
                               className={cn(
-                                'group relative flex min-h-[50px] items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 transition-colors duration-200 active:bg-foreground/5',
+                                'group relative flex min-h-[50px] items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 transition-colors duration-200 active:bg-foreground/5 lg:min-h-[58px] lg:py-3',
                                 isActive
                                   ? 'text-primary'
                                   : 'text-foreground hover:text-primary',
                               )}
                             >
-                              <span className="flex items-center gap-3.5 transition-transform duration-200 group-hover:translate-x-1">
+                              <span className="flex items-center gap-3.5 transition-transform duration-200 group-hover:translate-x-1.5">
                                 <span
                                   className={cn(
                                     'w-5 font-mono text-[10.5px] tabular-nums tracking-wider',
@@ -458,24 +495,29 @@ export function Navigation() {
                                 >
                                   {String(idx + 1).padStart(2, '0')}
                                 </span>
-                                <span className="font-display text-[19px] font-semibold tracking-[-0.02em]">
+                                <span className="font-display text-[19px] font-semibold tracking-[-0.025em] lg:text-[25px]">
                                   {link.label}
                                 </span>
                               </span>
-                              {isActive ? (
-                                <span
-                                  aria-hidden="true"
-                                  className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_rgba(255,90,54,0.95)]"
-                                />
-                              ) : (
-                                <ArrowUpRight
-                                  aria-hidden="true"
-                                  className="h-4 w-4 text-muted-foreground/45 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
-                                />
-                              )}
+                              <span className="flex items-center gap-3">
+                                <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground/55 transition-colors duration-200 group-hover:text-primary/80 lg:inline">
+                                  {link.tag}
+                                </span>
+                                {isActive ? (
+                                  <span
+                                    aria-hidden="true"
+                                    className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_rgba(255,90,54,0.95)]"
+                                  />
+                                ) : (
+                                  <ArrowUpRight
+                                    aria-hidden="true"
+                                    className="h-4 w-4 text-muted-foreground/45 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                                  />
+                                )}
+                              </span>
                               <span
                                 aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-2.5 bottom-1 h-[1.5px] origin-left scale-x-0 rounded-full bg-primary/50 transition-transform duration-250 group-hover:scale-x-100"
+                                className="pointer-events-none absolute inset-x-2.5 bottom-1 h-[1.5px] origin-left scale-x-0 rounded-full bg-primary/55 transition-transform duration-200 group-hover:scale-x-100"
                               />
                             </Link>
                           </motion.div>
@@ -487,21 +529,21 @@ export function Navigation() {
 
                 {/* Thumb-friendly Quick Actions Dock */}
                 <motion.div
-                  initial={reducedMotion ? false : { y: 18, opacity: 0, scale: 0.98 }}
+                  initial={reducedMotion ? false : { y: 16, opacity: 0, scale: 0.985 }}
                   animate={{
                     y: 0,
                     opacity: 1,
                     scale: 1,
                     transition: reducedMotion
                       ? { duration: 0 }
-                      : { duration: 0.34, delay: 0.42, ease: [0.22, 1, 0.36, 1] },
+                      : { duration: 0.3, delay: 0.3, ease: [0.22, 1, 0.36, 1] },
                   }}
                   exit={
                     reducedMotion
                       ? undefined
-                      : { opacity: 0, transition: { duration: 0.1 } }
+                      : { opacity: 0, transition: { duration: 0.08 } }
                   }
-                  className="relative border-t border-border/60 bg-background/45 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4"
+                  className="relative border-t border-border/60 bg-background/45 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 lg:px-8 lg:py-5"
                 >
                   <div className="grid grid-cols-2 gap-2.5">
                     <Link
