@@ -325,7 +325,7 @@ export async function StudyCockpitShell({
         {/* Mobile/Tablet Tab Strip */}
         <nav
           aria-label="Subject resources"
-          className="flex items-center gap-1 overflow-x-auto border-t border-[var(--world-border)] px-4 py-1.5 lg:hidden"
+          className="flex snap-x snap-mandatory items-center gap-1 overflow-x-auto border-t border-[var(--world-border)] px-3 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
         >
           {TAB_ITEMS.map((tab) => {
             const Icon = tab.icon
@@ -343,7 +343,7 @@ export async function StudyCockpitShell({
                 scroll={false}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition-colors',
+                  'inline-flex shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-2 font-mono text-[11px] transition-colors',
                   isActive
                     ? 'study-pill-active font-semibold'
                     : 'border-transparent text-[var(--world-muted)] hover:text-[var(--world-text)]',
@@ -367,7 +367,7 @@ export async function StudyCockpitShell({
         ) : null}
 
         {/* Center Reading Canvas */}
-        <main className="study-print-area min-w-0 flex-1 px-5 py-7 sm:px-9 sm:py-10">
+        <main className="study-print-area min-w-0 flex-1 px-4 py-5 pb-12 sm:px-9 sm:py-10">
           <div className="mx-auto max-w-5xl">
             {/* Compact sibling chips when sidebar is collapsed on stub pages */}
             {!curated && siblingSubjects.length > 1 ? (
@@ -406,19 +406,19 @@ export async function StudyCockpitShell({
             {curated ? (
               <>
                 {/* Shared Subject Header (compact on non-questions tabs so content starts above the fold) */}
-                <div className={activeTab === 'questions' ? 'pb-7' : 'pb-5'}>
-                  <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--world-accent)] sm:text-[13px]">
+                <div className={activeTab === 'questions' ? 'pb-5 sm:pb-7' : 'pb-4 sm:pb-5'}>
+                  <p className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-[var(--world-accent)] sm:text-[13px] sm:tracking-[0.14em]">
                     {subject.code} · {subject.papersChecked} papers checked ·{' '}
                     {subject.repeatRatePercent}% repeat rate
                     {subject.lastVerified
                       ? ` · Verified ${formatVerified(subject.lastVerified)}`
                       : ''}
                   </p>
-                  <h1 className="mt-2 text-balance font-display text-3xl font-bold tracking-[-0.03em] text-[var(--world-text)] sm:text-[2.45rem] sm:leading-[1.12]">
+                  <h1 className="mt-1.5 text-balance font-display text-2xl font-bold leading-[1.15] tracking-[-0.03em] text-[var(--world-text)] sm:mt-2 sm:text-3xl lg:text-[2.45rem] lg:leading-[1.12]">
                     {subject.title} ({subject.code}) — {activeTabMeta.h1Suffix}
                   </h1>
                   {activeTab === 'questions' && subject.entitySummary.trim() ? (
-                    <p className="mt-3 max-w-3xl text-base leading-[1.65] text-[var(--world-muted)] sm:text-[17px]">
+                    <p className="mt-2.5 max-w-3xl text-sm leading-[1.6] text-[var(--world-muted)] sm:mt-3 sm:text-[17px] sm:leading-[1.65]">
                       {subject.entitySummary}
                     </p>
                   ) : null}

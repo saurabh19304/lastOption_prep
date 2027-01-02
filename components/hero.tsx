@@ -29,9 +29,9 @@ export function Hero() {
         <div className="absolute inset-0 bg-grain opacity-[0.3] mix-blend-soft-light" />
       </div>
 
-      <Container className="relative z-10 flex min-h-[min(90svh,720px)] max-w-7xl flex-col justify-between pb-6 pt-24 sm:pt-28 lg:pb-8">
+      <Container className="relative z-10 flex min-h-[min(90svh,720px)] max-w-7xl flex-col justify-between pb-6 pt-20 sm:pt-28 lg:pb-8">
         {/* Main 2-column split anchored cleanly inside the fold */}
-        <div className="my-auto grid w-full grid-cols-1 items-center gap-12 py-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)] lg:gap-16 xl:gap-20">
+        <div className="my-auto grid w-full grid-cols-1 items-center gap-8 py-4 sm:gap-12 sm:py-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)] lg:gap-16 xl:gap-20">
           {/* Left on desktop: Refined 2-line headline, subcopy & primary actions */}
           <div className="order-1 text-left">
             <motion.p
@@ -45,7 +45,7 @@ export function Hero() {
               10 Branches · 2022–2024 Papers
             </motion.p>
 
-            <h1 className="font-display text-[clamp(2.4rem,5vw,4.45rem)] font-bold leading-[1.03] tracking-[-0.038em] text-foreground">
+            <h1 className="font-display text-[clamp(2.1rem,5vw,4.45rem)] font-bold leading-[1.03] tracking-[-0.038em] text-foreground">
               <span className="block lg:whitespace-nowrap">
                 <RevealHeadline>Exams aren&apos;t random.</RevealHeadline>
               </span>

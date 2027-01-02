@@ -107,7 +107,7 @@ export default async function HomePage() {
   const liveTeam = await getLiveTeam()
 
   return (
-    <main className="relative min-h-screen bg-background pb-16 lg:pb-0">
+    <main className="relative min-h-screen bg-background">
       <JsonLd data={HOME_JSON_LD} />
       <Hero />
 

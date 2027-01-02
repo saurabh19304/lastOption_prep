@@ -61,20 +61,20 @@ export function PyqPaperViewer({
   return (
     <div className="space-y-8">
       {/* Compact jump-to-year + view mode toolbar */}
-      <div className="study-surface rounded-xl border px-4 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="study-surface rounded-xl border px-3 py-2.5 sm:px-4 sm:py-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
           <nav
             aria-label="Jump to exam paper"
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap"
           >
-            <span className="mr-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--world-muted)]">
+            <span className="mr-1 shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--world-muted)]">
               {papers.length} {papers.length === 1 ? 'paper' : 'papers'}
             </span>
             {papers.map((paper) => (
               <a
                 key={paper.id}
                 href={`#paper-${paper.id}`}
-                className="rounded-md border border-[var(--world-border)] bg-[var(--world-bg)]/50 px-2.5 py-1 font-mono text-[11px] text-[var(--world-text)] transition-colors hover:border-[var(--world-accent-border)] hover:text-[var(--world-accent)]"
+                className="shrink-0 whitespace-nowrap rounded-md border border-[var(--world-border)] bg-[var(--world-bg)]/50 px-2.5 py-1.5 font-mono text-[11px] text-[var(--world-text)] transition-colors hover:border-[var(--world-accent-border)] hover:text-[var(--world-accent)]"
               >
                 {paper.sessionLabel}
               </a>
@@ -88,9 +88,9 @@ export function PyqPaperViewer({
           >
             {(
               [
-                { id: 'paper', label: 'Original Paper' },
-                { id: 'split', label: 'Split' },
-                { id: 'solutions', label: 'Solutions Only' },
+                { id: 'paper', label: 'Original Paper', desktopOnly: false },
+                { id: 'split', label: 'Split', desktopOnly: true },
+                { id: 'solutions', label: 'Solutions Only', desktopOnly: false },
               ] as const
             ).map((mode) => (
               <button
@@ -99,7 +99,8 @@ export function PyqPaperViewer({
                 aria-pressed={viewMode === mode.id}
                 onClick={() => setViewMode(mode.id)}
                 className={cn(
-                  'rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors',
+                  'rounded-md border px-2.5 py-1.5 font-mono text-[11px] transition-colors',
+                  mode.desktopOnly && 'hidden lg:inline-flex',
                   viewMode === mode.id
                     ? 'border-[var(--world-accent-border)] bg-[var(--world-accent-soft)] font-semibold text-[var(--world-accent)]'
                     : 'border-transparent text-[var(--world-muted)] hover:text-[var(--world-text)]',
@@ -245,7 +246,7 @@ export function PyqPaperViewer({
                       paper.solvedQuestions.map((item) => (
                         <div
                           key={item.id}
-                          className="study-surface rounded-[20px] border p-5 sm:p-6"
+                          className="study-surface rounded-[18px] border p-4 sm:rounded-[20px] sm:p-6"
                         >
                           <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
                             <span className="rounded-md bg-[var(--world-accent-soft)] px-2.5 py-1 font-semibold text-[var(--world-accent)]">

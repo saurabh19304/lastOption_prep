@@ -169,8 +169,14 @@ const HWF_CSS = `
 }
 .hwf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 720px) {
-  .hwf-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 18px; }
+  .hwf-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 16px; gap: 16px; padding-top: 22px; }
   .hwf-brand { grid-column: 1 / -1; }
+  .hwf-rule { margin-top: 16px; padding-top: 10px; }
+}
+@media (max-width: 1023px) {
+  .hwf-root[data-mobile-nav-clear="true"] {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hwf-col a, .hwf-up { transition: none; }
@@ -251,6 +257,12 @@ export default function HalftoneWordmarkFooter({
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
 
+      const isNarrow = w < 640
+      const isTabletOrPhone = w < 1024
+      // Keep the wordmark crisp and fully visible above the fixed mobile bottom nav
+      const gap = Math.max(3, isNarrow ? Math.min(o.dotGap, 4) : o.dotGap)
+      const bottomClear = isTabletOrPhone ? 72 : Math.max(8, gap * 2)
+
       // Set the word once, at a size that fills the width, on a 1x mask.
       const mask = document.createElement("canvas")
       mask.width = w
@@ -260,22 +272,22 @@ export default function HalftoneWordmarkFooter({
       const face = o.fontWeight + " 100px " + o.fontFamily
       m.font = face
       const word = o.wordmark || " "
-      const fit = hwfFitSize(m.measureText(word).width, w * 1.02)
+      const fit = hwfFitSize(m.measureText(word).width, w * (isNarrow ? 0.94 : 1.02))
       m.font = o.fontWeight + " " + fit + "px " + o.fontFamily
       const box = m.measureText(word)
       const cap = box.actualBoundingBoxAscent || fit * 0.72
       const desc = box.actualBoundingBoxDescent || 0
       const c = Math.max(0, Math.min(0.6, o.crop))
-      const baselineY = c === 0 ? h - desc - Math.max(8, o.dotGap * 2) : h + cap * c
+      const baselineY = c === 0 ? h - desc - bottomClear : h + cap * c
       m.fillStyle = "#000"
       m.textBaseline = "alphabetic"
       m.fillText(word, (w - box.width) / 2, baselineY)
       const img = m.getImageData(0, 0, w, h).data
 
-      const gap = Math.max(3, o.dotGap)
       const cols = Math.ceil(w / gap)
       const rows = Math.ceil(h / gap)
       const tmp: number[] = []
+      const minCov = isNarrow ? 0.08 : 0.06
       for (let gy = 0; gy < rows; gy++) {
         for (let gx = 0; gx < cols; gx++) {
           let sum = 0
@@ -287,7 +299,7 @@ export default function HalftoneWordmarkFooter({
             }
           }
           const cov = sum / (9 * 255)
-          if (cov < 0.06) continue
+          if (cov < minCov) continue
           const hx = gx * gap + gap / 2
           const hy = gy * gap + gap / 2
           tmp.push(hx, hy, 0, 0, hx, hy, hwfRadius(cov, gap))
@@ -372,8 +384,8 @@ export default function HalftoneWordmarkFooter({
         ctx.fill()
       }
 
-      if (grainTile && o.grain > 0) {
-        ctx.globalAlpha = Math.min(1, o.grain) * 0.09
+      if (grainTile && o.grain > 0 && !(w < 640 && moving)) {
+        ctx.globalAlpha = Math.min(1, o.grain) * (w < 640 ? 0.06 : 0.09)
         ctx.globalCompositeOperation = "overlay"
         const pattern = ctx.createPattern(grainTile, "repeat")
         if (pattern) {
@@ -462,10 +474,19 @@ export default function HalftoneWordmarkFooter({
       repaint()
     })
     ro.observe(root)
+    let touchPulseFired = false
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches
     const io = new IntersectionObserver((entries) => {
       visible = entries[0] ? entries[0].isIntersecting : true
-      if (visible) wake()
+      if (visible) {
+        if (isCoarsePointer && !reduced && o_interactive() && !touchPulseFired) {
+          touchPulseFired = true
+          ring = { x: w * 0.5, y: h - 110, t: performance.now() }
+        }
+        wake()
+      }
     })
+    const o_interactive = () => opts.current.interactive
     io.observe(root)
 
     let alive = true
@@ -497,6 +518,7 @@ export default function HalftoneWordmarkFooter({
   return (
     <footer
       ref={rootRef}
+      data-mobile-nav-clear="true"
       className={"hwf-root " + className}
       style={
         {

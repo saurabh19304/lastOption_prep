@@ -144,12 +144,13 @@ export function StudyUnitStrip({
 
           {/* 5-Column Hairline Ledger */}
           <div className="mt-2.5 grid grid-cols-2 divide-y divide-[var(--world-border)] border-t border-[var(--world-border)] sm:grid-cols-5 sm:divide-x sm:divide-y-0">
-            {units.map((unit) => {
+            {units.map((unit, idx) => {
               const isSelected = selectedUnit === unit.unit
               const isInScope = scopeUnits?.includes(unit.unit) ?? false
               const hasDescriptiveTitle =
                 Boolean(unit.title) && unit.title !== `Unit ${unit.unit}`
               const tag = unit.mstTag === 'End-Sem' ? null : unit.mstTag
+              const isOddLast = units.length % 2 === 1 && idx === units.length - 1
 
               return (
                 <button
@@ -161,7 +162,8 @@ export function StudyUnitStrip({
                   onBlur={() => setHoveredUnit(null)}
                   onClick={() => handleSelect(unit.unit)}
                   className={cn(
-                    'px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--world-accent)]',
+                    'px-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--world-accent)] sm:px-4',
+                    isOddLast && 'col-span-2 sm:col-span-1',
                     isInScope
                       ? 'bg-[var(--world-accent-soft)] shadow-[inset_0_2px_0_var(--world-accent)]'
                       : 'hover:bg-[var(--world-surface)]',

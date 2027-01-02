@@ -81,11 +81,11 @@ export function RgpvIntentFilter({
   return (
     <div className="mt-6 space-y-8">
       {/* Compact Branch + Semester filter bar */}
-      <div className="rounded-2xl border border-border bg-surface/50 p-4">
+      <div className="rounded-2xl border border-border bg-surface/50 p-3.5 sm:p-4">
         <div className="flex flex-col gap-3">
           {/* Branch row */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 w-14 shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <span className="mr-1 w-12 shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:w-14">
               Branch
             </span>
             <button
@@ -95,7 +95,7 @@ export function RgpvIntentFilter({
                 setSelectedSem('all')
               }}
               className={cn(
-                'rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors',
+                'shrink-0 whitespace-nowrap rounded-md border px-2.5 py-1.5 font-mono text-[11px] transition-colors',
                 selectedBranch === 'all'
                   ? 'border-primary/50 bg-primary/10 font-semibold text-primary'
                   : 'border-border bg-background/60 text-muted-foreground hover:text-foreground',
@@ -114,7 +114,7 @@ export function RgpvIntentFilter({
                     setSelectedSem('all')
                   }}
                   className={cn(
-                    'rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors',
+                    'shrink-0 whitespace-nowrap rounded-md border px-2.5 py-1.5 font-mono text-[11px] transition-colors',
                     active
                       ? 'border-primary/50 bg-primary/10 font-semibold text-primary'
                       : 'border-border bg-background/60 text-muted-foreground hover:text-foreground',
@@ -127,16 +127,16 @@ export function RgpvIntentFilter({
           </div>
 
           {/* Semester row */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 w-14 shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <div className="flex flex-col gap-2.5 border-t border-border/60 pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
+            <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0">
+              <span className="mr-1 w-12 shrink-0 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:w-14">
                 Sem
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedSem('all')}
                 className={cn(
-                  'rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors',
+                  'shrink-0 whitespace-nowrap rounded-md border px-2.5 py-1.5 font-mono text-[11px] transition-colors',
                   selectedSem === 'all'
                     ? 'border-primary/50 bg-primary/10 font-semibold text-primary'
                     : 'border-border bg-background/60 text-muted-foreground hover:text-foreground',
@@ -152,7 +152,7 @@ export function RgpvIntentFilter({
                     type="button"
                     onClick={() => setSelectedSem(active ? 'all' : semNum)}
                     className={cn(
-                      'rounded-md border px-2.5 py-1 font-mono text-[11px] tabular-nums transition-colors',
+                      'shrink-0 whitespace-nowrap rounded-md border px-2.5 py-1.5 font-mono text-[11px] tabular-nums transition-colors',
                       active
                         ? 'border-primary/50 bg-primary/10 font-semibold text-primary'
                         : 'border-border bg-background/60 text-muted-foreground hover:text-foreground',

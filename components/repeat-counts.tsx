@@ -106,9 +106,9 @@ export function RepeatCounts({ stats }: { stats: RepeatCountStats }) {
           ))}
         </ObsidianCardGroup>
 
-        <div className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4">
           {statItems.map((stat) => (
-            <div key={stat.label} className="bg-background p-5">
+            <div key={stat.label} className="bg-background p-4 sm:p-5">
               <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
                 {stat.label}
               </p>
