@@ -8,39 +8,58 @@ import { RevealHeadline } from '@/components/ui/kinetic-text'
 import { ObsidianCard, ObsidianCardGroup } from '@/components/ui/obsidian-surface'
 import { cn } from '@/lib/utils'
 
-const branches = [
+export interface UniCardItem {
+  key: string
+  name: string
+  branch: string
+  status: 'active' | 'soon'
+  subjects: string
+  desc: string
+  href?: string
+  ctaLabel?: string
+}
+
+const DEFAULT_CARDS: UniCardItem[] = [
   {
+    key: 'rgpv-btech-cse',
     name: 'RGPV, Bhopal',
     branch: 'B.Tech CSE',
-    status: 'active' as const,
+    status: 'active',
     subjects: '45',
     desc: 'Full coverage — CSE 3rd to 8th semester PYQs, repeat counts and Panic Mode.',
-    href: '/rgpv#cse',
+    href: '/rgpv/cse',
+    ctaLabel: 'Open CSE',
   },
   {
+    key: 'rgpv-btech-it',
     name: 'RGPV, Bhopal',
     branch: 'B.Tech IT',
-    status: 'soon' as const,
+    status: 'soon',
     subjects: '—',
     desc: 'Notify me when IT branch questions go live.',
   },
   {
+    key: 'rgpv-btech-ec',
     name: 'RGPV, Bhopal',
     branch: 'B.Tech EC',
-    status: 'soon' as const,
+    status: 'soon',
     subjects: '—',
     desc: 'Notify me when EC branch questions go live.',
   },
   {
+    key: 'rgpv-btech-me',
     name: 'RGPV, Bhopal',
     branch: 'B.Tech ME',
-    status: 'soon' as const,
+    status: 'soon',
     subjects: '—',
     desc: 'Notify me when ME branch questions go live.',
   },
 ]
 
-export function UniCards() {
+export function UniCards({ items }: { items?: UniCardItem[] }) {
+  const cards = items && items.length > 0 ? items : DEFAULT_CARDS
+  const liveCount = cards.filter((c) => c.status === 'active').length
+
   return (
     <Section id="branches">
       <Container>
@@ -51,11 +70,11 @@ export function UniCards() {
               Universities and branches
             </RevealHeadline>
           }
-          description="Starting with RGPV B.Tech CSE. More branches are added as papers get tagged."
+          description="Live universities, degrees, and branches managed directly from our catalog."
         />
 
         <div className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground sm:mt-6">
-          1 of 4 branches live
+          {liveCount} of {cards.length} {cards.length === 1 ? 'program' : 'programs'} live
         </div>
 
         <ObsidianCardGroup className="mt-6">
@@ -63,10 +82,10 @@ export function UniCards() {
             stagger={0.065}
             className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
           >
-            {branches.map((item) => {
+            {cards.map((item) => {
               const isActive = item.status === 'active'
               return (
-                <RevealItem key={item.branch} blur y={16} className="h-full">
+                <RevealItem key={item.key} blur y={16} className="h-full">
                   <ObsidianCard
                     tone="coral"
                     interactive
@@ -120,7 +139,7 @@ export function UniCards() {
                             href={item.href}
                             className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                           >
-                            Open CSE
+                            {item.ctaLabel ?? 'Explore'}
                             <ArrowRight className="h-3.5 w-3.5" />
                           </Link>
                         ) : (

@@ -6,7 +6,7 @@ import { RepeatCounts } from '@/components/repeat-counts'
 import { BentoGrid } from '@/components/bento-grid'
 import { PanicModeDemo } from '@/components/panic-mode-demo'
 import { TrustBlock } from '@/components/trust-block'
-import { UniCards } from '@/components/uni-cards'
+import { UniCards, type UniCardItem } from '@/components/uni-cards'
 import { FAQ } from '@/components/faq'
 import { FinalCTA } from '@/components/final-cta'
 import { TeamRoster } from '@/components/about/team-roster'
@@ -15,6 +15,11 @@ import {
   ScrollTextReveal,
   type ScrollTextSegment,
 } from '@/components/ui/scroll-text-reveal'
+import {
+  getLiveBranches,
+  getLiveCourses,
+  getLiveUniversities,
+} from '@/lib/api/catalog-adapter'
 import { getLiveTeam } from '@/lib/api/team-adapter'
 import { popularSubjects, subjectHref } from '@/lib/subjects'
 import {
@@ -104,7 +109,38 @@ const MANIFESTO_SEGMENTS: readonly ScrollTextSegment[] = [
 export const revalidate = 300
 
 export default async function HomePage() {
-  const liveTeam = await getLiveTeam()
+  const [liveTeam, liveUniversities, liveCourses, liveBranches] = await Promise.all([
+    getLiveTeam(),
+    getLiveUniversities(),
+    getLiveCourses(),
+    getLiveBranches(),
+  ])
+
+  const uniBySlug = new Map(liveUniversities.map((u) => [u.slug, u]))
+  const courseBySlug = new Map(liveCourses.map((c) => [c.slug, c]))
+  const liveUniCards: UniCardItem[] =
+    liveUniversities.length > 0 && liveBranches.length > 0
+      ? liveBranches
+          .filter((b) => b.status !== 'archived' && !b.isCanonicalFirstYear)
+          .slice(0, 8)
+          .map((b) => {
+            const uni = b.universitySlug ? uniBySlug.get(b.universitySlug) : undefined
+            const course = b.courseSlug ? courseBySlug.get(b.courseSlug) : undefined
+            const isLive = b.status !== 'draft' && b.publishedSubjectCount > 0
+            return {
+              key: b.slug,
+              name: uni ? (uni.city ? `${uni.code}, ${uni.city}` : uni.name) : 'RGPV, Bhopal',
+              branch: course ? `${course.code} ${b.code}` : b.code,
+              status: isLive ? 'active' : 'soon',
+              subjects: isLive ? String(b.publishedSubjectCount) : '—',
+              desc: isLive
+                ? `${b.name} — ${course ? `${course.totalTerms} ${course.termType === 'year' ? 'years' : 'semesters'}` : 'live'} PYQs & repeat-ranked questions.`
+                : `${b.name} is being indexed. Check back soon.`,
+              href: uni?.slug === 'rgpv' ? `/rgpv/${b.slug}` : undefined,
+              ctaLabel: `Open ${b.code}`,
+            }
+          })
+      : []
 
   return (
     <main className="relative min-h-screen bg-background">
@@ -128,7 +164,7 @@ export default async function HomePage() {
       </section>
 
       <BentoGrid />
-      <UniCards />
+      <UniCards items={liveUniCards} />
       <InteractivePreview />
       <ScrollStory />
       <RepeatCounts stats={REPEAT_STATS} />
