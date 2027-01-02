@@ -9,11 +9,13 @@ import { TrustBlock } from '@/components/trust-block'
 import { UniCards } from '@/components/uni-cards'
 import { FAQ } from '@/components/faq'
 import { FinalCTA } from '@/components/final-cta'
+import { TeamRoster } from '@/components/about/team-roster'
 import { JsonLd } from '@/components/seo/json-ld'
 import {
   ScrollTextReveal,
   type ScrollTextSegment,
 } from '@/components/ui/scroll-text-reveal'
+import { getLiveTeam } from '@/lib/api/team-adapter'
 import { popularSubjects, subjectHref } from '@/lib/subjects'
 import {
   STUDY_SUBJECTS,
@@ -99,7 +101,11 @@ const MANIFESTO_SEGMENTS: readonly ScrollTextSegment[] = [
   { text: 'counts.', accent: true },
 ]
 
-export default function HomePage() {
+export const revalidate = 300
+
+export default async function HomePage() {
+  const liveTeam = await getLiveTeam()
+
   return (
     <main className="relative min-h-screen bg-background pb-16 lg:pb-0">
       <JsonLd data={HOME_JSON_LD} />
@@ -129,6 +135,12 @@ export default function HomePage() {
       <PanicModeDemo />
       <TrustBlock />
       <FAQ />
+      <section
+        id="team"
+        className="relative scroll-mt-24 border-t border-border/60"
+      >
+        <TeamRoster members={liveTeam} />
+      </section>
       <FinalCTA />
     </main>
   )
