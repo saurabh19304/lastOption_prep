@@ -9,7 +9,7 @@ export interface FetchBackendOptions {
   revalidate?: number
 }
 
-const REQUEST_TIMEOUT_MS = 4000
+const REQUEST_TIMEOUT_MS = 15000
 
 export async function fetchBackend<T>(
   path: string,
