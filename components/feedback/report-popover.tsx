@@ -269,11 +269,11 @@ export function ReportPopover({
                     : '100% 0%',
             }}
             className={cn(
-              'lo-report-popover absolute z-50 w-[min(21rem,calc(100vw-2.5rem))] rounded-2xl p-4 text-left',
+              'lo-report-popover fixed inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[80] max-h-[85svh] overflow-y-auto rounded-2xl p-4 text-left sm:absolute sm:inset-x-auto sm:bottom-auto sm:z-50 sm:max-h-none sm:w-[21rem] sm:overflow-visible',
               placement === 'top'
-                ? 'bottom-[calc(100%+10px)]'
-                : 'top-[calc(100%+10px)]',
-              align === 'left' ? 'left-0' : 'right-0',
+                ? 'sm:bottom-[calc(100%+10px)]'
+                : 'sm:top-[calc(100%+10px)]',
+              align === 'left' ? 'sm:left-0' : 'sm:right-0',
             )}
           >
             {/* Header is always visible so the close affordance never moves */}

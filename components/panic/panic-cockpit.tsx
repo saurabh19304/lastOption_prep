@@ -296,13 +296,14 @@ export function PanicCockpit({
       <style>{PANIC_CSS}</style>
 
       {/* Sticky Tactical Top HUD */}
-      <header className="panic-surface panic-border sticky top-0 z-[60] border-b backdrop-blur-md">
-        <div className="mx-auto flex min-h-16 max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <header className="panic-surface panic-border sticky top-0 z-[60] border-b pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex min-h-14 max-w-4xl items-center justify-between gap-2 px-3 py-2 sm:min-h-16 sm:gap-3 sm:px-6 sm:py-2.5">
           {/* Left: Back to Study Mode + Subject Dropdown */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
             <Link
               href={studyBackHref}
-              className="panic-elevated panic-border inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+              aria-label="Back to Study Mode"
+              className="panic-elevated panic-border inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Study Mode</span>
@@ -314,7 +315,7 @@ export function PanicCockpit({
                 setCourseSlug(e.target.value)
                 setSkippedUnits([])
               }}
-              className="panic-elevated panic-border h-9 rounded-lg border px-2.5 font-mono text-xs font-medium text-foreground outline-none focus-visible:ring-1 focus-visible:ring-primary"
+              className="panic-elevated panic-border h-9 min-w-0 flex-1 truncate rounded-lg border px-2.5 font-mono text-base font-medium text-foreground outline-none focus-visible:ring-1 focus-visible:ring-primary sm:flex-none sm:text-xs"
             >
               {PANIC_SUBJECTS.map((s) => (
                 <option key={s.code} value={s.slug}>
@@ -325,21 +326,22 @@ export function PanicCockpit({
           </div>
 
           {/* Right: Share Plan + Theme Toggle */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={handleShare}
-              className="panic-elevated panic-border inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 font-mono text-xs font-medium text-foreground transition-colors hover:border-foreground/30"
+              aria-label={copied ? 'Plan link copied' : 'Share plan'}
+              className="panic-elevated panic-border inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-xs font-medium text-foreground transition-colors hover:border-foreground/30 sm:px-3"
             >
               {copied ? (
                 <>
                   <Check className="panic-done-text h-3.5 w-3.5" />
-                  Copied
+                  <span className="hidden sm:inline">Copied</span>
                 </>
               ) : (
                 <>
                   <Share2 className="h-3.5 w-3.5" />
-                  Share Plan
+                  <span className="hidden sm:inline">Share Plan</span>
                 </>
               )}
             </button>
@@ -349,8 +351,8 @@ export function PanicCockpit({
 
         {/* HUD Bar 2: 3-Mode Switcher + Live Coverage */}
         <div className="panic-border border-t">
-          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-            <div className="panic-elevated panic-border inline-flex rounded-lg border p-0.5 font-mono text-xs">
+          <div className="mx-auto flex max-w-4xl flex-col gap-2 px-3 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-2.5">
+            <div className="panic-elevated panic-border grid w-full grid-cols-3 rounded-lg border p-0.5 font-mono text-[11px] sm:inline-flex sm:w-auto sm:text-xs">
               {(
                 [
                   { id: 'panic', label: 'Panic', icon: Flame },
@@ -366,13 +368,13 @@ export function PanicCockpit({
                     type="button"
                     onClick={() => setMode(m.id)}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 transition-colors',
+                      'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 transition-colors sm:px-2.5',
                       active
                         ? 'panic-accent-bg font-semibold text-white'
                         : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
                     {m.label}
                   </button>
                 )
@@ -380,7 +382,7 @@ export function PanicCockpit({
             </div>
 
             {/* Live Est. Marks Coverage */}
-            <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
+            <div className="flex items-center justify-between gap-3 font-mono text-xs tabular-nums sm:justify-end">
               <div className="hidden w-28 overflow-hidden rounded-full bg-foreground/10 sm:block">
                 <div
                   className="panic-accent-bg h-1.5 rounded-full transition-[width] duration-200"
@@ -409,7 +411,7 @@ export function PanicCockpit({
       </header>
 
       {/* Tunnel-vision single-column execution layout */}
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-4xl px-3.5 py-6 pb-12 sm:px-6 sm:py-8">
         <h1 className="sr-only">
           Panic Mode — {subject.code} {subject.title} last-minute revision
           planner

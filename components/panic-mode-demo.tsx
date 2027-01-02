@@ -224,10 +224,10 @@ export function PanicModeDemo() {
                             {index + 1}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium text-foreground">
+                            <p className="text-sm font-medium leading-snug text-foreground sm:truncate">
                               {unit.name}
                             </p>
-                            <p className="truncate text-xs text-muted-foreground">
+                            <p className="text-xs text-muted-foreground sm:truncate">
                               {unit.topic}
                             </p>
                           </div>
@@ -236,7 +236,7 @@ export function PanicModeDemo() {
                           </span>
                         </div>
 
-                        <div className="mt-2.5 flex items-center gap-3 pl-10">
+                        <div className="mt-2.5 flex items-center gap-3 pl-0 sm:pl-10">
                           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
                             <motion.div
                               key={`${unit.id}-${hours}`}

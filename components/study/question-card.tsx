@@ -53,29 +53,54 @@ export function QuestionCard({
   return (
     <article
       className={cn(
-        'study-surface rounded-[20px] border p-6 transition-colors sm:p-8',
+        'study-surface rounded-[18px] border p-4 transition-colors sm:rounded-[20px] sm:p-7',
         done && 'opacity-80',
       )}
     >
-      <div className="flex items-start gap-4">
-        <button
-          type="button"
-          onClick={() => onToggleDone(question.id)}
-          aria-pressed={done}
-          aria-label={`Mark ${question.id} as done`}
-          className={cn(
-            'mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-colors',
-            done
-              ? 'border-transparent bg-[var(--world-mastery)] text-[#100D0B]'
-              : 'border-[var(--world-border-strong)] bg-transparent text-transparent hover:border-[var(--world-accent-border)]',
-          )}
-        >
-          <Check aria-hidden="true" className="h-4 w-4" />
-        </button>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+        <div className="flex items-start gap-2.5 sm:contents">
+          <button
+            type="button"
+            onClick={() => onToggleDone(question.id)}
+            aria-pressed={done}
+            aria-label={`Mark ${question.id} as done`}
+            className={cn(
+              'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-colors sm:mt-1',
+              done
+                ? 'border-transparent bg-[var(--world-mastery)] text-[#100D0B]'
+                : 'border-[var(--world-border-strong)] bg-transparent text-transparent hover:border-[var(--world-accent-border)]',
+            )}
+          >
+            <Check aria-hidden="true" className="h-4 w-4" />
+          </button>
+
+          {/* Mobile meta strip beside checkbox */}
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 font-mono text-[11px] sm:hidden">
+            <span className="rounded-md border border-[var(--world-border)] bg-[var(--world-elevated)] px-2 py-0.5 text-[var(--world-muted)]">
+              U{question.unit}
+            </span>
+            <span className="study-repeat-badge rounded-md px-2 py-0.5 font-semibold tabular-nums">
+              Asked {question.repeatCount}×
+            </span>
+            <span className="rounded-md border border-[var(--world-border)] px-2 py-0.5 tabular-nums text-[var(--world-text)]">
+              {question.marks}m
+            </span>
+            <span className="inline-flex items-center gap-1 tabular-nums text-[var(--world-muted)]">
+              <Clock aria-hidden="true" className="h-3 w-3" />
+              {question.estMinutes}m
+            </span>
+            {hasDiagrams ? (
+              <span className="inline-flex items-center gap-1 rounded-md border border-[var(--world-accent-border)] bg-[var(--world-accent-soft)] px-2 py-0.5 text-[var(--world-accent)]">
+                <ImageIcon aria-hidden="true" className="h-3 w-3" />
+                Diagram
+              </span>
+            ) : null}
+          </div>
+        </div>
 
         <div className="min-w-0 flex-1">
-          {/* Meta strip */}
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-[13px]">
+          {/* Desktop meta strip */}
+          <div className="hidden flex-wrap items-center gap-2 font-mono text-xs sm:flex sm:text-[13px]">
             <span className="rounded-md border border-[var(--world-border)] bg-[var(--world-elevated)] px-2.5 py-1 text-[var(--world-muted)]">
               Unit {question.unit}
             </span>
@@ -100,7 +125,7 @@ export function QuestionCard({
           {/* Question heading */}
           <h3
             className={cn(
-              'mt-3.5 text-[18px] font-semibold leading-[1.38] text-[var(--world-text)] sm:text-[21px]',
+              'break-words text-[16.5px] font-semibold leading-[1.4] text-[var(--world-text)] sm:mt-3.5 sm:text-[21px] sm:leading-[1.38]',
               done && 'line-through decoration-[var(--world-muted)]',
             )}
           >
@@ -125,7 +150,7 @@ export function QuestionCard({
             open={open}
             onToggle={(event) => setOpen(event.currentTarget.open)}
           >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-[var(--world-accent)] transition-opacity hover:opacity-85 [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-[var(--world-accent)] transition-opacity hover:opacity-85 [&::-webkit-details-marker]:hidden">
               <span className="inline-flex items-center gap-1.5">
                 <span className="group-open:hidden">View answer</span>
                 <span className="hidden group-open:inline">Hide answer</span>
@@ -187,12 +212,12 @@ export function QuestionCard({
                   isBlurred && 'cursor-pointer select-none blur-[6px]',
                 )}
               >
-                <p className="max-w-[68ch] font-reading text-[18px] leading-[1.7] text-[var(--world-text)] sm:text-[19px]">
+                <p className="max-w-[68ch] break-words font-reading text-[16px] leading-[1.68] text-[var(--world-text)] sm:text-[19px] sm:leading-[1.7]">
                   {lang === 'en' ? question.answerEnglish : question.answerHinglish}
                 </p>
 
                 {question.answerPoints.length > 0 ? (
-                  <ul className="max-w-[68ch] list-disc space-y-2.5 pl-6 font-reading text-[17px] leading-[1.68] text-[var(--world-text)] sm:text-[18.5px]">
+                  <ul className="max-w-[68ch] list-disc space-y-2 break-words pl-5 font-reading text-[15.5px] leading-[1.65] text-[var(--world-text)] sm:space-y-2.5 sm:pl-6 sm:text-[18.5px] sm:leading-[1.68]">
                     {question.answerPoints.map((point) => (
                       <li key={point}>{point}</li>
                     ))}
@@ -200,7 +225,7 @@ export function QuestionCard({
                 ) : null}
 
                 {question.examFormulaOrKey ? (
-                  <div className="rounded-xl border border-[var(--world-accent-border)] bg-[var(--world-accent-soft)] px-4 py-3 font-mono text-xs font-medium text-[var(--world-accent)] sm:text-sm">
+                  <div className="overflow-x-auto break-words rounded-xl border border-[var(--world-accent-border)] bg-[var(--world-accent-soft)] px-3.5 py-2.5 font-mono text-xs font-medium text-[var(--world-accent)] sm:px-4 sm:py-3 sm:text-sm">
                     {question.examFormulaOrKey}
                   </div>
                 ) : null}

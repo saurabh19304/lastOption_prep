@@ -96,7 +96,7 @@ export function InteractivePreview() {
               repeats, how often, and what to revise first.
             </p>
 
-            <div className="mt-8 space-y-2" role="tablist" aria-label="Preview modes">
+            <div className="mt-6 grid grid-cols-3 gap-1.5 rounded-xl border border-border bg-surface/50 p-1 lg:mt-8 lg:block lg:space-y-2 lg:border-0 lg:bg-transparent lg:p-0" role="tablist" aria-label="Preview modes">
               {tabs.map((tab) => {
                 const isActive = tab.id === activeTab
                 return (
@@ -108,28 +108,28 @@ export function InteractivePreview() {
                     aria-controls={`preview-${tab.id}`}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      'relative w-full rounded-xl border px-4 py-3 text-left transition-colors',
+                      'relative w-full rounded-lg border px-2 py-2.5 text-center transition-colors lg:rounded-xl lg:px-4 lg:py-3 lg:text-left',
                       isActive
-                        ? 'border-border bg-surface'
+                        ? 'border-primary/40 bg-primary/10 lg:border-border lg:bg-surface'
                         : 'border-transparent hover:border-border/60 hover:bg-surface/50',
                     )}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="preview-tab-indicator"
-                        className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary"
+                        className="absolute inset-y-2 left-0 hidden w-0.5 rounded-full bg-primary lg:block"
                         transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                       />
                     )}
                     <span
                       className={cn(
-                        'block text-sm font-semibold',
-                        isActive ? 'text-foreground' : 'text-muted-foreground',
+                        'block whitespace-nowrap text-xs font-semibold sm:text-sm',
+                        isActive ? 'text-primary lg:text-foreground' : 'text-muted-foreground',
                       )}
                     >
                       {tab.label}
                     </span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                    <span className="mt-0.5 hidden text-xs leading-relaxed text-muted-foreground lg:block">
                       {tab.hint}
                     </span>
                   </button>
@@ -172,11 +172,11 @@ export function InteractivePreview() {
                   <span className="h-2.5 w-2.5 rounded-full bg-border transition-colors duration-300 group-hover/specimen:bg-[#FFBD2E]/75" />
                   <span className="h-2.5 w-2.5 rounded-full bg-border transition-colors duration-300 group-hover/specimen:bg-[#27C93F]/75" />
                 </div>
-                <div className="mx-auto flex w-full max-w-[18rem] items-center justify-center gap-1.5 rounded-md border border-border/70 bg-background/60 px-2 py-1 font-mono text-[0.6rem] text-muted-foreground">
-                  <span className="h-1.5 w-1.5 rounded-full bg-repeat-400" />
-                  lastoption.in/rgpv/cse/sem-7/cs-701
+                <div className="mx-auto flex min-w-0 flex-1 max-w-[18rem] items-center justify-center gap-1.5 rounded-md border border-border/70 bg-background/60 px-2 py-1 font-mono text-[0.6rem] text-muted-foreground">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-repeat-400" />
+                  <span className="truncate">lastoption.in/rgpv/cse/sem-7/cs-701</span>
                 </div>
-                <span className="w-10" aria-hidden />
+                <span className="hidden w-10 sm:block" aria-hidden />
               </div>
 
               <div className="p-4 sm:p-5">
