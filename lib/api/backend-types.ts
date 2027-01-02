@@ -1,5 +1,34 @@
+export interface ApiUniversitySummary {
+  slug: string
+  code: string
+  name: string
+  city: string | null
+  status: 'draft' | 'published' | 'archived'
+  isDefault: boolean
+  sortOrder: number
+  courseCount: number
+  branchCount: number
+  publishedSubjectCount: number
+}
+
+export interface ApiCourseSummary {
+  slug: string
+  universitySlug: string
+  code: string
+  name: string
+  termType: 'semester' | 'year'
+  totalTerms: number
+  status: 'draft' | 'published' | 'archived'
+  isDefault: boolean
+  sortOrder: number
+  branchCount: number
+}
+
 export interface ApiBranchSummary {
   slug: string
+  universitySlug?: string
+  courseSlug?: string
+  status?: 'draft' | 'published' | 'archived'
   code: string
   name: string
   sortOrder: number

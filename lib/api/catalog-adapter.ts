@@ -23,6 +23,7 @@ import type {
   ApiBranchDetail,
   ApiBranchSummary,
   ApiCgpaPresetsResponse,
+  ApiCourseSummary,
   ApiDiagram,
   ApiListingsResponse,
   ApiSemesterDetail,
@@ -30,6 +31,7 @@ import type {
   ApiSubjectDetail,
   ApiSubjectListItem,
   ApiTimetableResponse,
+  ApiUniversitySummary,
 } from './backend-types'
 
 function toUnitNumber(value: number): 1 | 2 | 3 | 4 | 5 {
@@ -197,6 +199,29 @@ export function mapApiSubjectListItemToStub(item: ApiSubjectListItem): StudySubj
     revisionBlocks: [],
     isCurated: item.papersChecked > 0,
   }
+}
+
+export async function getLiveUniversities(): Promise<ApiUniversitySummary[]> {
+  const res = await fetchBackend<{ universities: ApiUniversitySummary[] }>(
+    '/v1/catalog/universities',
+    { tags: ['catalog'] },
+  )
+  if (res.ok) {
+    return res.data.universities
+  }
+  return []
+}
+
+export async function getLiveCourses(universitySlug?: string): Promise<ApiCourseSummary[]> {
+  const qs = universitySlug ? `?university=${encodeURIComponent(universitySlug.trim().toLowerCase())}` : ''
+  const res = await fetchBackend<{ courses: ApiCourseSummary[] }>(
+    `/v1/catalog/courses${qs}`,
+    { tags: ['catalog'] },
+  )
+  if (res.ok) {
+    return res.data.courses
+  }
+  return []
 }
 
 export async function getLiveBranches(): Promise<ApiBranchSummary[]> {
